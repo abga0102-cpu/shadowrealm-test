@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "d3cf1ffbe852cbfecafca46d390e4df24ba24d4d",
+  "revision": "99cb77d53ba06ccd0ba6e7aaefc191648635614d",
   "model": "60k-source-normals-v1",
-  "build": "20261128-shared-melee-axe-prototype"
+  "build": "20261128-armory-seven-weapon-prototypes"
 }
