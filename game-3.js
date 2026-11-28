@@ -674,7 +674,7 @@ function drawArena() {
     const hpPct = Math.max(0, (c.heroHP / c.heroMaxHP) * 100);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
 
-    html += '<div class="unit" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
+    html += '<div class="unit" data-sr-unit-key="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
       (auraColor ? '<div class="aura" style="left:' + (size * 0.05) + 'px;top:' + (size * 0.02) + 'px;width:' + (size * 0.9) + 'px;' +
@@ -707,7 +707,7 @@ function drawArena() {
     const lunge = (e.attacking > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? e.recoil * 44 : 0);
     const knock = e.hitFlash > 0 ? Math.min(5, e.hitFlash * 18) : 0;
     const hpPct = Math.max(0, (e.hp / e.maxHP) * 100);
-    html += '<div class="unit" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
+    html += '<div class="unit" data-sr-unit-key="enemy-' + esc(String(e.id)) + '" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
@@ -747,7 +747,7 @@ function drawArena() {
         ";font-size:" + (f.crit ? 21 : 15) + 'px">' + val + "</span>" : "") + "</div>";
   });
 
-  arenaNodes.layer.innerHTML = html;
+  if (!window.SRRetainedArena || !window.SRRetainedArena.update(arenaNodes.layer, html)) arenaNodes.layer.innerHTML = html;
 
   // victory / defeat banner
   const b = arenaNodes.banner;
