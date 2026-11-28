@@ -4,12 +4,11 @@
 const qs=new URLSearchParams(location.search);
 if(qs.get('swordPreview')!=='1')return;
 const local=qs.get('swordReference')==='1';
-const key='sr.visual.weaponRig.epee.v1';
+const key='sr.visual.weaponRig.epee.v2';
 const paths=['hero','hero_attack1','hero_attack2','hero_attack3','hero_attack4'];
 const names=['Repos / marche','Attaque 1','Attaque 2','Attaque 3','Attaque 4'];
 // Positions measured against 358×348 artwork, fitted into a square aligned at bottom.
-const defaults={version:1,weapon:'epee',grip:{x:.5,y:.85},aspect:139/256,length:.73,poses:[
-{x:.74,y:.61,angle:48},{x:.83,y:.60,angle:62},{x:.44,y:.24,angle:-62},{x:.71,y:.59,angle:123},{x:.91,y:.45,angle:78}]};
+const defaults={"version":1,"weapon":"epee","grip":{"x":0.5,"y":0.85},"aspect":0.54296875,"length":0.54,"poses":[{"x":0.7746737133632428,"y":0.5653962160627977,"angle":46},{"x":0.8382865049871062,"y":0.5918469158461326,"angle":62},{"x":0.39838684693641874,"y":0.1974871987947708,"angle":-62},{"x":0.777872966058952,"y":0.6319056272100115,"angle":123},{"x":0.8243713702301948,"y":0.46144078176644937,"angle":78}]};
 const copy=o=>JSON.parse(JSON.stringify(o));
 const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 function valid(p){return p&&p.version===1&&p.weapon==='epee'&&p.grip&&finite(p.grip.x,0,1)&&finite(p.grip.y,0,1)&&finite(p.aspect,.1,2)&&finite(p.length,.3,1.3)&&Array.isArray(p.poses)&&p.poses.length===5&&p.poses.every(q=>q&&finite(q.x,0,1)&&finite(q.y,0,1)&&finite(q.angle,-180,180));}
