@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "859c716afa58a34e8974f28bbb390f913cb0dc20",
+  "revision": "bd53e529f31318397c18cc586834fa62a69d17aa",
   "model": "60k-source-normals-v1",
-  "build": "20261128-retained-arena"
+  "build": "20261128-hand-anchored-intermediate-preview"
 }
