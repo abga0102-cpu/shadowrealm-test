@@ -66,12 +66,15 @@ if(typeof drawArena==='function'&&originalWeapon){
  const oldDraw=drawArena;
  drawArena=function(){
   const result=oldDraw.apply(this,arguments);
-  if(!combatReady||!testMode||!combatDemo||currentWeapon())return result;
+  if(!combatReady||document.hidden)return result;
   try{
    const hero=arenaNodes?.layer?.querySelector(':scope > .unit');
-   if(!hero||String(hero.style.zIndex)!=='4'||hero.querySelector(':scope > .srWeapon'))return result;
-   const size=parseFloat(hero.style.width)||64;
-   hero.insertAdjacentHTML('beforeend',window.SRWeaponRig?.html(combatArt,'#e4b85e',combat.heroAttacking>0,performance.now(),size)||replaceCombatArt(originalWeapon('epee','#e4b85e',combat.heroAttacking>0,performance.now(),size)));
+   if(!hero||String(hero.style.zIndex)!=='4')return result;
+   if(testMode&&combatDemo&&!currentWeapon()&&!hero.querySelector(':scope > .srWeapon')){
+    const size=parseFloat(hero.style.width)||64;
+    hero.insertAdjacentHTML('beforeend',window.SRWeaponRig?.html(combatArt,'#e4b85e',combat.heroAttacking>0,performance.now(),size)||replaceCombatArt(originalWeapon('epee','#e4b85e',combat.heroAttacking>0,performance.now(),size)));
+   }
+   window.SRWeaponRig?.syncHero(hero);
   }catch(_){}
   return result;
  };
