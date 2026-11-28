@@ -25,7 +25,12 @@ function poseFor(attack,t){
 // Each weapon defines its real grip in its own rendered sprite. All melee
 // families share the measured hero hand anchors; no duplicated calibration.
 const families=Object.freeze({
- hache:Object.freeze({grip:Object.freeze({x:.5,y:.7493403693931397}),aspect:.75,length:.57})
+ hache:Object.freeze({grip:Object.freeze({x:.5,y:.7493403693931397}),aspect:.75,length:.57}),
+ masse:Object.freeze({grip:Object.freeze({x:.5,y:.7758415567958155}),aspect:0.4270833333333333,length:.57}),
+ dague:Object.freeze({grip:Object.freeze({x:.5,y:.7660132180481017}),aspect:0.3802083333333333,length:.39}),
+ arc:Object.freeze({grip:Object.freeze({x:.8134744450180692,y:.5}),aspect:0.3385416666666667,length:.72}),
+ arbalete:Object.freeze({grip:Object.freeze({x:.5,y:.7914930555555556}),aspect:0.9166666666666666,length:.60}),
+ baton:Object.freeze({grip:Object.freeze({x:.5,y:.6988209224213039}),aspect:0.3932291666666667,length:.74})
 });
 function profileFor(weapon='epee'){
  if(weapon==='epee')return copy(profile);
