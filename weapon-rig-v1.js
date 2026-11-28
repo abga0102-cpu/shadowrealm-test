@@ -26,7 +26,7 @@ function html(src,color,attack,t,size){
  const pose=poseFor(attack,t);
  if(pose<0)return null;
  const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#e4b85e';
- return '<div class="srWeapon" data-sr-rig="epee" style="'+style(geometry(size,pose))+'"><img src="'+src+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 3px '+safeColor+'99)"></div>';
+ return '<div class="srWeapon" data-sr-rig="epee" style="position:absolute;inset:0;z-index:6;pointer-events:none;transform-origin:50% 92%"><div style="'+style(geometry(size,pose))+'"><img src="'+src+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 3px '+safeColor+'99)"></div></div>';
 }
 let editor=null;
 function open(src){
@@ -74,7 +74,17 @@ function open(src){
  d.addEventListener('close',()=>{stop();ro?.disconnect();d.remove();editor=null;},{once:true});
  d.showModal();draw();
 }
-window.SRWeaponRig={html,open,geometry,poseFor,valid,defaults:()=>copy(defaults)};
+// Follow the same torso transform after V169 has applied its walk/idle pose.
+// No interpolation across different sprite frames: that would detach the grip.
+function syncHero(hero){
+ if(!hero)return false;
+ const layer=hero.querySelector(':scope > .srWeapon[data-sr-rig="epee"]'),body=hero.querySelector(':scope > img');
+ if(!layer||!body)return false;
+ const transform=body.style.transform||'none';
+ if(layer.style.transform!==transform)layer.style.transform=transform;
+ return true;
+}
+window.SRWeaponRig={html,open,geometry,poseFor,valid,syncHero,defaults:()=>copy(defaults)};
  // Independent of the constantly rebuilt forge and its asset-ready checks.
  if(local){
   const art=new URL('assets/armurerie-premium/Epee_COMBAT.webp',document.baseURI).href;
