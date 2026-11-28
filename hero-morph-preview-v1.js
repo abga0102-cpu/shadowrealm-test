@@ -93,8 +93,23 @@ async function prepare(){
   frames.push({body:imgs[0],a:profile.poses[0]});ready=true;
  }catch(e){failed=true;console.warn('Hero morph preview unavailable',e);}
 }
+function restoreOriginal(hero){
+ if(!hero)return false;
+ hero.classList.remove('srHeroMorphActive');
+ const body=hero.querySelector(':scope > img'),weapon=hero.querySelector(':scope > [data-sr-rig="epee"]'),inner=weapon?.firstElementChild;
+ if(!body||!inner)return false;
+ const pose=keys.findIndex(k=>ASSETS[k]&&new URL(ASSETS[k],document.baseURI).href===body.src);
+ const size=parseFloat(hero.style.width)||hero.clientWidth;
+ if(pose<0||!(size>0))return false;
+ const g=rig.geometry(size,pose);
+ inner.style.left=g.left+'px';inner.style.top=g.top+'px';inner.style.width=g.width+'px';inner.style.height=g.height+'px';
+ inner.style.transformOrigin=g.originX+'% '+g.originY+'%';inner.style.transform='rotate('+g.angle+'deg)';
+ weapon.style.transform=body.style.transform||'none';return true;
+}
 function clean(hero){
- if(hero)hero.classList.remove('srHeroMorphActive');
+ const previous=display.parentNode;
+ if(previous&&previous!==hero)restoreOriginal(previous);
+ if(hero)restoreOriginal(hero);
  if(display.parentNode)display.remove();active=false;lastFrame=-1;
 }
 function tick(now){
