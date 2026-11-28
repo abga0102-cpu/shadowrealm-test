@@ -84,7 +84,7 @@ function syncHero(hero){
  if(layer.style.transform!==transform)layer.style.transform=transform;
  return true;
 }
-window.SRWeaponRig={html,open,geometry,poseFor,valid,syncHero,defaults:()=>copy(defaults)};
+window.SRWeaponRig={html,open,geometry,poseFor,valid,syncHero,profile:()=>copy(profile),defaults:()=>copy(defaults)};
  // Independent of the constantly rebuilt forge and its asset-ready checks.
  if(local){
   const art=new URL('assets/armurerie-premium/Epee_COMBAT.webp',document.baseURI).href;
