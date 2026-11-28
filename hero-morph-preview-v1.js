@@ -96,12 +96,13 @@ async function prepare(){
 function restoreOriginal(hero){
  if(!hero)return false;
  hero.classList.remove('srHeroMorphActive');
- const body=hero.querySelector(':scope > img'),weapon=hero.querySelector(':scope > [data-sr-rig="epee"]'),inner=weapon?.firstElementChild;
+ const body=hero.querySelector(':scope > img'),weapon=hero.querySelector(':scope > [data-sr-rig]'),inner=weapon?.firstElementChild;
  if(!body||!inner)return false;
  const pose=keys.findIndex(k=>ASSETS[k]&&new URL(ASSETS[k],document.baseURI).href===body.src);
  const size=parseFloat(hero.style.width)||hero.clientWidth;
  if(pose<0||!(size>0))return false;
- const g=rig.geometry(size,pose);
+ const variant=rig.profileFor?.(weapon.getAttribute('data-sr-rig'));if(!variant)return false;
+ const g=rig.geometry(size,pose,variant);
  inner.style.left=g.left+'px';inner.style.top=g.top+'px';inner.style.width=g.width+'px';inner.style.height=g.height+'px';
  inner.style.transformOrigin=g.originX+'% '+g.originY+'%';inner.style.transform='rotate('+g.angle+'deg)';
  weapon.style.transform=body.style.transform||'none';return true;
@@ -115,10 +116,11 @@ function clean(hero){
 function tick(now){
  try{
   const hero=typeof arenaNodes!=='undefined'&&arenaNodes?.layer?.querySelector('[data-sr-unit-key="hero"]');
-  const weapon=hero?.querySelector(':scope > [data-sr-rig="epee"]'),body=hero?.querySelector(':scope > img');
+  const weapon=hero?.querySelector(':scope > [data-sr-rig]'),body=hero?.querySelector(':scope > img');
+  const variant=weapon&&rig.profileFor?.(weapon.getAttribute('data-sr-rig'));
   const timer=typeof combat!=='undefined'?Number(combat?.heroAttacking)||0:0;
   if(timer!==lastTimer){lastTimer=timer;lastChange=now;}
-  if(!ready||failed||document.hidden||!hero||!weapon||!body||timer<=0||hero.classList.contains('srEquipV410Enabled')||JSON.stringify(rig.profile())!==JSON.stringify(profile)){
+  if(!ready||failed||document.hidden||!hero||!weapon||!variant||!body||timer<=0||hero.classList.contains('srEquipV410Enabled')||JSON.stringify(rig.profile())!==JSON.stringify(profile)){
    if(active)clean(hero);return;
   }
   if(!keys.some(k=>new URL(ASSETS[k],document.baseURI).href===body.src)){if(active)clean(hero);return;}
@@ -129,9 +131,9 @@ function tick(now){
   if(display.parentNode!==hero)hero.appendChild(display);
   if(lastFrame!==i){const ctx=display.getContext('2d');ctx.clearRect(0,0,N,N);ctx.drawImage(f.body,0,0);lastFrame=i;}
   display.style.transform=body.style.transform||'none';hero.classList.add('srHeroMorphActive');active=true;
-  const a=f.a,size=parseFloat(hero.style.width)||hero.clientWidth,h=size*profile.length,w=h*profile.aspect;
+  const a=f.a,size=parseFloat(hero.style.width)||hero.clientWidth,h=size*variant.length,w=h*variant.aspect;
   const inner=weapon.firstElementChild;
-  if(inner){inner.style.left=(a.x*size-profile.grip.x*w)+'px';inner.style.top=(a.y*size-profile.grip.y*h)+'px';inner.style.transform='rotate('+a.angle+'deg)';}
+  if(inner){inner.style.left=(a.x*size-variant.grip.x*w)+'px';inner.style.top=(a.y*size-variant.grip.y*h)+'px';inner.style.transform='rotate('+a.angle+'deg)';}
   weapon.style.transform=body.style.transform||'none';rendered++;
  }catch(e){failed=true;clean(display.parentNode);console.warn('Hero morph preview disabled',e);}
  finally{requestAnimationFrame(tick);}
