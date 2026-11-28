@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "bd53e529f31318397c18cc586834fa62a69d17aa",
+  "revision": "b5ded55d529b2510957a305940ec0142bd12e1ef",
   "model": "60k-source-normals-v1",
-  "build": "20261128-hand-anchored-intermediate-preview"
+  "build": "20261128-hand-anchored-intermediate-preview-safe-fallback"
 }
