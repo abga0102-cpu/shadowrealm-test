@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "b5ded55d529b2510957a305940ec0142bd12e1ef",
+  "revision": "d3cf1ffbe852cbfecafca46d390e4df24ba24d4d",
   "model": "60k-source-normals-v1",
-  "build": "20261128-hand-anchored-intermediate-preview-safe-fallback"
+  "build": "20261128-shared-melee-axe-prototype"
 }
