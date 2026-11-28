@@ -22,12 +22,23 @@ function style(g){return 'position:absolute;z-index:6;pointer-events:none;left:'
 function poseFor(attack,t){
  try{const actual=spriteFrame('hero',attack?(Number(combat.heroAttacking)||0):0,t);const i=paths.findIndex(k=>ASSETS[k]===actual);return i>=0?i:-1;}catch(_){return -1;}
 }
-function html(src,color,attack,t,size){
- const pose=poseFor(attack,t);
- if(pose<0)return null;
- const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#e4b85e';
- return '<div class="srWeapon" data-sr-rig="epee" style="position:absolute;inset:0;z-index:6;pointer-events:none;transform-origin:50% 92%"><div style="'+style(geometry(size,pose))+'"><img src="'+src+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 3px '+safeColor+'99)"></div></div>';
+// Each weapon defines its real grip in its own rendered sprite. All melee
+// families share the measured hero hand anchors; no duplicated calibration.
+const families=Object.freeze({
+ hache:Object.freeze({grip:Object.freeze({x:.5,y:.7493403693931397}),aspect:.75,length:.57})
+});
+function profileFor(weapon='epee'){
+ if(weapon==='epee')return copy(profile);
+ if(!Object.prototype.hasOwnProperty.call(families,weapon))return null;
+ const f=families[weapon];return {...copy(profile),weapon,grip:copy(f.grip),aspect:f.aspect,length:f.length};
 }
+function htmlFor(weapon,src,color,attack,t,size){
+ const p=profileFor(weapon),pose=poseFor(attack,t);
+ if(!p||pose<0)return null;
+ const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#e4b85e';
+ return '<div class="srWeapon" data-sr-rig="'+weapon+'" style="position:absolute;inset:0;z-index:6;pointer-events:none;transform-origin:50% 92%"><div style="'+style(geometry(size,pose,p))+'"><img src="'+src+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 3px '+safeColor+'99)"></div></div>';
+}
+function html(src,color,attack,t,size){return htmlFor('epee',src,color,attack,t,size);}
 let editor=null;
 function open(src){
  if(!local||editor)return;
@@ -78,13 +89,13 @@ function open(src){
 // No interpolation across different sprite frames: that would detach the grip.
 function syncHero(hero){
  if(!hero)return false;
- const layer=hero.querySelector(':scope > .srWeapon[data-sr-rig="epee"]'),body=hero.querySelector(':scope > img');
+ const layer=hero.querySelector(':scope > .srWeapon[data-sr-rig]'),body=hero.querySelector(':scope > img');
  if(!layer||!body)return false;
  const transform=body.style.transform||'none';
  if(layer.style.transform!==transform)layer.style.transform=transform;
  return true;
 }
-window.SRWeaponRig={html,open,geometry,poseFor,valid,syncHero,profile:()=>copy(profile),defaults:()=>copy(defaults)};
+window.SRWeaponRig={html,htmlFor,profileFor,open,geometry,poseFor,valid,syncHero,profile:()=>copy(profile),defaults:()=>copy(defaults)};
  // Independent of the constantly rebuilt forge and its asset-ready checks.
  if(local){
   const art=new URL('assets/armurerie-premium/Epee_COMBAT.webp',document.baseURI).href;
