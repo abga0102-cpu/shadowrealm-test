@@ -1,4 +1,4 @@
-/* Shadowreach: 6 distinct experimental axe geometry prototypes.
+/* Shadowreach: 10 distinct experimental axe geometry prototypes.
    Node >=18, no dependencies. Inspection only, not combat integration. */
 function buildAxe(tier){
  const designs={
@@ -7,6 +7,10 @@ function buildAxe(tier){
  EPIQUE:{head:[[-.04,.74],[.21,.84],[.48,.81],[.56,.68],[.43,.57],[.52,.38],[.37,.22],[.20,.35],[.23,.49],[-.04,.53]],back:[[-.05,.68],[-.27,.81],[-.38,.67],[-.20,.52],[-.05,.53]],depth:.09,metal:[.45,.40,.65,1],wood:[.13,.08,.19,1],accent:[.65,.39,.82,1],length:1.25,collar:true},
  HEROIQUE:{head:[[-.06,.72],[.18,.88],[.40,.89],[.49,.78],[.42,.66],[.57,.59],[.49,.40],[.30,.26],[.16,.30],[.25,.48],[-.06,.52]],back:[[-.06,.70],[-.24,.83],[-.36,.74],[-.30,.60],[-.12,.47],[-.06,.52]],depth:.094,metal:[.55,.65,.82,1],wood:[.10,.14,.22,1],accent:[.82,.64,.27,1],length:1.29,collar:true},
  RARE:{head:[[-.05,.72],[.29,.82],[.50,.72],[.56,.52],[.47,.31],[.30,.26],[.32,.48],[.08,.55],[-.05,.52]],back:[[-.08,.64],[-.28,.72],[-.26,.54],[-.08,.51]],depth:.085,metal:[.58,.65,.73,1],wood:[.11,.07,.045,1],accent:[.19,.33,.50,1],length:1.20,collar:true},
+ MYTHIQUE:{head:[[-.06,.72],[.18,.88],[.42,.94],[.56,.84],[.45,.71],[.63,.65],[.60,.43],[.38,.22],[.20,.28],[.29,.50],[-.06,.52]],back:[[-.06,.70],[-.21,.86],[-.42,.81],[-.34,.66],[-.46,.50],[-.19,.43],[-.06,.52]],depth:.10,metal:[.60,.22,.24,1],wood:[.18,.055,.06,1],accent:[.94,.55,.16,1],length:1.32,collar:true},
+ ARTEFACT:{head:[[-.05,.73],[.15,.85],[.36,.98],[.55,.91],[.65,.72],[.60,.45],[.42,.25],[.18,.18],[.27,.41],[.38,.54],[.18,.61],[-.05,.54]],back:[[-.06,.70],[-.20,.88],[-.44,.91],[-.54,.70],[-.42,.46],[-.22,.31],[-.28,.53],[-.06,.52]],depth:.106,metal:[.24,.54,.52,1],wood:[.07,.15,.15,1],accent:[.85,.72,.35,1],length:1.36,collar:true},
+ LEGENDAIRE:{head:[[-.05,.70],[.16,.90],[.39,.95],[.58,.84],[.68,.64],[.63,.41],[.44,.18],[.20,.25],[.32,.48],[.13,.58],[-.05,.51]],back:[[-.05,.72],[-.19,.92],[-.37,.95],[-.47,.81],[-.40,.63],[-.53,.48],[-.36,.25],[-.16,.34],[-.22,.51],[-.05,.53]],depth:.11,metal:[.72,.46,.17,1],wood:[.16,.08,.04,1],accent:[.96,.79,.38,1],length:1.42,collar:true},
+ IMMORTEL:{head:[[-.04,.73],[.14,.91],[.27,1.04],[.43,.97],[.40,.82],[.64,.86],[.72,.65],[.65,.40],[.47,.17],[.24,.15],[.30,.38],[.43,.54],[.17,.60],[-.04,.51]],back:[[-.04,.71],[-.20,.96],[-.36,1.04],[-.52,.88],[-.45,.72],[-.68,.67],[-.63,.43],[-.44,.22],[-.21,.17],[-.29,.43],[-.13,.58],[-.04,.51]],depth:.116,metal:[.30,.38,.48,1],wood:[.055,.065,.09,1],accent:[.48,.78,1,1],length:1.45,collar:true},
  DIVIN:{head:[[.03,.73],[.22,.91],[.51,.96],[.44,.78],[.59,.66],[.63,.43],[.48,.24],[.24,.22],[.30,.43],[.13,.53],[.03,.49]],back:[[-.03,.73],[-.22,.91],[-.51,.96],[-.44,.78],[-.59,.66],[-.63,.43],[-.48,.24],[-.24,.22],[-.30,.43],[-.13,.53],[-.03,.49]],depth:.105,metal:[.75,.59,.22,1],wood:[.08,.10,.15,1],accent:[.32,.85,.96,1],length:1.40,collar:true}};
  const d=designs[tier];if(!d)throw Error('Unknown tier');
  const materials=[d.metal,d.wood,d.accent].map((c,i)=>({name:['Blade','Haft','Ornament'][i],pbrMetallicRoughness:{baseColorFactor:c,metallicFactor:i===1?0:.8,roughnessFactor:i===1?.88:.35}}));
@@ -40,5 +44,5 @@ function buildAxe(tier){
 if(typeof module!=='undefined')module.exports={buildAxe};
 if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module){
  const fs=require('node:fs'),path=require('node:path'),out=process.argv[2]||'assets/armurerie-premium';fs.mkdirSync(out,{recursive:true});
- for(const tier of ['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','DIVIN']){const r=buildAxe(tier);fs.writeFileSync(path.join(out,'Hache_Forme_'+tier+'.glb'),r.glb);console.log(tier,r.triangles,r.glb.length);}
+ for(const tier of ['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','MYTHIQUE','ARTEFACT','LEGENDAIRE','IMMORTEL','DIVIN']){const r=buildAxe(tier);fs.writeFileSync(path.join(out,'Hache_Forme_'+tier+'.glb'),r.glb);console.log(tier,r.triangles,r.glb.length);}
 }
