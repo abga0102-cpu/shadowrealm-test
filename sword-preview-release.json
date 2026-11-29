@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "99cb77d53ba06ccd0ba6e7aaefc191648635614d",
+  "revision": "968342b2e6b3847147fbcfb81b5202809bfcc224",
   "model": "60k-source-normals-v1",
-  "build": "20261128-armory-seven-weapon-prototypes"
+  "build": "20261129-armory-rarity-material-gallery"
 }
