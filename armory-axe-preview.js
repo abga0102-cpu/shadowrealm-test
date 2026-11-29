@@ -73,7 +73,8 @@ drawArena=function(){
 };
 // Use the game's active equipment rarity ladder, not the historical save ladder.
 const rarityIds=EQUIP_FORGE_RARITY_ORDER.slice();
-function rarityView(asset,tier){
+function rarityView(asset,tier,shapes=false){
+ if(shapes&&asset.id==='epee'&&rarityIds.includes(tier)&&tier!=='LEGENDAIRE')return {art:new URL('Epee_Forme_'+tier+'.webp',root).href,model:new URL('Epee_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(!rarityIds.includes(tier)||tier==='LEGENDAIRE')return {art:asset.art,model:asset.model,variant:null};
  const prefix=fileNames[asset.id];
  return {art:new URL(prefix+'_'+tier+'.webp',root).href,model:new URL(prefix+'_RARITIES.glb',root).href,variant:tier};
@@ -83,23 +84,26 @@ function inspect(){
  if(dialog)return;
  const d=document.createElement('dialog');dialog=d;
  d.style.cssText='width:min(94vw,480px);max-height:92dvh;overflow:auto;background:#101b2c;color:#f6e8c1;border:1px solid #d6ad61;border-radius:14px;padding:14px;box-sizing:border-box';
- d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><label style="display:block;margin:10px 0;color:#e5d6b3;font-size:12px">Rareté visuelle <select data-rarity style="width:100%;margin-top:5px;padding:8px;background:#253149;color:white;border:1px solid #d6ad61;border-radius:7px"></select></label><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
+ d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><label style="display:block;margin:10px 0;color:#e5d6b3;font-size:12px">Rareté visuelle <select data-rarity style="width:100%;margin-top:5px;padding:8px;background:#253149;color:white;border:1px solid #d6ad61;border-radius:7px"></select></label><label data-shape-label style="display:block;margin:8px 0;font-size:12px"><input type="checkbox" data-shapes checked> Nouvelles silhouettes 3D (épées)</label><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
  d.querySelector('[data-close]').onclick=()=>d.close();
  d.addEventListener('close',()=>{viewGeneration++;d.remove();dialog=null;},{once:true});document.body.append(d);d.showModal();
  const view=d.querySelector('[data-view]'),info=d.querySelector('[data-info]'),tabs=d.querySelector('[data-tabs]'),test=d.querySelector('[data-test]');
  const rarity=d.querySelector('[data-rarity]');
  for(const id of rarityIds){const option=document.createElement('option');option.value=id;option.textContent=RARITY[id]?.label||id;rarity.append(option);}
  rarity.value='LEGENDAIRE';
+ const shapes=d.querySelector('[data-shapes]');
+ shapes.onchange=()=>show(current);
  let current=find(selected)||find('epee');
  rarity.onchange=()=>show(current);
  function show(asset){
-  current=asset;const g=++viewGeneration,tier=rarity.value,skin=rarityView(asset,tier);
-  d.querySelector('[data-title]').textContent=asset.name+' · '+(RARITY[tier]?.label||tier)+(skin.variant?' · essai matériaux':asset.id==='epee'?' · modèle validé':' · prototype');
+  current=asset;const g=++viewGeneration,tier=rarity.value,skin=rarityView(asset,tier,shapes.checked);
+  d.querySelector('[data-shape-label]').hidden=asset.id!=='epee';
+  d.querySelector('[data-title]').textContent=asset.name+' · '+(RARITY[tier]?.label||tier)+(skin.shape?' · nouvelle silhouette':skin.variant?' · essai matériaux':asset.id==='epee'?' · modèle validé':' · prototype');
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.id===asset.id));
-  test.disabled=!!skin.variant||!asset.ready||!canDemo(asset.id,equipped());
-  const hint=skin.variant?'Matériaux expérimentaux, silhouette identique. '+(asset.id==='epee'?'Aperçu 3D simplifié 12k. ':'')+'Combat désactivé pour ce coloris.':asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
+  test.disabled=!!skin.shape||!!skin.variant||!asset.ready||!canDemo(asset.id,equipped());
+  const hint=skin.shape?'Prototype de géométrie distincte, non équipé en combat.':skin.variant?'Matériaux expérimentaux, silhouette identique. '+(asset.id==='epee'?'Aperçu 3D simplifié 12k. ':'')+'Combat désactivé pour ce coloris.':asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
   if(!asset.ready){view.textContent='Fichier absent du pack local.';info.textContent=hint;return;}
-  const fallback=document.createElement('img');fallback.src=skin.art;fallback.onerror=()=>{fallback.onerror=null;fallback.src=asset.art;info.textContent='Coloris absent du pack local. Modèle original affiché.';};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;
+  const fallback=document.createElement('img');fallback.src=skin.art;fallback.onerror=()=>{fallback.onerror=null;fallback.src=asset.art;if(g===viewGeneration)info.textContent='Fichier absent du pack local. Rendu original affiché.';};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;
   if(!library)library=customElements.get('model-viewer')?Promise.resolve():import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').then(()=>customElements.whenDefined('model-viewer')).catch(e=>{library=null;throw e;});
   library.then(()=>{
    if(dialog!==d||g!==viewGeneration)return;
