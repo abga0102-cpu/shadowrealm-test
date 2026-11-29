@@ -102,15 +102,15 @@ function inspect(){
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.id===asset.id));
   test.disabled=!!skin.shape||!!skin.variant||!asset.ready||!canDemo(asset.id,equipped());
   const hint=skin.shape?'Prototype de géométrie distincte, non équipé en combat.':skin.variant?'Matériaux expérimentaux, silhouette identique. '+(asset.id==='epee'?'Aperçu 3D simplifié 12k. ':'')+'Combat désactivé pour ce coloris.':asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
-  if(!asset.ready&&!skin.shape&&!skin.variant){view.textContent='Fichier absent du pack local.';info.textContent=hint;return;}
-  const fallback=document.createElement('img');fallback.src=skin.art;fallback.onerror=()=>{if(g!==viewGeneration)return;fallback.onerror=()=>{if(g===viewGeneration){fallback.alt='Rendu indisponible';info.textContent='Rendu 2D indisponible. '+hint;}};if(skin.art!==asset.art){fallback.src=asset.art;info.textContent='Rendu demandé indisponible. '+hint;}else{fallback.alt='Rendu indisponible';info.textContent='Rendu 2D indisponible. '+hint;}};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;
+  // Inspection must not depend on the presence of a combat sprite.
+  const fallback=document.createElement('img');fallback.alt=asset.name+' · '+(RARITY[tier]?.label||tier);fallback.onerror=()=>{if(g!==viewGeneration)return;fallback.onerror=null;fallback.alt='Rendu 2D indisponible';if(view.contains(fallback))info.textContent='Rendu 2D indisponible. '+hint;};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;fallback.src=skin.art;
   if(!library)library=customElements.get('model-viewer')?Promise.resolve():import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').then(()=>customElements.whenDefined('model-viewer')).catch(e=>{library=null;throw e;});
   library.then(()=>{
    if(dialog!==d||g!==viewGeneration)return;
    const v=document.createElement('model-viewer');v.style.cssText='width:100%;height:100%;display:block';
    for(const [k,val] of Object.entries({'camera-controls':'','touch-action':'pan-y','environment-image':'neutral','camera-orbit':'0deg 90deg 110%','field-of-view':'30deg','alt':asset.name+' Shadowreach'}))v.setAttribute(k,val);
    v.addEventListener('load',()=>{if(g!==viewGeneration)return;if(skin.variant&&!v.availableVariants?.includes(skin.variant)){view.replaceChildren(fallback);info.textContent='Variante 3D indisponible. '+hint;return;}info.textContent='Glisse pour tourner le modèle 3D. '+hint;});
-   v.addEventListener('error',()=>{if(g===viewGeneration){view.replaceChildren(fallback);info.textContent='3D indisponible. Rendu fixe. '+hint;}});
+   v.addEventListener('error',()=>{if(g===viewGeneration){view.replaceChildren(fallback);info.textContent='3D indisponible. '+(fallback.complete&&fallback.naturalWidth===0?'Rendu 2D indisponible. ':'Aperçu 2D si disponible. ')+hint;}});
    if(skin.variant)v.setAttribute('variant-name',skin.variant);
    view.replaceChildren(v);v.setAttribute('src',skin.model);
   }).catch(()=>{if(dialog===d&&g===viewGeneration)info.textContent='Lecteur 3D indisponible. '+hint;});
@@ -121,11 +121,12 @@ function inspect(){
  show(current);
 }
 function mount(){
- if(!local||document.getElementById('srAxeInspect')||!registered.some(a=>a.ready))return;
+ if(!local||document.getElementById('srAxeInspect'))return;
  const b=document.createElement('button');b.id='srAxeInspect';b.type='button';b.textContent='Armurerie · 7 armes 3D';
  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);right:10px;z-index:9998;background:#15253b;color:#ffe4a0;border:1px solid #d6ad61;border-radius:8px;padding:8px 10px;font:600 12px system-ui';
  b.onclick=inspect;document.body.append(b);
 }
-for(const a of registered){const probe=new Image();probe.onload=()=>{a.ready=true;mount();};probe.src=a.art;}
+mount();
+for(const a of registered){const probe=new Image();probe.onload=()=>{a.ready=true;};probe.src=a.art;}
 window.SRArmoryPreview={snapshot:()=>({selected,available:registered.filter(a=>a.ready).map(a=>a.id),compatible:canDemo(selected,equipped())}),rangedGeometry,rarityView};
 })();
