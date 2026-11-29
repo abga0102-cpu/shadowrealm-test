@@ -73,7 +73,9 @@ drawArena=function(){
 };
 // Use the game's active equipment rarity ladder, not the historical save ladder.
 const rarityIds=EQUIP_FORGE_RARITY_ORDER.slice();
+const axeShapes=new Set(['COMMUN','RARE','DIVIN']);
 function rarityView(asset,tier,shapes=false){
+ if(shapes&&asset.id==='hache'&&rarityIds.includes(tier)&&axeShapes.has(tier))return {art:null,model:new URL('Hache_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(shapes&&asset.id==='epee'&&rarityIds.includes(tier)&&tier!=='LEGENDAIRE')return {art:new URL('Epee_Forme_'+tier+'.webp',root).href,model:new URL('Epee_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(!rarityIds.includes(tier)||tier==='LEGENDAIRE')return {art:asset.art,model:asset.model,variant:null};
  const prefix=fileNames[asset.id];
@@ -84,7 +86,7 @@ function inspect(){
  if(dialog)return;
  const d=document.createElement('dialog');dialog=d;
  d.style.cssText='width:min(94vw,480px);max-height:92dvh;overflow:auto;background:#101b2c;color:#f6e8c1;border:1px solid #d6ad61;border-radius:14px;padding:14px;box-sizing:border-box';
- d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><label style="display:block;margin:10px 0;color:#e5d6b3;font-size:12px">Rareté visuelle <select data-rarity style="width:100%;margin-top:5px;padding:8px;background:#253149;color:white;border:1px solid #d6ad61;border-radius:7px"></select></label><label data-shape-label style="display:block;margin:8px 0;font-size:12px"><input type="checkbox" data-shapes checked> Nouvelles silhouettes 3D (épées)</label><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
+ d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><label style="display:block;margin:10px 0;color:#e5d6b3;font-size:12px">Rareté visuelle <select data-rarity style="width:100%;margin-top:5px;padding:8px;background:#253149;color:white;border:1px solid #d6ad61;border-radius:7px"></select></label><label data-shape-label style="display:block;margin:8px 0;font-size:12px"><input type="checkbox" data-shapes checked> Nouvelles silhouettes 3D (prototypes)</label><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
  d.querySelector('[data-close]').onclick=()=>d.close();
  d.addEventListener('close',()=>{viewGeneration++;d.remove();dialog=null;},{once:true});document.body.append(d);d.setAttribute('aria-label','Armurerie 3D');d.showModal();
  const view=d.querySelector('[data-view]'),info=d.querySelector('[data-info]'),tabs=d.querySelector('[data-tabs]'),test=d.querySelector('[data-test]');
@@ -97,20 +99,20 @@ function inspect(){
  rarity.onchange=()=>show(current);
  function show(asset){
   current=asset;const g=++viewGeneration,tier=rarity.value,skin=rarityView(asset,tier,shapes.checked);
-  d.querySelector('[data-shape-label]').hidden=asset.id!=='epee';
+  d.querySelector('[data-shape-label]').hidden=asset.id!=='epee'&&asset.id!=='hache';
   d.querySelector('[data-title]').textContent=asset.name+' · '+(RARITY[tier]?.label||tier)+(skin.shape?' · nouvelle silhouette':skin.variant?' · essai matériaux':asset.id==='epee'?' · modèle validé':' · prototype');
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.id===asset.id));
   test.disabled=!!skin.shape||!!skin.variant||!asset.ready||!canDemo(asset.id,equipped());
   const hint=skin.shape?'Prototype de géométrie distincte, non équipé en combat.':skin.variant?'Matériaux expérimentaux, silhouette identique. '+(asset.id==='epee'?'Aperçu 3D simplifié 12k. ':'')+'Combat désactivé pour ce coloris.':asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
   // Inspection must not depend on the presence of a combat sprite.
-  const fallback=document.createElement('img');fallback.alt=asset.name+' · '+(RARITY[tier]?.label||tier);fallback.onerror=()=>{if(g!==viewGeneration)return;fallback.onerror=null;fallback.alt='Rendu 2D indisponible';if(view.contains(fallback))info.textContent='Rendu 2D indisponible. '+hint;};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;fallback.src=skin.art;
+  const fallback=document.createElement('img');fallback.alt=asset.name+' · '+(RARITY[tier]?.label||tier);fallback.onerror=()=>{if(g!==viewGeneration)return;fallback.onerror=null;fallback.alt='Rendu 2D indisponible';if(view.contains(fallback))info.textContent='Rendu 2D indisponible. '+hint;};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;if(skin.art)fallback.src=skin.art;else fallback.alt='Rendu 2D pas encore produit';
   if(!library)library=customElements.get('model-viewer')?Promise.resolve():import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').then(()=>customElements.whenDefined('model-viewer')).catch(e=>{library=null;throw e;});
   library.then(()=>{
    if(dialog!==d||g!==viewGeneration)return;
    const v=document.createElement('model-viewer');v.style.cssText='width:100%;height:100%;display:block';
    for(const [k,val] of Object.entries({'camera-controls':'','touch-action':'pan-y','environment-image':'neutral','camera-orbit':'0deg 90deg 110%','field-of-view':'30deg','alt':asset.name+' Shadowreach'}))v.setAttribute(k,val);
    v.addEventListener('load',()=>{if(g!==viewGeneration)return;if(skin.variant&&!v.availableVariants?.includes(skin.variant)){view.replaceChildren(fallback);info.textContent='Variante 3D indisponible. '+hint;return;}info.textContent='Glisse pour tourner le modèle 3D. '+hint;});
-   v.addEventListener('error',()=>{if(g===viewGeneration){view.replaceChildren(fallback);info.textContent='3D indisponible. '+(fallback.complete&&fallback.naturalWidth===0?'Rendu 2D indisponible. ':'Aperçu 2D si disponible. ')+hint;}});
+   v.addEventListener('error',()=>{if(g===viewGeneration){view.replaceChildren(fallback);info.textContent='3D indisponible. '+(!skin.art||(fallback.complete&&fallback.naturalWidth===0)?'Rendu 2D indisponible. ':'Aperçu 2D si disponible. ')+hint;}});
    if(skin.variant)v.setAttribute('variant-name',skin.variant);
    view.replaceChildren(v);v.setAttribute('src',skin.model);
   }).catch(()=>{if(dialog===d&&g===viewGeneration)info.textContent='Lecteur 3D indisponible. '+hint;});
