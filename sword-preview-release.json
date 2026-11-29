@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "31764ec2cc3b2465696455d63920b57920e78960",
+  "revision": "11f7f33e01ea751be5d8fee2293be179b847a03a",
   "model": "60k-source-normals-v1",
-  "build": "20261129-sword-distinct-silhouette-gallery"
+  "build": "20261129-sword-gallery-partial-pack-fix"
 }
