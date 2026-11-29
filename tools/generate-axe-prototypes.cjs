@@ -1,0 +1,41 @@
+/* Shadowreach: 3 distinct experimental axe geometry prototypes.
+   Node >=18, no dependencies. Inspection only, not combat integration. */
+function buildAxe(tier){
+ const designs={
+ COMMUN:{head:[[-.08,.67],[.29,.70],[.37,.64],[.35,.43],[.26,.39],[-.08,.49]],back:null,depth:.065,metal:[.42,.45,.48,1],wood:[.24,.13,.065,1],accent:[.32,.28,.19,1],length:1.04,collar:false},
+ RARE:{head:[[-.05,.72],[.29,.82],[.50,.72],[.56,.52],[.47,.31],[.30,.26],[.32,.48],[.08,.55],[-.05,.52]],back:[[-.08,.64],[-.28,.72],[-.26,.54],[-.08,.51]],depth:.085,metal:[.58,.65,.73,1],wood:[.11,.07,.045,1],accent:[.19,.33,.50,1],length:1.20,collar:true},
+ DIVIN:{head:[[.03,.73],[.22,.91],[.51,.96],[.44,.78],[.59,.66],[.63,.43],[.48,.24],[.24,.22],[.30,.43],[.13,.53],[.03,.49]],back:[[-.03,.73],[-.22,.91],[-.51,.96],[-.44,.78],[-.59,.66],[-.63,.43],[-.48,.24],[-.24,.22],[-.30,.43],[-.13,.53],[-.03,.49]],depth:.105,metal:[.75,.59,.22,1],wood:[.08,.10,.15,1],accent:[.32,.85,.96,1],length:1.40,collar:true}};
+ const d=designs[tier];if(!d)throw Error('Unknown tier');
+ const materials=[d.metal,d.wood,d.accent].map((c,i)=>({name:['Blade','Haft','Ornament'][i],pbrMetallicRoughness:{baseColorFactor:c,metallicFactor:i===1?0:.8,roughnessFactor:i===1?.88:.35}}));
+ const groups=[[],[],[]];
+ function tri(g,a,b,c){g.push(a,b,c)}
+ function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+ function triangulate(input){
+  const p=input.slice();if(p.reduce((a,v,i)=>a+v[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*v[1],0)<0)p.reverse();
+  const ids=p.map((_,i)=>i),out=[];
+  while(ids.length>3){let found=false;for(let i=0;i<ids.length;i++){const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];if(cross(p[a],p[b],p[c])<=1e-8)continue;
+   if(ids.some(j=>j!==a&&j!==b&&j!==c&&cross(p[a],p[b],p[j])>=-1e-8&&cross(p[b],p[c],p[j])>=-1e-8&&cross(p[c],p[a],p[j])>=-1e-8))continue;
+   out.push([a,b,c]);ids.splice(i,1);found=true;break;}if(!found)throw Error('Invalid polygon');}
+  out.push(ids);return {p,out};
+ }
+ function extrusion(poly,depth,mat){const {p,out}=triangulate(poly),g=groups[mat],z=depth/2;const v=(i,t)=>[...p[i],t];for(const [a,b,c] of out){tri(g,v(a,z),v(b,z),v(c,z));tri(g,v(c,-z),v(b,-z),v(a,-z));}
+  for(let i=0;i<p.length;i++){const j=(i+1)%p.length;tri(g,v(i,-z),v(j,-z),v(j,z));tri(g,v(i,-z),v(j,z),v(i,z));}}
+ function cylinder(y0,y1,r0,r1,mat,n=12){const g=groups[mat];for(let i=0;i<n;i++){const v=(k,y,r)=>[r*Math.cos(k*2*Math.PI/n),y,r*Math.sin(k*2*Math.PI/n)];const a=v(i,y0,r0),b=v(i+1,y0,r0),c=v(i+1,y1,r1),e=v(i,y1,r1);tri(g,a,e,c);tri(g,a,c,b);tri(g,[0,y0,0],a,b);tri(g,[0,y1,0],c,e);}}
+ cylinder(.72-d.length,.75,.035,.045,1);extrusion(d.head,d.depth,0);if(d.back)extrusion(d.back,d.depth,0);
+ cylinder(.49,.73,.057,.058,0);cylinder(.72-d.length,.80-d.length,.048,.045,0);
+ if(d.collar){cylinder(.39,.46,.05,.05,2);cylinder(.73-d.length,.76-d.length,.048,.048,2);}
+ if(tier==='DIVIN'){extrusion([[-.10,.62],[0,.84],[.10,.62],[0,.40]],.145,2);cylinder(.86-d.length,.91-d.length,.045,.045,2);}
+ const chunks=[],views=[],accessors=[],primitives=[];let offset=0;
+ function attr(values,min,max){const f=new Float32Array(values),bytes=new Uint8Array(f.buffer);const id=views.length;views.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target:34962});chunks.push(bytes);offset+=bytes.length;const ac={bufferView:id,componentType:5126,count:values.length/3,type:'VEC3'};if(min){ac.min=min;ac.max=max;}accessors.push(ac);return accessors.length-1;}
+ for(let m=0;m<groups.length;m++){const g=groups[m];if(!g.length)continue;const pos=[],norm=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<g.length;i+=3){const [a,b,c]=g.slice(i,i+3),u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);if(l<1e-10)throw Error('Degenerate face');for(const p of [a,b,c]){pos.push(...p);norm.push(...n.map(x=>x/l));p.forEach((v,k)=>{min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)})}}
+ primitives.push({attributes:{POSITION:attr(pos,min,max),NORMAL:attr(norm)},material:m,mode:4});}
+ const j={asset:{version:'2.0',generator:'Shadowreach experimental axe silhouettes'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'Hache '+tier,mesh:0}],meshes:[{primitives}],materials,buffers:[{byteLength:offset}],bufferViews:views,accessors};
+ const enc=Uint8Array.from(JSON.stringify(j),c=>c.charCodeAt(0)),pad=(4-enc.length%4)%4,jn=enc.length+pad,total=12+8+jn+8+offset,glb=new Uint8Array(total),dv=new DataView(glb.buffer);
+ dv.setUint32(0,0x46546c67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jn,true);dv.setUint32(16,0x4e4f534a,true);glb.fill(32,20,20+jn);glb.set(enc,20);dv.setUint32(20+jn,offset,true);dv.setUint32(24+jn,0x004e4942,true);let k=28+jn;for(const b of chunks){glb.set(b,k);k+=b.length;}
+ return {glb,triangles:groups.reduce((a,g)=>a+g.length/3,0)};
+}
+if(typeof module!=='undefined')module.exports={buildAxe};
+if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module){
+ const fs=require('node:fs'),path=require('node:path'),out=process.argv[2]||'assets/armurerie-premium';fs.mkdirSync(out,{recursive:true});
+ for(const tier of ['COMMUN','RARE','DIVIN']){const r=buildAxe(tier);fs.writeFileSync(path.join(out,'Hache_Forme_'+tier+'.glb'),r.glb);console.log(tier,r.triangles,r.glb.length);}
+}
