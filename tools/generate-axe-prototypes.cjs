@@ -13,8 +13,11 @@ function buildAxe(tier){
  IMMORTEL:{head:[[-.04,.73],[.14,.91],[.27,1.04],[.43,.97],[.40,.82],[.64,.86],[.72,.65],[.65,.40],[.47,.17],[.24,.15],[.30,.38],[.43,.54],[.17,.60],[-.04,.51]],back:[[-.04,.71],[-.20,.96],[-.36,1.04],[-.52,.88],[-.45,.72],[-.68,.67],[-.63,.43],[-.44,.22],[-.21,.17],[-.29,.43],[-.13,.58],[-.04,.51]],depth:.116,metal:[.30,.38,.48,1],wood:[.055,.065,.09,1],accent:[.48,.78,1,1],length:1.45,collar:true},
  DIVIN:{head:[[.03,.73],[.22,.91],[.51,.96],[.44,.78],[.59,.66],[.63,.43],[.48,.24],[.24,.22],[.30,.43],[.13,.53],[.03,.49]],back:[[-.03,.73],[-.22,.91],[-.51,.96],[-.44,.78],[-.59,.66],[-.63,.43],[-.48,.24],[-.24,.22],[-.30,.43],[-.13,.53],[-.03,.49]],depth:.105,metal:[.75,.59,.22,1],wood:[.08,.10,.15,1],accent:[.32,.85,.96,1],length:1.40,collar:true}};
  const d=designs[tier];if(!d)throw Error('Unknown tier');
- const materials=[d.metal,d.wood,d.accent].map((c,i)=>({name:['Blade','Haft','Ornament'][i],pbrMetallicRoughness:{baseColorFactor:c,metallicFactor:i===1?0:.8,roughnessFactor:i===1?.88:.35}}));
- const groups=[[],[],[]];
+ const tierOrder=['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','MYTHIQUE','ARTEFACT','LEGENDAIRE','IMMORTEL','DIVIN'];const rank=tierOrder.indexOf(tier);
+ const edge=d.metal.map((x,i)=>i===3?1:Math.min(1,x*.6+.32));
+ const grip=d.wood.map((x,i)=>i===3?1:Math.min(1,x*1.25+.045));
+ const materials=[d.metal,d.wood,d.accent,edge,grip].map((c,i)=>({name:['Blade','Haft','Ornament','Polished edge','Grip wrap'][i],pbrMetallicRoughness:{baseColorFactor:c,metallicFactor:i===1||i===4?0:i===3?.95:.8,roughnessFactor:i===1||i===4?.85:i===3?.22:.38}}));
+ const groups=[[],[],[],[],[]];
  function tri(g,a,b,c){g.push(a,b,c)}
  function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
  function triangulate(input){
@@ -27,11 +30,29 @@ function buildAxe(tier){
  }
  function extrusion(poly,depth,mat){const {p,out}=triangulate(poly),g=groups[mat],z=depth/2;const v=(i,t)=>[...p[i],t];for(const [a,b,c] of out){tri(g,v(a,z),v(b,z),v(c,z));tri(g,v(c,-z),v(b,-z),v(a,-z));}
   for(let i=0;i<p.length;i++){const j=(i+1)%p.length;tri(g,v(i,-z),v(j,-z),v(j,z));tri(g,v(i,-z),v(j,z),v(i,z));}}
- function cylinder(y0,y1,r0,r1,mat,n=12){const g=groups[mat];for(let i=0;i<n;i++){const v=(k,y,r)=>[r*Math.cos(k*2*Math.PI/n),y,r*Math.sin(k*2*Math.PI/n)];const a=v(i,y0,r0),b=v(i+1,y0,r0),c=v(i+1,y1,r1),e=v(i,y1,r1);tri(g,a,e,c);tri(g,a,c,b);tri(g,[0,y0,0],a,b);tri(g,[0,y1,0],c,e);}}
- cylinder(.72-d.length,.75,.035,.045,1);extrusion(d.head,d.depth,0);if(d.back)extrusion(d.back,d.depth,0);
+ // Recessed front and back faces with a polished chamfer along the blade perimeter.
+ function blade(poly,depth){
+  const {p}=triangulate(poly),center=p.reduce((a,v)=>[a[0]+v[0]/p.length,a[1]+v[1]/p.length],[0,0]);
+  const inset=p.map(v=>v.map((x,k)=>center[k]+(x-center[k])*.84));
+  const inside=triangulate(inset),z=depth/2,ring=z*.34;
+  const outer=(i,t)=>[...p[i],t],inner=(i,t)=>[...inset[i],t];
+  for(const [a,b,c] of inside.out){tri(groups[0],[...inside.p[a],z],[...inside.p[b],z],[...inside.p[c],z]);tri(groups[0],[...inside.p[c],-z],[...inside.p[b],-z],[...inside.p[a],-z]);}
+  for(let i=0;i<p.length;i++){const j=(i+1)%p.length;
+   tri(groups[3],outer(i,-ring),outer(j,-ring),outer(j,ring));tri(groups[3],outer(i,-ring),outer(j,ring),outer(i,ring));
+   tri(groups[3],outer(i,ring),outer(j,ring),inner(j,z));tri(groups[3],outer(i,ring),inner(j,z),inner(i,z));
+   tri(groups[3],outer(j,-ring),outer(i,-ring),inner(i,-z));tri(groups[3],outer(j,-ring),inner(i,-z),inner(j,-z));
+  }
+ }
+ function cylinder(y0,y1,r0,r1,mat,n=20){const g=groups[mat];for(let i=0;i<n;i++){const v=(k,y,r)=>[r*Math.cos(k*2*Math.PI/n),y,r*Math.sin(k*2*Math.PI/n)];const a=v(i,y0,r0),b=v(i+1,y0,r0),c=v(i+1,y1,r1),e=v(i,y1,r1);tri(g,a,e,c);tri(g,a,c,b);tri(g,[0,y0,0],a,b);tri(g,[0,y1,0],c,e);}}
+ cylinder(.72-d.length,.75,.035,.045,1);blade(d.head,d.depth);if(d.back)blade(d.back,d.depth);
  cylinder(.49,.73,.057,.058,0);cylinder(.72-d.length,.80-d.length,.048,.045,0);
  if(d.collar){cylinder(.39,.46,.05,.05,2);cylinder(.73-d.length,.76-d.length,.048,.048,2);}
+ const gripStart=.80-d.length,gripEnd=gripStart+.27+rank*.012;
+ for(let i=0;i<5+rank;i++){const y=gripStart+(gripEnd-gripStart)*i/(5+rank);cylinder(y,y+.013,.041,.044,4);}
+ if(rank>=4){cylinder(.44,.49,.061,.054,3);cylinder(.71,.76,.055,.062,3);}
+ if(rank>=6){extrusion([[-.055,.61],[0,.69],[.055,.61],[0,.53]],d.depth+.032,2);}
  if(tier==='DIVIN'){extrusion([[-.10,.62],[0,.84],[.10,.62],[0,.40]],.145,2);cylinder(.86-d.length,.91-d.length,.045,.045,2);}
+ if(rank>=7){cylinder(.69-d.length,.74-d.length,.03,.048,3);cylinder(.74-d.length,.78-d.length,.048,.04,2);}
  const chunks=[],views=[],accessors=[],primitives=[];let offset=0;
  function attr(values,min,max){const f=new Float32Array(values),bytes=new Uint8Array(f.buffer);const id=views.length;views.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target:34962});chunks.push(bytes);offset+=bytes.length;const ac={bufferView:id,componentType:5126,count:values.length/3,type:'VEC3'};if(min){ac.min=min;ac.max=max;}accessors.push(ac);return accessors.length-1;}
  for(let m=0;m<groups.length;m++){const g=groups[m];if(!g.length)continue;const pos=[],norm=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<g.length;i+=3){const [a,b,c]=g.slice(i,i+3),u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);if(l<1e-10)throw Error('Degenerate face');for(const p of [a,b,c]){pos.push(...p);norm.push(...n.map(x=>x/l));p.forEach((v,k)=>{min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)})}}
