@@ -75,7 +75,7 @@ drawArena=function(){
 const rarityIds=EQUIP_FORGE_RARITY_ORDER.slice();
 const axeShapes=new Set(['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','MYTHIQUE','ARTEFACT','LEGENDAIRE','IMMORTEL','DIVIN']);
 function rarityView(asset,tier,shapes=false){
- if(shapes&&asset.id==='hache'&&rarityIds.includes(tier)&&axeShapes.has(tier))return {art:null,model:new URL('Hache_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
+ if(shapes&&asset.id==='hache'&&rarityIds.includes(tier)&&axeShapes.has(tier))return {art:new URL('Hache_Forme_'+tier+'.svg',root).href,model:new URL('Hache_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(shapes&&asset.id==='epee'&&rarityIds.includes(tier)&&tier!=='LEGENDAIRE')return {art:new URL('Epee_Forme_'+tier+'.webp',root).href,model:new URL('Epee_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(!rarityIds.includes(tier)||tier==='LEGENDAIRE')return {art:asset.art,model:asset.model,variant:null};
  const prefix=fileNames[asset.id];
