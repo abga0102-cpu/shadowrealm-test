@@ -71,36 +71,48 @@ drawArena=function(){
  }catch(e){window.__srArmoryPreviewError=String(e?.message||e);}
  return result;
 };
+// Use the game's active equipment rarity ladder, not the historical save ladder.
+const rarityIds=EQUIP_FORGE_RARITY_ORDER.slice();
+function rarityView(asset,tier){
+ if(!rarityIds.includes(tier)||tier==='LEGENDAIRE')return {art:asset.art,model:asset.model,variant:null};
+ const prefix=fileNames[asset.id];
+ return {art:new URL(prefix+'_'+tier+'.webp',root).href,model:new URL(prefix+'_RARITIES.glb',root).href,variant:tier};
+}
 let dialog=null,library=null,viewGeneration=0;
 function inspect(){
  if(dialog)return;
  const d=document.createElement('dialog');dialog=d;
  d.style.cssText='width:min(94vw,480px);max-height:92dvh;overflow:auto;background:#101b2c;color:#f6e8c1;border:1px solid #d6ad61;border-radius:14px;padding:14px;box-sizing:border-box';
- d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
+ d.innerHTML='<header style="display:flex;justify-content:space-between"><strong>ARMURERIE · 7 MODÈLES 3D</strong><button type="button" data-close>✕</button></header><div data-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div><label style="display:block;margin:10px 0;color:#e5d6b3;font-size:12px">Rareté visuelle <select data-rarity style="width:100%;margin-top:5px;padding:8px;background:#253149;color:white;border:1px solid #d6ad61;border-radius:7px"></select></label><h3 data-title style="margin:10px 0"></h3><div data-view style="height:min(48dvh,350px);min-height:180px;background:#192639;border-radius:10px;overflow:hidden"></div><p data-info role="status" style="font-size:12px"></p><button type="button" data-test style="width:100%;padding:10px">Tester en combat</button><button type="button" data-stop style="width:100%;padding:9px;margin-top:6px">Revenir à l’arme équipée</button>';
  d.querySelector('[data-close]').onclick=()=>d.close();
  d.addEventListener('close',()=>{viewGeneration++;d.remove();dialog=null;},{once:true});document.body.append(d);d.showModal();
  const view=d.querySelector('[data-view]'),info=d.querySelector('[data-info]'),tabs=d.querySelector('[data-tabs]'),test=d.querySelector('[data-test]');
+ const rarity=d.querySelector('[data-rarity]');
+ for(const id of rarityIds){const option=document.createElement('option');option.value=id;option.textContent=RARITY[id]?.label||id;rarity.append(option);}
+ rarity.value='LEGENDAIRE';
  let current=find(selected)||find('epee');
+ rarity.onchange=()=>show(current);
  function show(asset){
-  current=asset;const g=++viewGeneration;
-  d.querySelector('[data-title]').textContent=asset.name+(asset.id==='epee'?' · modèle validé':' · prototype');
+  current=asset;const g=++viewGeneration,tier=rarity.value,skin=rarityView(asset,tier);
+  d.querySelector('[data-title]').textContent=asset.name+' · '+(RARITY[tier]?.label||tier)+(skin.variant?' · essai matériaux':asset.id==='epee'?' · modèle validé':' · prototype');
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.id===asset.id));
-  test.disabled=!asset.ready||!canDemo(asset.id,equipped());
-  const hint=asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
+  test.disabled=!!skin.variant||!asset.ready||!canDemo(asset.id,equipped());
+  const hint=skin.variant?'Matériaux expérimentaux, silhouette identique. '+(asset.id==='epee'?'Aperçu 3D simplifié 12k. ':'')+'Combat désactivé pour ce coloris.':asset.id==='epee'?'Test de l’épée disponible dans la forge.':test.disabled?'Équipe une arme compatible pour le test en combat.':'Test cosmétique uniquement, sans changement de statistiques.';
   if(!asset.ready){view.textContent='Fichier absent du pack local.';info.textContent=hint;return;}
-  const fallback=document.createElement('img');fallback.src=asset.art;fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;
+  const fallback=document.createElement('img');fallback.src=skin.art;fallback.onerror=()=>{fallback.onerror=null;fallback.src=asset.art;info.textContent='Coloris absent du pack local. Modèle original affiché.';};fallback.style.cssText='width:100%;height:100%;object-fit:contain';view.replaceChildren(fallback);info.textContent=hint;
   if(!library)library=customElements.get('model-viewer')?Promise.resolve():import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').then(()=>customElements.whenDefined('model-viewer')).catch(e=>{library=null;throw e;});
   library.then(()=>{
    if(dialog!==d||g!==viewGeneration)return;
    const v=document.createElement('model-viewer');v.style.cssText='width:100%;height:100%;display:block';
    for(const [k,val] of Object.entries({'camera-controls':'','touch-action':'pan-y','environment-image':'neutral','camera-orbit':'0deg 90deg 110%','field-of-view':'30deg','alt':asset.name+' Shadowreach'}))v.setAttribute(k,val);
-   v.addEventListener('load',()=>{if(g===viewGeneration)info.textContent='Glisse pour tourner le modèle 3D. '+hint;});
+   v.addEventListener('load',()=>{if(g!==viewGeneration)return;if(skin.variant&&!v.availableVariants?.includes(skin.variant)){view.replaceChildren(fallback);info.textContent='Variante 3D indisponible. '+hint;return;}info.textContent='Glisse pour tourner le modèle 3D. '+hint;});
    v.addEventListener('error',()=>{if(g===viewGeneration){view.replaceChildren(fallback);info.textContent='3D indisponible. Rendu fixe. '+hint;}});
-   view.replaceChildren(v);v.setAttribute('src',asset.model);
+   if(skin.variant)v.setAttribute('variant-name',skin.variant);
+   view.replaceChildren(v);v.setAttribute('src',skin.model);
   }).catch(()=>{if(dialog===d&&g===viewGeneration)info.textContent='Lecteur 3D indisponible. '+hint;});
  }
  registered.forEach(asset=>{const b=document.createElement('button');b.type='button';b.dataset.id=asset.id;b.textContent=asset.name;b.onclick=()=>show(asset);tabs.append(b);});
- test.onclick=()=>{if(current.ready&&canDemo(current.id,equipped())){selected=current.id;d.close();}};
+ test.onclick=()=>{if(rarity.value==='LEGENDAIRE'&&current.ready&&canDemo(current.id,equipped())){selected=current.id;d.close();}};
  d.querySelector('[data-stop]').onclick=()=>{selected='';d.close();};
  show(current);
 }
@@ -111,5 +123,5 @@ function mount(){
  b.onclick=inspect;document.body.append(b);
 }
 for(const a of registered){const probe=new Image();probe.onload=()=>{a.ready=true;mount();};probe.src=a.art;}
-window.SRArmoryPreview={snapshot:()=>({selected,available:registered.filter(a=>a.ready).map(a=>a.id),compatible:canDemo(selected,equipped())}),rangedGeometry};
+window.SRArmoryPreview={snapshot:()=>({selected,available:registered.filter(a=>a.ready).map(a=>a.id),compatible:canDemo(selected,equipped())}),rangedGeometry,rarityView};
 })();
