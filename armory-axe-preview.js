@@ -73,7 +73,7 @@ drawArena=function(){
 };
 // Use the game's active equipment rarity ladder, not the historical save ladder.
 const rarityIds=EQUIP_FORGE_RARITY_ORDER.slice();
-const axeShapes=new Set(['COMMUN','RARE','DIVIN']);
+const axeShapes=new Set(['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','DIVIN']);
 function rarityView(asset,tier,shapes=false){
  if(shapes&&asset.id==='hache'&&rarityIds.includes(tier)&&axeShapes.has(tier))return {art:null,model:new URL('Hache_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
  if(shapes&&asset.id==='epee'&&rarityIds.includes(tier)&&tier!=='LEGENDAIRE')return {art:new URL('Epee_Forme_'+tier+'.webp',root).href,model:new URL('Epee_Forme_'+tier+'.glb',root).href,variant:null,shape:true};
