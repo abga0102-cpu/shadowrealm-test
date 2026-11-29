@@ -1,8 +1,11 @@
-/* Shadowreach: 3 distinct experimental axe geometry prototypes.
+/* Shadowreach: 6 distinct experimental axe geometry prototypes.
    Node >=18, no dependencies. Inspection only, not combat integration. */
 function buildAxe(tier){
  const designs={
  COMMUN:{head:[[-.08,.67],[.29,.70],[.37,.64],[.35,.43],[.26,.39],[-.08,.49]],back:null,depth:.065,metal:[.42,.45,.48,1],wood:[.24,.13,.065,1],accent:[.32,.28,.19,1],length:1.04,collar:false},
+ PEU_COMMUN:{head:[[-.08,.68],[.20,.73],[.41,.63],[.42,.51],[.32,.37],[.17,.43],[-.08,.50]],back:null,depth:.072,metal:[.47,.53,.45,1],wood:[.20,.12,.07,1],accent:[.34,.32,.19,1],length:1.10,collar:true},
+ EPIQUE:{head:[[-.04,.74],[.21,.84],[.48,.81],[.56,.68],[.43,.57],[.52,.38],[.37,.22],[.20,.35],[.23,.49],[-.04,.53]],back:[[-.05,.68],[-.27,.81],[-.38,.67],[-.20,.52],[-.05,.53]],depth:.09,metal:[.45,.40,.65,1],wood:[.13,.08,.19,1],accent:[.65,.39,.82,1],length:1.25,collar:true},
+ HEROIQUE:{head:[[-.06,.72],[.18,.88],[.40,.89],[.49,.78],[.42,.66],[.57,.59],[.49,.40],[.30,.26],[.16,.30],[.25,.48],[-.06,.52]],back:[[-.06,.70],[-.24,.83],[-.36,.74],[-.30,.60],[-.12,.47],[-.06,.52]],depth:.094,metal:[.55,.65,.82,1],wood:[.10,.14,.22,1],accent:[.82,.64,.27,1],length:1.29,collar:true},
  RARE:{head:[[-.05,.72],[.29,.82],[.50,.72],[.56,.52],[.47,.31],[.30,.26],[.32,.48],[.08,.55],[-.05,.52]],back:[[-.08,.64],[-.28,.72],[-.26,.54],[-.08,.51]],depth:.085,metal:[.58,.65,.73,1],wood:[.11,.07,.045,1],accent:[.19,.33,.50,1],length:1.20,collar:true},
  DIVIN:{head:[[.03,.73],[.22,.91],[.51,.96],[.44,.78],[.59,.66],[.63,.43],[.48,.24],[.24,.22],[.30,.43],[.13,.53],[.03,.49]],back:[[-.03,.73],[-.22,.91],[-.51,.96],[-.44,.78],[-.59,.66],[-.63,.43],[-.48,.24],[-.24,.22],[-.30,.43],[-.13,.53],[-.03,.49]],depth:.105,metal:[.75,.59,.22,1],wood:[.08,.10,.15,1],accent:[.32,.85,.96,1],length:1.40,collar:true}};
  const d=designs[tier];if(!d)throw Error('Unknown tier');
@@ -37,5 +40,5 @@ function buildAxe(tier){
 if(typeof module!=='undefined')module.exports={buildAxe};
 if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module){
  const fs=require('node:fs'),path=require('node:path'),out=process.argv[2]||'assets/armurerie-premium';fs.mkdirSync(out,{recursive:true});
- for(const tier of ['COMMUN','RARE','DIVIN']){const r=buildAxe(tier);fs.writeFileSync(path.join(out,'Hache_Forme_'+tier+'.glb'),r.glb);console.log(tier,r.triangles,r.glb.length);}
+ for(const tier of ['COMMUN','PEU_COMMUN','RARE','EPIQUE','HEROIQUE','DIVIN']){const r=buildAxe(tier);fs.writeFileSync(path.join(out,'Hache_Forme_'+tier+'.glb'),r.glb);console.log(tier,r.triangles,r.glb.length);}
 }
