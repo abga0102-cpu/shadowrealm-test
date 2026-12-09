@@ -32,6 +32,12 @@ Voir le grand prompt (sections 19 et 21) : pas de merge dans `main`, pas de prod
 ## Validations
 Aucun test du jeu exécuté avec succès à ce jour sur le SHA `52c0b2c` ; aucun test sur iPhone physique.
 
+## Exécution du 2026-12-09 (reprise, lot sans code)
+- Verrou local acquis (`mission-lock.cjs`), branche `copilot/shadowreach-autonomous-development` récupérée à `f4acf1e` ; `main` = `52c0b2c` inchangé ; PR ouvertes inspectées (#503, #502, #477… non dupliquées).
+- Tentative de mesure de base (tests de sauvegarde/import/récupération, Chromium) : **non concluante**. Sous Windows, `python3` n'est pas utilisable pour le `webServer` de Playwright (code 9009 → serveur `python -m http.server 8080` lancé à part), et l'installation du navigateur Playwright 1.55 (chromium-1187) reste incomplète (`headless_shell.exe`/`chrome.exe` absents, téléchargement bloqué). Les 20 échecs observés sont dus à `browserType.launch: Executable doesn't exist`, **pas à une régression du jeu**. Aucun test WebKit/iPhone exécuté.
+- Piège : `npx playwright install` hors dépôt peut installer une autre révision (1255) ; utiliser `node_modules\.bin\playwright.cmd install chromium` après `npm.cmd install` (PowerShell bloque `npm.ps1` : utiliser `npm.cmd`/`npx.cmd`). Projets Playwright : `chromium-desktop`, `webkit-iphone`.
+- Prochaine étape : obtenir un navigateur Playwright fonctionnel (réseau/CI), puis re-mesurer la base, reproduire le débordement WebKit et construire la procédure d'import initial sur la preview.
+
 ## Retour arrière
 Aucune modification de code de jeu à ce jour : un simple `git reset`/suppression de la branche de mission suffit (sur validation du propriétaire).
 
