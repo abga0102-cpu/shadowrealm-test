@@ -2,6 +2,8 @@
 
 Dernière mise à jour : 2026-12-09. Rapports au propriétaire en français.
 
+> **Reprise sans historique : lire d'abord `SHADOWREACH_MISSION.md`** (instructions, décisions, autorisations, restrictions, protocole de reprise et verrou partagé `scripts/mission-lock.cjs`). Les reprises automatiques ne sont autorisées que via ce verrou (portée : sessions locales du même clone uniquement ; auto-test `scripts/mission-lock-selftest.cjs` réussi 8 fois le 2026-12-09).
+
 ## Références vérifiées
 - `main` = `52c0b2cff643ef4920c16bd9caac4d92b606316f` (fusion #501), vérifié via `git fetch` le 2026-12-09.
 - Branche de travail locale : `abga0102-cpu-shadowreach-autonomous-mission` (départ : SHA ci-dessus). La branche distante `copilot/shadowreach-autonomous-development` pointe aussi sur ce SHA.

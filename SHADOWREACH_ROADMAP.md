@@ -1,6 +1,6 @@
 # SHADOWREACH — Feuille de route dynamique
 
-Mise à jour : 2026-12-09. Fondée sur l'audit initial ; à affiner avec le code réel.
+Mise à jour : 2026-12-09. Fondée sur l'audit initial ; à affiner avec le code réel. Instructions complètes : `SHADOWREACH_MISSION.md`.
 
 ## P0 — Intégrité des sauvegardes, bugs critiques, stabilité
 - [ ] Reproduire/clore le débordement WebKit des Accomplissements (320/353/390/430 px) ; coordonner avec la PR #503.
