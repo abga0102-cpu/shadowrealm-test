@@ -5,7 +5,8 @@ Dernière mise à jour : 2026-12-09. Rapports au propriétaire en français.
 ## Références vérifiées
 - `main` = `52c0b2cff643ef4920c16bd9caac4d92b606316f` (fusion #501), vérifié via `git fetch` le 2026-12-09.
 - Branche de travail locale : `abga0102-cpu-shadowreach-autonomous-mission` (départ : SHA ci-dessus). La branche distante `copilot/shadowreach-autonomous-development` pointe aussi sur ce SHA.
-- HEAD distant de la branche de mission : non publié à ce jour.
+- HEAD distant de la branche de mission : `f83640ac4509f4e78b61227bc78dc16733fa0628` (docs uniquement, poussé en fast-forward le 2026-12-09).
+- Preview Vercel de ce SHA : statut success, `https://shadowrealm-test-meyr8x72i-ccercle.vercel.app` ; l'accès renvoie 302 vers `vercel.com/sso-api` : **protection SSO Vercel confirmée**. Le propriétaire doit être connecté à son compte Vercel sur le téléphone (ou décider de désactiver la protection). L'alias de branche stable exact est visible dans le tableau de bord Vercel (non déductible de façon fiable ; non vérifié).
 
 ## Décisions et restrictions permanentes
 Voir le grand prompt (sections 19 et 21) : pas de merge dans `main`, pas de production, pas de force-push, pas de suppression de branche, pas d'achat/service payant, Sanctuaire suspendu, aucun rééquilibrage économique sans validation, pas de copie d'actifs Forge Master. Seules les previews Vercel gratuites et isolées sont autorisées.
