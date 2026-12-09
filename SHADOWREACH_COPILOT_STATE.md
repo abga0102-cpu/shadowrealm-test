@@ -1,0 +1,38 @@
+# SHADOWREACH — État de la mission Copilot (mémoire permanente)
+
+Dernière mise à jour : 2026-12-09. Rapports au propriétaire en français.
+
+## Références vérifiées
+- `main` = `52c0b2cff643ef4920c16bd9caac4d92b606316f` (fusion #501), vérifié via `git fetch` le 2026-12-09.
+- Branche de travail locale : `abga0102-cpu-shadowreach-autonomous-mission` (départ : SHA ci-dessus). La branche distante `copilot/shadowreach-autonomous-development` pointe aussi sur ce SHA.
+- HEAD distant de la branche de mission : non publié à ce jour.
+
+## Décisions et restrictions permanentes
+Voir le grand prompt (sections 19 et 21) : pas de merge dans `main`, pas de production, pas de force-push, pas de suppression de branche, pas d'achat/service payant, Sanctuaire suspendu, aucun rééquilibrage économique sans validation, pas de copie d'actifs Forge Master. Seules les previews Vercel gratuites et isolées sont autorisées.
+
+## Constats d'audit (P0 : sauvegardes / preview)
+- Sauvegarde = `localStorage` du navigateur uniquement (clé principale `shadowreach.save.local`, sauvegardes tournantes `save-safety-v340.js`, récupération `save-recovery-v341.js`). Aucun compte, aucun backend : le stockage est **isolé par origine**. Une progression jouée sur l'adresse de production n'est donc pas visible depuis une autre adresse.
+- Import/export de sauvegarde existants (`import-save-guard-v207.js`, `import-progression-authority-v299.js`) : base de la récupération initiale sur la preview.
+- Vercel est relié au dépôt (déploiements `Preview` automatiques par commit, environnement `Preview`). Dernier déploiement observé : `shadowrealm-test-jmz0e6h6o-ccercle.vercel.app`, statut success.
+- Les URL de preview répondent `302` sans session : la protection de déploiement Vercel est probablement active (à confirmer ; le propriétaire devra être connecté à Vercel sur son téléphone, ou désactiver la protection pour ce projet — décision du propriétaire).
+- Une URL stable existe via l'alias de branche Vercel (`shadowrealm-test-git-<branche>-ccercle.vercel.app`) : même origine à chaque push de la branche, donc même `localStorage`. Non encore vérifiée (voir « À faire »).
+
+## Anomalies connues
+- WebKit iPhone : débordement horizontal de 62 px dans `tests/phase-accomplishments-tabs-v550.spec.js:77` (propriétaire `accomplishments-canonical-v139.js`). La PR #503 ouverte (`fix/pass-narrow-layout-20261201`) touche ce propriétaire et ce test : ne pas la dupliquer ; vérifier son état avant toute correction.
+- Journal historique du 30/11 : 514 réussis / 281 échoués / 47 ignorés (à re-vérifier ; non reproduit à ce jour).
+
+## Tâches
+- Terminé : lecture du grand prompt, de `AGENTS.md`/`ARCHITECTURE.md`, de `PROJECT_CONTINUITY.md` ; création des documents de mémoire ; audit sauvegarde/déploiement (ci-dessus).
+- En cours : installation de Playwright (Chromium/WebKit) pour reproduire l'anomalie WebKit.
+- Prochaines : reproduction du débordement à 320/353/390/430 px ; décision sur #503 ; vérification de l'alias de branche Vercel et de la protection ; page de récupération/import de progression initiale ; benchmark Forge Master sourcé.
+
+## Validations
+Aucun test du jeu exécuté avec succès à ce jour sur le SHA `52c0b2c` ; aucun test sur iPhone physique.
+
+## Retour arrière
+Aucune modification de code de jeu à ce jour : un simple `git reset`/suppression de la branche de mission suffit (sur validation du propriétaire).
+
+## Nécessitent une autorisation du propriétaire
+- Désactiver la protection de déploiement Vercel des previews (si confirmée).
+- Toute écriture dans la sauvegarde officielle ou synchronisation bidirectionnelle.
+- Tout merge, déploiement de production, rééquilibrage économique.
