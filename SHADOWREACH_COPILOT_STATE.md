@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09. Rapports au propriétaire en français.
 
-> **Reprise sans historique : lire d'abord `SHADOWREACH_MISSION.md`** (instructions, décisions, autorisations, restrictions, protocole de reprise et verrou partagé `scripts/mission-lock.cjs`). Les reprises automatiques ne sont autorisées que via ce verrou (portée : sessions locales du même clone uniquement ; auto-test `scripts/mission-lock-selftest.cjs` réussi 8 fois le 2026-12-09).
+> **Reprise sans historique : lire d'abord `SHADOWREACH_MISSION.md`** (instructions, décisions, autorisations, restrictions, protocole de reprise et verrou partagé `scripts/mission-lock.cjs`). Les reprises automatiques ne sont autorisées que via ce verrou (v2 durcie : aucune récupération automatique, libération réservée au jeton, `break` manuel archivé ; portée : sessions locales du même clone uniquement ; auto-test `scripts/mission-lock-selftest.cjs` : 28 contrôles, 8 exécutions consécutives réussies le 2026-12-09 ; commandes et limites détaillées dans la section B de la mission). Aucune automatisation activée.
 
 ## Références vérifiées
 - `main` = `52c0b2cff643ef4920c16bd9caac4d92b606316f` (fusion #501), vérifié via `git fetch` le 2026-12-09.
