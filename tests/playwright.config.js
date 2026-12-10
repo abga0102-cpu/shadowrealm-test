@@ -1,4 +1,15 @@
 const { defineConfig, devices } = require('@playwright/test');
+const path = require('node:path');
+
+// Python is named python on the existing Windows setup. Explicit cwd keeps
+// the server root consistent for npm scripts, direct CLI and historical/visual suites.
+const python = process.platform === 'win32' ? 'python' : 'python3';
+const edge = process.env.SHADOWREACH_CHROMIUM_CHANNEL;
+if (edge !== undefined && edge !== '' && edge !== 'msedge') {
+  throw new Error('SHADOWREACH_CHROMIUM_CHANNEL must be msedge or unset');
+}
+// Edge is a local opt-in diagnostic, never a substitute for the CI browser gate.
+const localEdge = !process.env.CI && edge === 'msedge';
 
 module.exports = defineConfig({
   testDir: __dirname,
@@ -17,13 +28,14 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure'
   },
   webServer: {
-    command: 'python3 -m http.server 8080 --bind 127.0.0.1 --directory ..',
+    command: `${python} -m http.server 8080 --bind 127.0.0.1 --directory .`,
+    cwd: path.resolve(__dirname, '..'),
     url: 'http://127.0.0.1:8080/index.html',
     reuseExistingServer: !process.env.CI,
     timeout: 15000
   },
   projects: [
-    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], ...(localEdge ? { channel: 'msedge' } : {}) } },
     // WebKit tracing materially increases protocol/snapshot pressure during the
     // deep Accomplishments modal stress checks and has produced nondeterministic
     // WK target crashes on otherwise identical revisions. Keep the full iPhone
