@@ -116,15 +116,32 @@
     }catch(_){return false;}
   }
 
+  // Match the structural import contract without making the recovery scan
+  // stricter: questionable legacy copies can still be exported for inspection.
+  function restorableState(s){
+    if(!s||!Array.isArray(s.inventory)||!s.equipped||typeof s.equipped!=='object'||Array.isArray(s.equipped))return false;
+    if(s.pets!=null&&!Array.isArray(s.pets))return false;
+    var fields=['level','floor','recordFloor'],hasProgress=false;
+    for(var i=0;i<fields.length;i++){
+      var v=s[fields[i]];
+      if(v==null)continue;
+      if(!Number.isFinite(Number(v))||Number(v)<1)return false;
+      hasProgress=true;
+    }
+    var hasIdentity=s.version!=null||s.v!=null||typeof s.playerName==='string'||
+      ['stats','forge','raids','skills','pets'].some(function(k){return s[k]!=null;});
+    return hasProgress&&hasIdentity;
+  }
+
   function restore(slot){
     slot=Math.max(1,Math.min(BACKUP_SLOTS,Math.floor(Number(slot)||1)));
     try{
       var raw=localStorage.getItem(BACKUP_PREFIX+slot);
-      if(!validRaw(raw))return false;
+      if(!restorableState(parse(raw)))return false;
       /* Never replace a valid active save unless a fresh backup is secured.
          An invalid/missing active save must remain recoverable. */
       var activeRaw=localStorage.getItem(SAVE_KEY);
-      if(validRaw(activeRaw)&&!snapshot(activeRaw,true))return false;
+      if(validRaw(activeRaw)&&(!snapshot(activeRaw,true)||localStorage.getItem(BACKUP_PREFIX+'1')!==activeRaw||localStorage.getItem(SAVE_KEY)!==activeRaw))return false;
       localStorage.setItem(SAVE_KEY,raw);
       location.reload();
       return true;
@@ -344,20 +361,22 @@
 
   function restoreCandidate(key){
     var found=findCandidate(key),candidate=found.candidate;
-    if(!candidate||candidate.key===SAVE_KEY)return false;
-    var active=activeOf(found.list);
+    if(!candidate||candidate.key===SAVE_KEY||!restorableState(candidate.state))return false;
     var msg='Restaurer cette sauvegarde ?\n\n'+
       candidate.name+' · record '+candidate.recordFloor+' · niveau '+candidate.level+'\n'+
       'Dernière activité : '+dateLabel(candidate.lastSeen)+'\n\n'+
       'La sauvegarde actuelle sera conservée dans les sauvegardes de secours avant le remplacement.';
     if(!window.confirm(msg))return false;
     try{
-      /* Never replace an active save when its safety snapshot failed. */
-      if(active&&active.raw&&!snapshot(active.raw,true)){
+      // A second tab may have saved while confirmation was open.
+      // Abort if the selected candidate changed; protect the latest active copy.
+      if(localStorage.getItem(candidate.key)!==candidate.raw)return false;
+      var activeRaw=localStorage.getItem(SAVE_KEY),activeState=parse(activeRaw);
+      if(activeState&&(!snapshot(activeRaw,true)||localStorage.getItem(BACKUP_PREFIX+'1')!==activeRaw||localStorage.getItem(SAVE_KEY)!==activeRaw)){
         if(typeof window.alert==='function')window.alert('Restauration annulée : impossible de sauvegarder la partie actuelle. Libère de l’espace ou exporte ta sauvegarde avant de réessayer.');
         return false;
       }
-      var restoredState=preserveAncestralPets(candidate.state,active&&active.state);
+      var restoredState=preserveAncestralPets(candidate.state,activeState);
       localStorage.setItem(SAVE_KEY,JSON.stringify(restoredState));
       location.reload();
       return true;

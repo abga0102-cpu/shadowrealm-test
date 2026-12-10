@@ -85,7 +85,7 @@ function setup(active=old, withSafety=true) {
 {
   // The published index must load the patched modules, not a previously cached URL.
   const index = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  const safetyUrl = 'save-safety-v340.js?v=2026.11.07.291';
+  const safetyUrl = 'save-safety-v340.js?v=2026.12.11.go103';
   assert.equal(index.split(safetyUrl).length - 1, 1);
   assert.ok(!index.includes('<script src="save-recovery-v341.js'), 'Duplicate recovery module must not load');
 }

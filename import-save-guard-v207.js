@@ -64,6 +64,21 @@
           imported.eventDay=todayStr();
           delete imported.testDays;
           imported.power=computePower(imported);
+
+          /* Import replaces the active save. Unlike opportunistic autosave
+             snapshots, this backup is mandatory and must be verified. */
+          if(!(typeof SMOKE!=='undefined'&&SMOKE)){
+            var activeRaw=localStorage.getItem('shadowreach.save.local');
+            if(activeRaw!==null){
+              var safety=window.__srSaveSafetyV340;
+              if(!safety||typeof safety.snapshot!=='function'||
+                safety.snapshot(activeRaw,true)!==true||
+                localStorage.getItem('shadowreach.save.backup.v340.1')!==activeRaw||
+                localStorage.getItem('shadowreach.save.local')!==activeRaw){
+                throw new Error('Current save backup not secured');
+              }
+            }
+          }
           S=imported;
           refreshDerived();
           if(saveNow()===false)throw new Error('Import could not be persisted');
