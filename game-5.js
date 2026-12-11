@@ -407,6 +407,7 @@ function scrParametres() {
       fold("save", "Sauvegarde", '<div class="card"><div class="dim small" style="line-height:1.5">Progression enregistrée dans le ' +
         "<b>localStorage</b> du navigateur (clé <code>" + SAVE_KEY + "</code>), toutes les 8 s et à la fermeture. " +
         "Pas de sauvegarde cloud sans le serveur.</div>" +
+        '<div class="card mt8" style="padding:8px"><b class="small">Continuer sur la même adresse</b><div class="tiny mute mt4">Cette sauvegarde appartient à cette adresse et à ce navigateur. Pour les prochaines versions, conserve la même icône sur ton écran d’accueil. Ne réimporte pas une ancienne sauvegarde si tu as déjà avancé.</div><div class="tiny mt4" style="overflow-wrap:anywhere">'+esc(location.origin)+'</div><div class="tiny mute mt4">Si tu changes d’adresse : exporte d’abord ta partie, importe-la une seule fois dans la nouvelle application, puis vérifie ton nom, ta Forge, ton étage et tes ressources.</div></div>' +
         '<div class="row gap6 mt10">' +
           btn(ic("save", 14) + "Sauver", { small: true, cls: "green", act: "saveNow" }) +
           btn(ic("upload", 14) + "Exporter", { small: true, cls: "ghost", act: "exportSave" }) +

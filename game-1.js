@@ -2544,7 +2544,9 @@ function migrate(s, name) {
     rebirth: Object.assign({}, base.rebirth, s.rebirth || {}),
     tree: Object.assign({}, base.tree, s.tree || {}),
     sanctuary: Object.assign({}, base.sanctuary, s.sanctuary || {}),
-    accels: Object.assign({}, base.accels, s.accels || {}),
+    // Do not refill missing old accelerator keys on imported rune-era saves.
+    // New games still receive the original starter stock in defaultState().
+    accels: Object.assign({}, s.accels === undefined && s.runesGO129 === undefined ? base.accels : {}, s.accels || {}),
     equipped: Object.assign({}, base.equipped, s.equipped || {}),
     raidKeyAlloc: Object.assign({}, base.raidKeyAlloc, s.raidKeyAlloc || {}),
     skillSlots: (function () {
@@ -3091,6 +3093,15 @@ function migrate(s, name) {
     else syncEquipmentLevels(merged);
   } catch (_) {}
 
+  // Convert the validated legacy inbox once, preserving invalid source stock
+  // untouched for recovery rather than silently deleting it.
+  try {
+    const runeApi=window.ShadowreachRuneEconomyGO129;
+    if(runeApi){
+      const converted=runeApi.reconcile(merged);
+      merged.accels=converted.accels;merged.runesGO129=converted.runesGO129;
+    }
+  } catch (_) {}
   return normalizeBuildSaveGO125(merged);
 }
 

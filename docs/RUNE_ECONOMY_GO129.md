@@ -17,3 +17,6 @@ Added minimum-overpayment mixed-rarity payment recommendation, verified against 
 
 ## GO130 experimental in-game bridge
 Native forge/tree/egg completion controls and late forge renderer now use a full-payment modal, with native timer collection preserved. Existing accelerator effectiveness is retained as a proportional rune cost discount. Direct campaign, mega, weekly, Ascension, event and gem exchange awards route to the rune grant bridge; unknown legacy stock is not discarded. Old accelerator balance is an inbox and is converted on payment/award; all seven keys zeroed to prevent default-stock restoration. No partial timer spend; free simulated time tool restricted to smoke. Remaining old reward text, late UI wrappers, save import and full browser validation must be audited. No actual clan points, no production or permanent alias promotion.
+
+## GO131 continuity
+Native migrate converts validated rune inbox without injecting default accelerators when saved stock is empty/partial or already converted. Invalid source inventory is retained for diagnosis. Settings explains origin-bound saves and shows actual origin. Tested synthetic advanced profile and repeated native migration. Permanent experimental branch alias is the intended future preview address; no old alias or production change, real iOS save not accessed. Full playthrough still pending.
