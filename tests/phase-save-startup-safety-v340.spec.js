@@ -59,7 +59,7 @@ test('V433 safety invariants required before recovery consolidation (read-only c
   expect(safety).toContain('function pinBest(raw)');
   expect(safety).toContain('function pinAncestral(s)');
   expect(safety).toContain('if(!force&&first&&now-lastSnapshotAt()<MIN_INTERVAL)return true;');
-  expect(safety).toContain('if(validRaw(activeRaw)&&!snapshot(activeRaw,true))return false;');
+  expect(safety).toContain("if(validRaw(activeRaw)&&(!snapshot(activeRaw,true)||localStorage.getItem(BACKUP_PREFIX+'1')!==activeRaw||localStorage.getItem(SAVE_KEY)!==activeRaw))return false;");
   expect(safety).toContain('smokeIsolated:true');
   expect(index).toContain('PAUSED_SANCTUARY');
 });
@@ -74,7 +74,11 @@ test('V341 recovery must fail closed if pre-restore snapshot fails (read-only so
   expect(begin).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(begin);
   const restoreCandidate = safety.slice(begin, end);
-  expect(restoreCandidate).toMatch(/if\s*\(active&&active\.raw&&!snapshot\(active\.raw,true\)\)\s*\{[\s\S]*?return false;\s*\}/);
+  expect(restoreCandidate).toContain('if(localStorage.getItem(candidate.key)!==candidate.raw)return false;');
+  expect(restoreCandidate).toContain('var activeRaw=localStorage.getItem(SAVE_KEY),activeState=parse(activeRaw);');
+  expect(restoreCandidate).toMatch(/if\(activeState&&\(!snapshot\(activeRaw,true\)\|\|localStorage\.getItem\(BACKUP_PREFIX\+'1'\)!==activeRaw\|\|localStorage\.getItem\(SAVE_KEY\)!==activeRaw\)\)\{[\s\S]*?return false;\s*\}/);
+  expect(restoreCandidate.indexOf('if(localStorage.getItem(candidate.key)')).toBeLessThan(restoreCandidate.indexOf('snapshot(activeRaw,true)'));
+  expect(restoreCandidate.indexOf('snapshot(activeRaw,true)')).toBeLessThan(restoreCandidate.indexOf('localStorage.setItem(SAVE_KEY,'));
   // This test never touches real browser storage or player saves.
 });
 
@@ -86,6 +90,8 @@ test('V433 direct backup restore refuses overwrite when active snapshot fails (r
   const body = safety.slice(begin, end > begin ? end : undefined);
   // A direct slot restore must also fail closed, not just the recovery-center UI.
   expect(body).toContain('snapshot(activeRaw,true)');
-  expect(body).toMatch(/if\s*\(validRaw\(activeRaw\)\s*&&\s*!snapshot\(activeRaw,true\)\)\s*return false;/);
+  expect(body).toContain('if(!restorableState(parse(raw)))return false;');
+  expect(body).toMatch(/if\(validRaw\(activeRaw\)&&\(!snapshot\(activeRaw,true\)\|\|localStorage\.getItem\(BACKUP_PREFIX\+'1'\)!==activeRaw\|\|localStorage\.getItem\(SAVE_KEY\)!==activeRaw\)\)return false;/);
+  expect(body.indexOf('snapshot(activeRaw,true)')).toBeLessThan(body.indexOf('localStorage.setItem(SAVE_KEY,'));
   // Source-only guard; no user save is opened or changed.
 });
