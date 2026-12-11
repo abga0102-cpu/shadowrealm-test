@@ -2100,6 +2100,37 @@ function showForgeFilterPicker() {
     '<div class="srForgeFilterFooter458">' + btn("Fermer", { cls: "ghost", small: true, act: "closeModal" }) + "</div>",
     "Auto-Forge & filtre");
 }
+/* GO113: forge planning is a read-only decision tool. It uses the actual
+   gated roll distribution; no RNG, inventory, economy or save mutation. */
+function forgePlanChance(percent, count) {
+  const p = Math.max(0, Math.min(1, Number(percent) / 100 || 0));
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  if (!n || !p) return 0;
+  if (p === 1) return 100;
+  return -Math.expm1(n * Math.log1p(-p)) * 100;
+}
+function forgePlanRows(rates, order, keeps, count) {
+  const weights = order.map(r => Math.max(0, Number(rates[r]) || 0));
+  const total = weights.reduce((sum,n)=>sum+n,0);
+  return order.map((rarity,i)=>{
+    const probability = total > 0 ? weights.slice(i).reduce((sum,n,j)=>sum+(keeps(order[i+j])?n:0),0)/total*100 : 0;
+    return {rarity,probability,ten:forgePlanChance(probability,10),
+      hundred:forgePlanChance(probability,100),budget:forgePlanChance(probability,count)};
+  });
+}
+function forgePlanHTML(rates, lv) {
+  const cost=Number(forgeCost(lv)), count=cost>0?Math.max(0,Math.floor((Number(S.minerai)||0)/cost)):0;
+  const order=orderFor("forge");
+  const rows=forgePlanRows(rates,order,r=>rarityAllowed(r,lv,S)&&forgeKeeps(S,r),count);
+  const pct=n=>n===0?"0 %":n>=100?"100 %":n<0.01?"< 0,01 %":n>99.99?"> 99,99 %":n.toLocaleString("fr-FR",{maximumFractionDigits:2})+" %";
+  return '<section class="card mt8" style="padding:10px;overflow-wrap:anywhere" aria-label="Planificateur de Forge">'+
+    '<div class="b small" style="color:var(--goldLit)">PLANIFICATEUR DE FORGE</div>'+
+    '<p class="tiny mute">Ton stock permet '+fmt(count)+' forge(s) payante(s) à '+fmt(cost)+' minerai chacune. Probabilité de conserver au moins une pièce de la rareté indiquée ou supérieure.</p>'+
+    '<div style="display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:4px;align-items:center;font-size:10px;text-align:right">'+
+    '<b style="text-align:left">Cible</b><b>×10</b><b>×100</b><b>Ton stock</b>'+
+    rows.filter(r=>rarityAllowed(r.rarity,lv,S)).map(r=>'<b style="text-align:left;color:'+RARITY[r.rarity].c+'">'+esc(RARITY[r.rarity].label)+'</b><span>'+esc(pct(r.ten))+'</span><span>'+esc(pct(r.hundred))+'</span><span>'+esc(pct(r.budget))+'</span>').join('')+
+    '</div><p class="tiny mute mt6">Le filtre de recyclage est pris en compte. Estimation à taux actuels constants, hors objets gratuits et futures améliorations. Aucun résultat garanti.</p></section>';
+}
 function showRarityInfo() {
   const lv = S.forge.level;
   const rates = gateForgeRates(getRates("forge", lv, S.ascension, starsOf(S, "forge")), lv);
@@ -2126,7 +2157,7 @@ function showRarityInfo() {
     '<div class="dim tiny" style="margin-bottom:6px;line-height:1.45">La rareté fixe la puissance de base d\'un objet. ' +
       "Chaque palier demande un niveau de Forge minimum : monter la Forge ouvre les paliers, " +
       "monter sa Maîtrise améliore les chances à l\'intérieur de ceux déjà ouverts.</div>" +
-    rows +
+    rows + forgePlanHTML(rates, lv) +
     '<div class="mute tiny center mt6">Forge niv.' + lv + " · " +
       orderFor("forge").filter((r) => rarityAllowed(r, lv, S)).length + " paliers sur " +
       orderFor("forge").length + " ouverts</div>" +
