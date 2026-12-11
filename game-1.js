@@ -1171,8 +1171,13 @@ const SLOT_LABEL = { arme: "Arme", casque: "Casque", armure: "Armure", gants: "G
 /* An equipped weapon carries its own type, so the Arme slot has to show THAT
    weapon rather than a generic sword — a Bâton was being drawn as an épée
    everywhere in the inventory and on the equipment screen. */
+const PREMIUM_AXE_RARITIES_GO140 = Object.freeze(["COMMUN","PEU_COMMUN","RARE","EPIQUE","HEROIQUE","MYTHIQUE","ARTEFACT","LEGENDAIRE","IMMORTEL","DIVIN"]);
+function premiumEquipmentArtGO140(slot,item){
+  if(slot!=="arme"||!item||item.weaponType!=="hache"||!PREMIUM_AXE_RARITIES_GO140.includes(item.rarity))return null;
+  return "assets/armurerie-premium/Hache_Forme_"+item.rarity+".svg";
+}
 function slotIcon(slot, size, item) {
-  const a = (slot === "arme" && item && item.weaponType && ASSETS["weapon_" + item.weaponType])
+  const a = premiumEquipmentArtGO140(slot,item) || (slot === "arme" && item && item.weaponType && ASSETS["weapon_" + item.weaponType])
     || ASSETS["icon_" + slot];
   return a ? '<img src="' + a + '" style="width:' + size + "px;height:" + size +
     'px;object-fit:contain;vertical-align:middle;display:inline-block">' : ic(SLOT_ICON[slot] || "sword", size);
