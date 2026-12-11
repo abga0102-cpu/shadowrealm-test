@@ -694,6 +694,56 @@ function heroAscensionReadyGO121(s){
  const p=heroAscensionPlanGO121(s);return !!(p&&p.ready);
 }
 
+/* GO122: mount collection and training mastery, experimental only.
+   No summons, material spending or bonuses in paid combat. */
+const MOUNTS_GO122=Object.freeze([
+ {id:"coursier",name:"Coursier des plaines",rarity:"COMMUN",icon:"🐎",role:"charge",floor:2,base:4,step:1},
+ {id:"sanglier",name:"Sanglier cuirassé",rarity:"RARE",icon:"🐗",role:"armor",floor:10,base:5,step:1},
+ {id:"lynx",name:"Lynx du givre",rarity:"RARE",icon:"🐆",role:"guard",floor:30,base:8,step:2},
+ {id:"griffon",name:"Griffon solaire",rarity:"EPIQUE",icon:"🦅",role:"charge",floor:60,base:8,step:2},
+ {id:"rhinoceros",name:"Rhinocéros d’obsidienne",rarity:"EPIQUE",icon:"🦏",role:"armor",floor:100,base:9,step:2},
+ {id:"cerf",name:"Cerf astral",rarity:"MYTHIQUE",icon:"🦌",role:"guard",floor:150,base:15,step:3}
+].map(Object.freeze));
+const MOUNT_RANK_WINS_GO122=Object.freeze([0,2,5,10,20]);
+function mountOwnedGO122(s,id){
+ const m=MOUNTS_GO122.find(x=>x.id===id);
+ // Require a cleared floor, not merely a current attempt; recordFloor
+ // beyond a threshold is a durable indication that it was passed.
+ return !!(m&&s&&(Number(s.recordFloor)>m.floor||!!(s.bossClears&&s.bossClears[String(m.floor)])));
+}
+function mountStateGO122(s){
+ const raw=s&&s.mountTrainingGO122,valid=raw&&typeof raw==="object"?raw:{};
+ const wins={};
+ for(const m of MOUNTS_GO122){
+  const n=Number(valid.wins&&valid.wins[m.id]);
+  if(mountOwnedGO122(s,m.id)&&Number.isFinite(n)&&n>0)wins[m.id]=Math.min(20,Math.floor(n));
+ }
+ return {active:mountOwnedGO122(s,valid.active)?valid.active:null,wins};
+}
+function mountInfoGO122(s,id){
+ const m=MOUNTS_GO122.find(x=>x.id===id);
+ if(!m)return null;
+ const owned=mountOwnedGO122(s,id),wins=mountStateGO122(s).wins[id]||0;
+ const rank=MOUNT_RANK_WINS_GO122.filter(n=>wins>=n).length;
+ return {...m,owned,wins,rank,bonus:m.base+(rank-1)*m.step,next:MOUNT_RANK_WINS_GO122[rank]??null};
+}
+function mountEquipGO122(s,id){
+ if(id!==null&&!mountOwnedGO122(s,id))return false;
+ s.mountTrainingGO122={...mountStateGO122(s),active:id};return true;
+}
+function mountSnapshotGO122(s){
+ const active=mountStateGO122(s).active;
+ if(!active)return null;
+ const m=mountInfoGO122(s,active);
+ return {id:m.id,name:m.name,role:m.role,bonus:m.bonus,rank:m.rank};
+}
+function mountRecordWinGO122(s,fight,won){
+ if(won!==true||!fight||fight.raidPracticeGO117!==true||!fight.mountGO122||!mountOwnedGO122(s,fight.mountGO122.id))return false;
+ const id=fight.mountGO122.id,next=mountStateGO122(s),prev=next.wins[id]||0;
+ if(prev>=20)return false;
+ next.wins[id]=prev+1;s.mountTrainingGO122=next;return true;
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};

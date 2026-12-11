@@ -745,6 +745,7 @@ function scrHub(title, entries) {
 function scrDeveloppement(){ return scrHub("Développement", [
   {label:"Compétences",icon:"book",go:"competences",desc:"Invocation, équipement et amélioration des compétences."},
   {label:"Familiers",icon:"paw",go:"familiers",desc:"Œufs, éclosion et progression des familiers."},
+  {label:"Montures",icon:"paw",go:"montures",desc:"Collection et maîtrise en duels d’entraînement."},
   {label:"Arbre personnel",icon:"tree",go:"arbre",desc:"Bonus permanents et recherches."}
 ]); }
 function scrDefis(){ return scrHub("Défis", [
@@ -761,7 +762,7 @@ function scrProgression(){ return scrHub("Progression", [
    RENDER
    ========================================================================= */
 const SCREENS = {
-  heros: scrHerosStats,
+  heros: scrHerosStats, montures: scrMountsGO122,
   accueil: scrAccueil, personnage: scrEquipement, equipement: scrEquipement,
   inventaire: scrEquipement, competences: scrCompetences, familiers: scrFamiliers,
   raid: scrRaid, mega: scrMegaRaid, arena: scrArenaSim, arbre: scrArbre, rebirth: scrRebirth, ascension: scrAscension,
@@ -2227,13 +2228,20 @@ const ACT = {
   arenaMatrixCancel: () => cancelArenaMatrix(),
 
   // raids
+  mountEquipGO122: (id) => {
+    if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
+    if(id!=="none"&&!mountOwnedGO122(S,id)){toast("Monture verrouillée");return;}
+    update(st=>{mountEquipGO122(st,id==="none"?null:id);});
+    toast(id==="none"?"Monture retirée":"Monture équipée",true);
+  },
   raidPracticeGO117: (id) => {
     const level=S.raids[id]&&S.raids[id].level;
     if(!startRaidPracticeGO117(id,level,(won,fight)=>{
       const contract=raidContractRecordGO119(S.raidContractsGO119,fight,won,Date.now());
-      if(contract)update(st=>{st.raidContractsGO119=contract;});
+      let mountTrained=false;
+      if(contract)update(st=>{st.raidContractsGO119=contract;mountTrained=mountRecordWinGO122(st,fight,won);});
       startCampaign();nav("raid");
-      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.'+(contract?' Contrats tactiques mis à jour.':'')+'</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
+      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.'+(contract?' Contrats tactiques mis à jour.':'')+(mountTrained?' Maîtrise de monture +1 victoire.':'')+'</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
     })){toast("Entraînement indisponible pendant un autre combat.");return;}
     nav("raid");
   },

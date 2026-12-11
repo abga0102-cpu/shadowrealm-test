@@ -1278,7 +1278,7 @@ function raidPracticeAllowedGO117(state,id,level){
 }
 function raidPracticeGuardGO117(c,now){
   if(!c||!c.raidPracticeGO117||c.status!=="fight"||now<(c.practiceGuardReady||0))return false;
-  c.practiceGuardUntil=now+3000;c.practiceGuardReady=now+12000;return true;
+  c.practiceGuardUntil=now+3000;c.practiceGuardReady=now+12000*(1-(c.mountGO122&&c.mountGO122.role==='guard'?c.mountGO122.bonus/100:0));return true;
 }
 function raidPracticeDamageGO117(c,amount,now){
   return c&&c.raidPracticeGO117&&now<(c.practiceGuardUntil||0)?amount*.5:amount;
@@ -1357,7 +1357,7 @@ function startRaidPracticeGO117(id,level,onEnd){
   // Flush pending legitimate campaign earnings before replacing its battle.
   flushRewards();
   const dv=D;
-  const fight={ctx:"raid",raidId:id,raidLevel:level,raidPracticeGO117:true,floor:level,step:1,startAt:Date.now(),elite:false,boss:true,
+  const fight={ctx:"raid",raidId:id,raidLevel:level,raidPracticeGO117:true,mountGO122:mountSnapshotGO122(S),floor:level,step:1,startAt:Date.now(),elite:false,boss:true,
     enemies:[enemy],pending:0,heroX:HERO_START,heroHP:dv.maxHP,heroMaxHP:dv.maxHP,heroAtkCd:.6,
     heroAttacking:0,heroHit:0,skillCds:{},skillCdMax:{},buffs:{},debuffs:{},skillFxs:[],floats:[],projs:[],
     bg:id==="minerai"?"env_ice":id==="or"?"env_dragon":id==="competence"?"env_celestial":"env_forest",status:"fight",
@@ -1506,6 +1506,7 @@ function damageHero(c, amount, opts) {
     if (red > 0) dealt = Math.max(1, Math.floor(dealt * (1 - red / 100)));
   }
   dealt = raidPracticeDamageGO117(c,dealt,Date.now());
+  if(c.raidPracticeGO117&&c.mountGO122&&c.mountGO122.role==='armor')dealt*=1-c.mountGO122.bonus/100;
   c.heroHP -= dealt;
   return dealt;
 }
@@ -1591,6 +1592,7 @@ function applyDamageToEnemy(c, e, dmg, crit, color, src) {
     if (a.filter) dmg = Math.max(0, a.filter(c, e, dmg, src || "weapon", !!crit));
   });
   dmg = raidPracticeVulnerabilityGO118(c,e,dmg);
+  if(c.raidPracticeGO117&&c.mountGO122&&c.mountGO122.role==='charge'&&e.boss&&damageSrc==='weapon')dmg*=1+c.mountGO122.bonus/100;
   e.hp -= dmg;
   e.hitFlash = 0.28;
   e.recoil = 0.22;

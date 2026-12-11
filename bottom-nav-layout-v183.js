@@ -42,7 +42,7 @@
     var act=locked?'locked':(item.act||'go');
     var arg=locked?locked:(item.arg||item.route||'');
     var icon=item.icon||'chevron';
-    var label=item.label+(locked?' · Niv.'+locked:'');
+    var label=item.label+(locked?' · Étage '+locked:'');
     return '<button class="srNavHubItem btn sm ghost" data-act="'+act+'"'+(arg!==''?' data-arg="'+arg+'"':'')+'>'+((typeof ic==='function')?ic(locked?'lock':icon,14):'')+'<span>'+label+'</span></button>';
   }
 
@@ -89,7 +89,7 @@
     if(typeof SCREENS.parametres==='function'){
       var nativeMenu=SCREENS.parametres;
       SCREENS.parametres=function(){return composeHub(nativeMenu(),'Menu',[
-        {label:'Clan',route:'clan',icon:'banner',locked:(typeof S!=='undefined'&&S.level<10)?10:0},
+        {label:'Clan',route:'clan',icon:'banner',locked:(typeof S!=='undefined'&&!heroFeatureUnlockedGO120(S,'clan'))?10:0},
         {label:'Boutique',route:'boutique',icon:'shop'},
         {label:'Événement',route:'evenement',icon:'gift'},
         {label:'Classement',route:'classement',icon:'trophy'},

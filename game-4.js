@@ -1135,6 +1135,23 @@ function scrFamiliers() {
     '<div style="height:2px"></div></div>';
 }
 /* ---------------- RAID ---------------- */
+/* GO122: self-contained stable; all effects limited to raid rehearsal. */
+function mountEffectLabelGO122(m){
+ return m.role==="charge"?"+"+m.bonus+" % dégâts d’arme au boss":m.role==="armor"?"−"+m.bonus+" % dégâts reçus":"−"+m.bonus+" % recharge de la garde";
+}
+function scrMountsGO122(){
+ const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
+ const rows=MOUNTS_GO122.map(def=>{
+  const m=mountInfoGO122(S,def.id),on=state.active===m.id;
+  const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
+  return '<div class="card frame mt8" style="padding:10px"><div class="row gap8"><div style="font-size:29px">'+m.icon+'</div><div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
+  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+
+  (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
+  '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
+ }).join("");
+ return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+rows+'</div>';
+}
+
 function raidContractPanelGO119(link){
  const q=raidContractViewGO119(S.raidContractsGO119,Date.now());
  const row=(label,n,max)=>'<div class="mt6"><div class="between"><b class="small">'+label+'</b><span class="pill" style="color:'+(n>=max?'var(--greenLit)':'var(--textMute)')+'">'+Math.min(n,max)+'/'+max+(n>=max?' ✓':'')+'</span></div>'+meter(100*Math.min(n,max)/max,C.cyan)+'</div>';
@@ -1149,7 +1166,7 @@ function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
     const rm = RAIDS[combat.raidId];
-    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b><p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
+    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b>'+(c.mountGO122?'<div class="small mt4">Monture : '+esc(c.mountGO122.name)+' · '+esc(mountEffectLabelGO122(c.mountGO122))+'</div>':'')+'<p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
     return topbar(rm.name) + '<div id="arenaSlot"></div>' + combatBarHTML() +
       '<div class="pad mt6"><div class="card frame center">' +
       '<div class="row gap8" style="justify-content:center">' + ic(rm.icon, 22) +
