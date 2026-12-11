@@ -463,7 +463,8 @@
   pinRescue();
   function mountRecovery(){
     var list=scan(),active=activeOf(list);
-    if(FORCE_RECOVERY||suspiciousReset(active))openRecovery();
+    var guard=window.__srSaveLoadGuardV430;
+    if(FORCE_RECOVERY||(guard&&guard.blocked)||suspiciousReset(active))openRecovery();
   }
   if(document.readyState==='complete')setTimeout(mountRecovery,0);
   else window.addEventListener('load',function(){setTimeout(mountRecovery,0);},{once:true});

@@ -221,3 +221,21 @@ test('V433 pins ancestral familiars outside rotating saves', async ({ page }) =>
   expect(pinned.pets).toHaveLength(1);
   expect(pinned.pets[0]).toMatchObject({ id: 'ancestral-dragon', rarity: 'ANCESTRAL', level: 37 });
 });
+test('GO110 opens recovery automatically when main save is invalid and preserves its bytes', async ({page})=>{
+  const backup=state({level:45,floor:104,recordFloor:120,power:17000000});
+  await page.addInitScript(save=>{
+    localStorage.clear();
+    localStorage.setItem('shadowreach.save.local','null');
+    localStorage.setItem('shadowreach.save.backup.v340.2',JSON.stringify(save));
+  },backup);
+  await page.goto('/index.html?v=go110-invalid-main');
+  await expect(page.locator('#srSaveRecoveryPanelV341')).toContainText('Protection active');
+  const result=await page.evaluate(()=>({
+    blocked:window.__srSaveLoadGuardV430.blocked,
+    main:localStorage.getItem('shadowreach.save.local'),
+    saveResult:saveNow()
+  }));
+  expect(result.blocked).toBe(true);
+  expect(result.main).toBe('null');
+  expect(result.saveResult).toBe(false);
+});
