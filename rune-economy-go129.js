@@ -32,6 +32,23 @@
   if(unmapped.length)throw new Error('Unmapped accelerators: '+unmapped.join(', '));
   value(next);return next;
  }
+ // All denominations divide the next one. Descending bounded selection
+ // finds an exact payment if one exists for a fixed target value.
+ // Search at most 60 target values for the minimum affordable overpayment.
+ function bestPayment(stock,required){
+  if(!Number.isSafeInteger(required)||required<1)return null;
+  let total;try{total=value(stock);}catch(_){return null;}
+  if(total<required)return null;
+  for(let target=required;target<=Math.min(total,required+59);target++){
+   let left=target;const payment=empty();
+   for(const r of [...RUNES].reverse()){
+    const n=Math.min(count(stock&&stock[r.id]),Math.floor(left/r.value));
+    payment[r.id]=n;left-=n*r.value;
+   }
+   if(left===0)return {payment,spent:target,excess:target-required,quantity:Object.values(payment).reduce((a,b)=>a+b,0)};
+  }
+  return null;
+ }
  function timer(state,target){
   if(!state||!target)return null;
   if(target.type==='forge'&&state.forge)return {owner:state.forge,key:'upgradeEnd',action:WAR_ACTION.forge};
@@ -52,7 +69,7 @@
    const quantity=Math.ceil(required/r.value),spent=quantity*r.value;
    return {id:r.id,quantity,spent,excess:spent-required,affordable:count(state.runesGO129&&state.runesGO129[r.id])>=quantity};
   });
-  return {end,required,choices};
+  return {end,required,choices,best:bestPayment(state.runesGO129,required)};
  }
  // An explicitly selected payment can contain multiple rarities. An extra
  // unnecessary rune is rejected; unavoidable rounding is not scoreable.
@@ -83,5 +100,5 @@
   const score=event.eligibleValue*pointsPerUnit;
   return Number.isSafeInteger(score)?score:0;
  }
- return Object.freeze({RUNES,convertLegacy,value,quote,complete,previewWarPoints});
+ return Object.freeze({RUNES,convertLegacy,value,bestPayment,quote,complete,previewWarPoints});
 });

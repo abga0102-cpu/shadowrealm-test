@@ -11,3 +11,6 @@ Prototype implements pure quotes and whole-timer settlement against native forge
 Remaining audit: direct accel awards in campaign, mega bosses, weekly milestones (a10/a20), daily missions, Ascension, shop exchanges, Sanctuary legacy recipes; late forge panel, tree/egg screens, resource notices, settings, time simulation and save safety. Replace all real award and spend owners together; reconcile purchased/earned tree efficacy and historical stocks before migration. No live multiplayer clan backend in this branch; server authority required for real scores, unique receipts and atomic settlement.
 
 Tests: isolated actual rules module and rune domain tests only. No UI, live currency mutation, price changes, deployment promotion or mobile validation.
+
+## GO129 playable isolated laboratory
+Added minimum-overpayment mixed-rarity payment recommendation, verified against exhaustive attainable-value enumeration of bounded stocks. `rune-lab-go129.html` has fictitious stock, three simulated action types, rarity choices, optimal mixed payment, free natural completion and war-day score projection. No localStorage or real game integration; explicit isolation. The existing accelerator inventory and reward paths remain unchanged until migration/award audit and balancing approval.
