@@ -866,6 +866,57 @@ function mountRoleRecommendationsGO127(s){
  return best;
 }
 
+/* GO128: bounded three-pet composition search. Only owned distinct IDs.
+   Additive raw stats justify keeping the top candidates per metric; the
+   actual derived-stat engine evaluates the shortlisted compositions. */
+function petTeamPlansGO128(s,stat,derive,score){
+ const cap=petSlotCapacityGO124(s),currentIds=petTeamIdsGO123(s);
+ const seen=new Set(),pool=[];
+ for(const p of s.pets||[]){
+  if(!p||typeof p.id!=="string"||seen.has(p.id))continue;
+  seen.add(p.id);const v=stat(p,s);
+  pool.push({id:p.id,d:Math.max(0,Number(v.damage)||0),h:Math.max(0,Number(v.hp)||0)});
+ }
+ const current=derive({...s});
+ const best={offense:null,survival:null,power:null};
+ const rank=(a,b)=>a.id.localeCompare(b.id);
+ const chosen=new Set(currentIds);
+ const max=8;
+ for(const metric of [p=>p.d,p=>p.h,p=>Math.sqrt(p.d*p.h)]){
+  [...pool].sort((a,b)=>metric(b)-metric(a)||rank(a,b)).slice(0,max).forEach(p=>chosen.add(p.id));
+ }
+ const short=pool.filter(p=>chosen.has(p.id));
+ const size=Math.min(cap,pool.length);
+ let evaluated=0;
+ function consider(ids){
+  const copy={...s,activePetId:ids[0]||null,supportPetIdsGO123:ids.slice(1)};
+  const d=derive(copy),q=score(d);
+  const row={ids:ids.slice(),damage:d.damage,hp:d.maxHP,power:d._power,offense:q.offense,survival:q.survival};evaluated++;
+  for(const key of Object.keys(best)){
+   if(Number.isFinite(row[key])&&(!best[key]||row[key]>best[key][key]))best[key]=row;
+  }
+ }
+ consider(currentIds);
+ function visit(start,ids){
+  if(ids.length===size){
+   // Primary elemental effects are not simulated by the estimate. Retain
+   // the existing lead when present to avoid needless element changes.
+   if(ids.includes(s.activePetId))ids=[s.activePetId,...ids.filter(id=>id!==s.activePetId)];
+   consider(ids);return;
+  }
+  for(let i=start;i<=short.length-(size-ids.length);i++)visit(i+1,[...ids,short[i].id]);
+ }
+ if(size)visit(0,[]);
+ return {current:{ids:currentIds,damage:current.damage,hp:current.maxHP,power:current._power},best,evaluated};
+}
+function applyPetTeamPlanGO128(s,ids){
+ if(!Array.isArray(ids)||ids.length===0||ids.length>petSlotCapacityGO124(s)||new Set(ids).size!==ids.length)return false;
+ const owned=new Set((s.pets||[]).filter(Boolean).map(p=>p.id));
+ if(!ids.every(id=>typeof id==="string"&&owned.has(id)))return false;
+ const cap=petSlotCapacityGO124(s);
+ s.activePetId=ids[0];s.supportPetIdsGO123=ids.slice(1);s.petSlotsEarnedGO124=cap;return true;
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};

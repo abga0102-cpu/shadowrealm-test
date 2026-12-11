@@ -70,25 +70,40 @@ function familiarBuildRankGO116(state,derive,score){
  });
  return {current:{damage:current.damage,hp:current.maxHP,power:current._power,offense:baseline.offense,survival:baseline.survival},best:best};
 }
+var pendingPetTeamsGO128=null;
 function showFamiliarBuildGO116(){
  if(!(S.pets||[]).length){toast("Aucun familier possédé.");return;}
- var result=familiarBuildRankGO116(S,computeDerived,equipCompareScores);
+ var stat=window.__srPetContributionGO124||window.__srV305PetStats;
+ if(typeof stat!=="function"){toast("Calcul indisponible.");return;}
+ var result=petTeamPlansGO128(S,stat,computeDerived,equipCompareScores);
+ pendingPetTeamsGO128=result.best;
  var labels={offense:"Offensif",survival:"Survie",power:"Puissance globale"};
  function delta(n,base){var diff=Math.round(n-base);return (diff>0?"+":diff<0?"−":"")+compact(Math.abs(diff));}
  var rows=Object.keys(labels).map(function(k){
-  var r=result.best[k];if(!r)return '';
-  var p=r.pet,el=elementInfo(p),on=p.id===S.activePetId;
-  return '<div class="card mt6" style="padding:9px"><div class="b small">'+safeText(labels[k])+'</div><div class="row gap6 mt4"><img src="'+safeText(petArt(p))+'" alt="" style="width:46px;height:46px;object-fit:contain"><div class="flex1"><b>'+safeText(petFullName(p))+' · '+safeText(rarityLabel(p))+'</b><div class="mute tiny">'+safeText(el.desc||"")+'</div></div></div>'+
-  '<div class="tiny mt6">Dégâts : '+compact(r.damage)+' ('+delta(r.damage,result.current.damage)+') · PV : '+compact(r.hp)+' ('+delta(r.hp,result.current.hp)+')</div><div class="tiny">Puissance : '+compact(r.power)+' ('+delta(r.power,result.current.power)+')</div>'+
-  btn(on?"Déjà actif":"Équiper ce familier",{small:true,cls:on?"ghost":"green",act:"equipFamiliarBuildGO116",arg:p.id,dis:on})+'</div>';
- }).join('');
- openModal('<div class="modalT">ATELIER DES FAMILIERS</div><p class="mute tiny">Comparaison avec ton équipement et tes compétences actuels. Les estimations ne modélisent pas les effets élémentaires pendant le combat.</p>'+rows+'<div class="mt8">'+btn("Fermer",{small:true,cls:"ghost",act:"closeModal"})+'</div>',"Atelier des familiers");
+  var r=result.best[k];if(!r||!r.ids.length)return "";
+  var on=r.ids.join()===result.current.ids.join();
+  var members=r.ids.map(function(id,i){
+   var p=petById(id);if(!p)return "";
+   return '<div class="row gap6 mt4"><img src="'+safeText(petArt(p))+'" alt="" style="width:38px;height:38px;object-fit:contain"><div class="flex1"><b>'+safeText(petFullName(p))+' · '+safeText(rarityLabel(p))+'</b><div class="tiny mute">'+(i===0?"Principal":"Renfort "+i)+'</div></div></div>';
+  }).join("");
+  return '<div class="card mt6" style="padding:9px"><div class="b small">'+labels[k]+'</div>'+members+
+   '<div class="tiny mt6">Dégâts : '+compact(r.damage)+' ('+delta(r.damage,result.current.damage)+') · PV : '+compact(r.hp)+' ('+delta(r.hp,result.current.hp)+')</div><div class="tiny">Puissance : '+compact(r.power)+' ('+delta(r.power,result.current.power)+')</div>'+
+   btn(on?"Équipe actuelle":"Équiper cette équipe",{small:true,cls:on?"ghost":"green",act:"equipPetTeamGO128",arg:k,dis:on})+'</div>';
+ }).join("");
+ openModal('<div class="modalT">ATELIER DES ÉQUIPES</div><p class="mute tiny">'+result.evaluated+' compositions évaluées (recherche limitée). Les effets élémentaires en combat ne sont pas simulés. Aucun changement sans confirmation.</p>'+rows+'<div class="mt8">'+btn("Fermer",{small:true,cls:"ghost",act:"closeModal"})+'</div>',"Atelier des équipes");
 }
 if(typeof ACT==='object'&&ACT){
  ACT.showFamiliarBuildGO116=showFamiliarBuildGO116;
+ ACT.equipPetTeamGO128=function(k){
+  if(route!=="familiers"||!pendingPetTeamsGO128||!Object.prototype.hasOwnProperty.call(pendingPetTeamsGO128,k))return;
+  var row=pendingPetTeamsGO128[k];if(!row)return;
+  var ok=false;update(function(s){ok=applyPetTeamPlanGO128(s,row.ids);});
+  pendingPetTeamsGO128=null;
+  if(ok){closeModal();toast("Équipe équipée",true);}else toast("Composition indisponible");
+ };
  ACT.equipFamiliarBuildGO116=function(id){if(!petById(id))return;setActivePet(id);closeModal();toast("Familier actif",true);};
 }
-function familiarBuildButtonGO116(){return '<div style="padding:6px 0">'+btn("Comparer les builds",{small:true,cls:"blue",act:"showFamiliarBuildGO116",dis:!(S.pets||[]).length})+'</div>';}
+function familiarBuildButtonGO116(){return '<div style="padding:6px 0">'+btn("Comparer les équipes",{small:true,cls:"blue",act:"showFamiliarBuildGO116",dis:!(S.pets||[]).length})+'</div>';}
 
 function addCycleButtons(hero,active){if(!hero||!active)return;var pets=sortedPets();if(pets.length<2)return;var idx=pets.findIndex(function(p){return p.id===active.id;});if(idx<0)return;var prev=pets[(idx+pets.length-1)%pets.length],next=pets[(idx+1)%pets.length];[['prev',prev,'‹'],['next',next,'›']].forEach(function(x){var b=document.createElement('button');b.className='famV325Cycle '+x[0];b.setAttribute('data-act','setPet');b.setAttribute('data-arg',x[1].id);b.textContent=x[2];hero.appendChild(b);});}
 function decorateTabs(tabs){if(!tabs)return;var defs={collection:['paw','Infos'],eggs:['egg','Œufs'],progress:['sparkle','Progression']};Object.keys(defs).forEach(function(id){var btn=tabs.querySelector('[data-fam240-tab="'+id+'"]');if(btn)btn.innerHTML='<span>'+ic(defs[id][0],14)+'</span><b>'+defs[id][1]+'</b>';});}

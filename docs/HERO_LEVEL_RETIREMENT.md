@@ -38,3 +38,6 @@ One activation per rehearsal fight: charge boosts next positive weapon boss hit 
 
 ## GO127 stable presentation
 Six original lightweight vector crests, shown in stable and rehearsal card; role-based recommendations account for current mastery and stars, with ownership and specialization filters. No permanent bonus activation or changes to economy. These are stylized icons, not finished character or mounted combat sprites. Isolated tests and syntax only.
+
+## GO128 pet team workshop
+Bounded shortlist of eight highest raw damage, HP and geometric-mean pets per metric plus current team. Enumerates legal compositions up to the unlocked capacity, scoring each with supplied native derived engine. Preserves current primary when included, no claim of global optimum, elemental effects not simulated. Explicit confirmation and validation of distinct owned IDs; no stats, rewards or permanent mount effects changed. Mock-scoring regression tests only.
