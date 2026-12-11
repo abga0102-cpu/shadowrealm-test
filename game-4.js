@@ -1139,6 +1139,7 @@ function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
     const rm = RAIDS[combat.raidId];
+    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b><p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Entraîne ton timing.</p>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
     return topbar(rm.name) + '<div id="arenaSlot"></div>' + combatBarHTML() +
       '<div class="pad mt6"><div class="card frame center">' +
       '<div class="row gap8" style="justify-content:center">' + ic(rm.icon, 22) +
@@ -1173,7 +1174,7 @@ function scrRaid() {
         btn(ic("star", 12), { small: true, cls: "ghost", act: "startRaid", arg: id, arg2: "1",
           dis: S.universalKeys <= 0 || !ready, style: "width:auto;padding:5px 8px" }) +
       "</div>" +
-      (!ready
+      '<div class="mt6">'+btn("Duel d’entraînement · gratuit",{small:true,cls:"ghost",act:"raidPracticeGO117",arg:id,dis:!raidPracticeAllowedGO117(S,id,r.level)})+'</div>'+(!ready
         ? '<div class="notice mt6 tiny b" style="padding:6px">🔒 Campagne requise : ' + esc(refLabel) + "</div>"
         : (r.level >= RULES.RAID_MAX_LEVEL && r.record >= RULES.RAID_MAX_LEVEL
           ? '<div class="notice mt6 tiny b center" style="padding:6px;color:var(--goldLit)">Palier maximum ' + raidLevelLabel(RULES.RAID_MAX_LEVEL) + ' atteint · rejouable pour les récompenses</div>'

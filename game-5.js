@@ -2237,6 +2237,20 @@ const ACT = {
   arenaMatrixCancel: () => cancelArenaMatrix(),
 
   // raids
+  raidPracticeGO117: (id) => {
+    const level=S.raids[id]&&S.raids[id].level;
+    if(!startRaidPracticeGO117(id,level,won=>{
+      startCampaign();nav("raid");
+      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
+    })){toast("Entraînement indisponible pendant un autre combat.");return;}
+    nav("raid");
+  },
+  raidPracticeGuardGO117: () => {
+    if(route!=="raid"||!combat||!combat.raidPracticeGO117)return;
+    const now=Date.now();
+    if(raidPracticeGuardGO117(combat,now))toast("Garde active · 3 s",true);
+    else toast("Garde en recharge · "+Math.max(0,Math.ceil(((combat.practiceGuardReady||now)-now)/1000))+" s");
+  },
   startRaid: (a, b) => {
     const level = S.raids[a] ? S.raids[a].level : 1;
     if (!raidCampaignReady(S, level)) {

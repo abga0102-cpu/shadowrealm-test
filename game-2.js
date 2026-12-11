@@ -1275,6 +1275,34 @@ function startMegaBoss(floor, onEnd) {
   return true;
 }
 
+/* GO117: reward-free boss rehearsal, same native enemy/combat engine.
+   Explicitly separate from the paid raid settlement path. */
+function raidPracticeAllowedGO117(state,id,level){
+  return RAID_IDS.includes(id)&&Number.isInteger(level)&&level>=1&&level<=RULES.RAID_MAX_LEVEL&&
+    !!state.raids[id]&&level<=state.raids[id].level&&raidCampaignReady(state,level);
+}
+function raidPracticeGuardGO117(c,now){
+  if(!c||!c.raidPracticeGO117||c.status!=="fight"||now<(c.practiceGuardReady||0))return false;
+  c.practiceGuardUntil=now+3000;c.practiceGuardReady=now+12000;return true;
+}
+function raidPracticeDamageGO117(c,amount,now){
+  return c&&c.raidPracticeGO117&&now<(c.practiceGuardUntil||0)?amount*.5:amount;
+}
+function startRaidPracticeGO117(id,level,onEnd){
+  if(!raidPracticeAllowedGO117(S,id,level)||!combat||combat.ctx!=="campaign"||combat.status!=="fight")return false;
+  const rb=RAID_BOSSES[id],t=Object.assign({},ENEMY_TYPES[1],{id:"raidboss",name:rb.name,img:rb.img,ranged:!!rb.ranged,proj:rb.proj||"magic"});
+  const enemy=makeEnemy("raid",{type:t,name:rb.name,tier:rb.tier,abils:rb.abils,raidId:id,raidLevel:level,x:AW-60,boss:true});
+  // Flush pending legitimate campaign earnings before replacing its battle.
+  flushRewards();
+  const dv=D;
+  combat={ctx:"raid",raidId:id,raidLevel:level,raidPracticeGO117:true,floor:level,step:1,startAt:Date.now(),elite:false,boss:true,
+    enemies:[enemy],pending:0,heroX:HERO_START,heroHP:dv.maxHP,heroMaxHP:dv.maxHP,heroAtkCd:.6,
+    heroAttacking:0,heroHit:0,skillCds:{},skillCdMax:{},buffs:{},debuffs:{},skillFxs:[],floats:[],projs:[],
+    bg:id==="minerai"?"env_ice":id==="or"?"env_dragon":id==="competence"?"env_celestial":"env_forest",status:"fight",
+    onEnd:won=>onEnd(!!won)};
+  return true;
+}
+
 function startRaid(raidId, useUniversal, onEnd) {
   const raid = S.raids[raidId];
   if (!useUniversal && raid.keys <= 0) return false;
@@ -1409,6 +1437,7 @@ function damageHero(c, amount, opts) {
     const red = Math.min(DEFENSE_REDUCTION_CAP, Math.max(0, Number(D && D.defenseReduction) || 0));
     if (red > 0) dealt = Math.max(1, Math.floor(dealt * (1 - red / 100)));
   }
+  dealt = raidPracticeDamageGO117(c,dealt,Date.now());
   c.heroHP -= dealt;
   return dealt;
 }
