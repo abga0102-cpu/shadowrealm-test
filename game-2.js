@@ -202,15 +202,10 @@ function applyOffline(s) {
   s.lastSeen = now;
   return s;
 }
+/* Hero level retirement prototype: legacy level/XP/stat points are kept
+   intact for existing save validation and combat power. No new hero XP
+   or stat points are earned here. Do not release before replacing all gates. */
 function grantLevels(s) {
-  while (s.level < RULES.MAX_LEVEL && s.exp >= expToNext(s.level)) {
-    s.exp -= expToNext(s.level);
-    s.level += 1;
-    s.statPoints += RULES.STAT_POINTS_PER_LEVEL;
-  }
-  /* V456: Hero level never changes the Roman equipment rank.
-     Equipment rank is owned exclusively by permanent Equipment Mastery. */
-  if (s.level >= RULES.MAX_LEVEL) { s.exp = 0; s.ascensionAvailable = true; }
   return s;
 }
 
@@ -1604,7 +1599,7 @@ function applyDamageToEnemy(c, e, dmg, crit, color, src) {
     addBurst(c, "death", e.x, (e.tier && ENEMY_TIERS[e.tier] && ENEMY_TIERS[e.tier].c) || "#CFE0FF");
     if (c.ctx === "campaign") {
       rewardAcc.gold += goldReward(c.floor);
-      rewardAcc.exp += expReward(c.floor);
+      // Hero XP is retired in this experimental branch.
     }
   }
 }
@@ -1980,9 +1975,8 @@ function handleCombatEnd(c) {
   update((s) => {
     const dv = computeDerived(s);
     const earnedGold = Math.floor(rewardAcc.gold * goldMul(s));
-    const earnedExp = Math.floor(rewardAcc.exp * (1 + dv.expBonus / 100));
+    const earnedExp = 0;
     s.gold += earnedGold;
-    s.exp += earnedExp;
     addPaidFloorRewards(c.floor, earnedGold, earnedExp);
     rewardAcc.gold = 0; rewardAcc.exp = 0;
     grantLevels(s);
@@ -2052,9 +2046,8 @@ function flushRewards() {
   update((st) => {
     const dv = computeDerived(st);
     const paidGold = Math.floor(rewardAcc.gold * goldMul(st));
-    const paidExp = Math.floor(rewardAcc.exp * (1 + dv.expBonus / 100));
+    const paidExp = 0;
     st.gold += paidGold;
-    st.exp += paidExp;
     addPaidFloorRewards(c.floor, paidGold, paidExp);
     rewardAcc.gold = 0; rewardAcc.exp = 0;
     grantLevels(st);

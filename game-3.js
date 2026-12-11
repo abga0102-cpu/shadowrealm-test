@@ -1313,7 +1313,6 @@ function showForgeUpgrade() {
 /* ---------------- HUD ---------------- */
 function renderHUD() {
   const hud = document.getElementById("hud");
-  const need = expToNext(S.level);
   hud.innerHTML =
     '<div class="pbox" data-act="go" data-arg="heros" title="Héros · Points de statistiques">' +
       '<div class="avatar"><img src="' + ASSETS.hero + '"></div>' +
@@ -1321,12 +1320,7 @@ function renderHUD() {
         '<div class="row gap6"><span class="pname flex1">' + esc(S.playerName) + "</span>" +
           '<span class="power">' + ic("swords", 11) + fmt(S.power) + "</span>" +
           (S.statPoints > 0 ? '<span class="dot" style="position:static;flex:0 0 auto" title="Points de statistiques disponibles"></span>' : "") + "</div>" +
-        '<div class="pbar mt6">' +
-          '<span class="cap" style="background:linear-gradient(180deg,#B884FF,#7A34DC);' +
-            'font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 2px #0008">' + S.level + "</span>" +
-          '<span class="trk"><i style="width:' + Math.max(0, Math.min(100, (S.exp / need) * 100)) +
-            '%;background:linear-gradient(180deg,#C79BFF,#7A34DC)"></i>' +
-          "<span>" + fmt(S.exp) + " / " + fmt(need) + "</span></span></div>" +
+        '<div class="mute tiny mt6">Forge · niv. '+fmt(S.forge.level)+' · '+esc(typeof window.__srCampaignLabel==="function"?window.__srCampaignLabel(S.recordFloor):"Étage "+S.recordFloor)+'</div>'+ 
       "</div></div>" +
     '<div class="col gap6" style="align-items:flex-end">' +
       '<div class="row gap4">' +

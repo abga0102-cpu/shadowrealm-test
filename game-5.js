@@ -338,7 +338,7 @@ function scrClassement() {
         '<div class="flex1"><div class="mute tiny b" style="letter-spacing:.6px">TA POSITION</div>' +
         '<div class="between"><b style="font-size:15px">' + esc(S.playerName) + "</b>" +
         '<b class="gt row gap4" style="font-size:15px">' + ic("castle", 14) + "Étage " + S.recordFloor + "</b></div>" +
-        '<div class="between mt6"><span class="mute small">Niveau ' + S.level + " · Puissance " + fmt(S.power) + "</span>" +
+        '<div class="between mt6"><span class="mute small">Forge ' + S.forge.level + " · Puissance " + fmt(S.power) + "</span>" +
         '<span class="mute small">Ascension · Palier ' + S.ascension + "</span></div></div></div></div>" +
       '<div class="sect" style="margin:16px 0 9px">Meilleurs joueurs</div>' +
       '<div class="notice">Le classement mondial vient du serveur FastAPI (<b>GET /api/leaderboard</b>), ' +
@@ -379,7 +379,7 @@ function scrParametres() {
         btn("Renommer", { small: true, cls: "ghost", act: "rename", style: "width:auto;padding:5px 10px" }) + "</div>" +
         '<div class="divider"></div>' +
         '<div class="row" style="flex-wrap:wrap">' + [
-          ["Niveau", S.level + " / " + RULES.MAX_LEVEL, ""],
+          ["Forge", String(S.forge.level), ""],
           ["Étage · record", S.floor + " · " + S.recordFloor, ""],
           ["Puissance", fmt(S.power), "color:var(--goldLit)"],
           ["Ascension", "Palier " + S.ascension, ""],
@@ -1343,16 +1343,7 @@ function dismissTutorial() {
   requestAnimationFrame(checkTutorial);
 }
 
-function checkLevelUp() {
-  if (seenLevel === null) { seenLevel = S.level; return; }
-  if (S.level > seenLevel) {
-    const from = seenLevel;
-    seenLevel = S.level;
-    if (!document.getElementById("overlay")) showLevelUp(from, S.level);
-  } else if (S.level < seenLevel) {
-    seenLevel = S.level;   // Ascension can reset the level
-  }
-}
+function checkLevelUp() { /* No hero level-up popup in the retirement prototype. */ }
 
 function syncEquipPreviewSpacer() {
   const dock=document.querySelector('.equipTestDock'),spacer=document.querySelector('.equipPreviewSpacer');
