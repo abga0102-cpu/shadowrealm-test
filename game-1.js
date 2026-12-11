@@ -855,6 +855,13 @@ function mountPermanentPreviewGO125(m,d){
 }
 
 /* GO127: read-only stable recommendations by actual current role bonus. */
+function mountCollectionSummaryGO143(s){
+ const items=MOUNTS_GO122.map(m=>mountInfoGO122(s,m.id)),owned=items.filter(m=>m.owned);
+ const next=items.filter(m=>!m.owned).sort((a,b)=>a.floor-b.floor)[0]||null;
+ const active=owned.find(m=>m.id===mountStateGO122(s).active)||null;
+ return {owned:owned.length,total:items.length,mastered:owned.filter(m=>m.rank===5).length,fullyFused:owned.filter(m=>m.stars===3).length,
+  readyToFuse:owned.filter(m=>m.copies>=MOUNT_FUSION_COST_GO124&&m.stars<MOUNT_STAR_CAP_GO124).length,next,active};
+}
 function mountRoleRecommendationsGO127(s){
  const best={charge:null,armor:null,guard:null};
  for(const def of MOUNTS_GO122){
@@ -1175,6 +1182,10 @@ const PREMIUM_AXE_RARITIES_GO140 = Object.freeze(["COMMUN","PEU_COMMUN","RARE","
 function premiumEquipmentArtGO140(slot,item){
   if(slot!=="arme"||!item||item.weaponType!=="hache"||!PREMIUM_AXE_RARITIES_GO140.includes(item.rarity))return null;
   return "assets/armurerie-premium/Hache_Forme_"+item.rarity+".svg";
+}
+function equippedWeaponIconGO143(s,weapon){
+  const item=s&&s.equipped&&s.equipped.arme;
+  return item?(premiumEquipmentArtGO140('arme',item)||ASSETS['weapon_'+(item.weaponType||weapon)]):null;
 }
 function slotIcon(slot, size, item) {
   const a = premiumEquipmentArtGO140(slot,item) || (slot === "arme" && item && item.weaponType && ASSETS["weapon_" + item.weaponType])
