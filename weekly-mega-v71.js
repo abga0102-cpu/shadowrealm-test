@@ -129,7 +129,7 @@
     });
     S.megaDirectAccelRecoveryV329={done:true,at:Date.now(),count:count};
     if(typeof saveNow==='function')saveNow();
-    if(count&&typeof toast==='function')toast('Récompenses directes Méga régularisées · '+count+' accélérateur'+(count>1?'s':''),true);
+    if(count&&typeof toast==='function')toast('Récompenses directes Méga régularisées · consulte tes runes',true);
     return count>0;
   }
 
