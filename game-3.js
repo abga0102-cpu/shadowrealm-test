@@ -571,14 +571,16 @@ function reconcileArenaGO141(layer,html){
     }
     patchArenaNodeGO141(image,target);
     // Update lightweight children without ever detaching the main sprite.
-    const before=Array.from(fresh.children).slice(0,Array.from(fresh.children).indexOf(target));
-    const after=Array.from(fresh.children).slice(Array.from(fresh.children).indexOf(target)+1);
-    let sibling=image.previousElementSibling;
-    while(sibling){const prev=sibling.previousElementSibling;sibling.remove();sibling=prev;}
-    sibling=image.nextElementSibling;
-    while(sibling){const following=sibling.nextElementSibling;sibling.remove();sibling=following;}
-    for(const n of before)live.insertBefore(n,image);
-    for(const n of after)live.appendChild(n);
+    // GO143: retain the existing weapon image as well as the fighter.
+    const existingWeapon=live.querySelector(":scope > .srWeapon"),freshWeapon=fresh.querySelector(":scope > .srWeapon");
+    const weaponImg=existingWeapon&&existingWeapon.querySelector("img"),nextWeaponImg=freshWeapon&&freshWeapon.querySelector("img");
+    const keepWeapon=weaponImg&&nextWeaponImg&&weaponImg.getAttribute("src")===nextWeaponImg.getAttribute("src");
+    const children=Array.from(fresh.children).map(n=>n===target?image:keepWeapon&&n===freshWeapon?existingWeapon:n);
+    if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
+    const keep=new Set(children);
+    for(const n of Array.from(live.children))if(!keep.has(n))n.remove();
+    let cursor=live.firstElementChild;
+    for(const n of children){if(n===cursor)cursor=cursor.nextElementSibling;else live.insertBefore(n,cursor);}
     return live;
   });
   const retained=new Set(next);
