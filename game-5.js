@@ -1385,6 +1385,30 @@ let srForgeTouchUntil543=0;
     if(target)render.__srForgeAction546=true;
   },true);
 })();
+/* GO141: keep the live arena connected during passive Home refreshes.
+   Keep the Forge scroll host too; its existing action-refresh policy remains. */
+function reconcileHomeGO141(sc,html,refreshForge){
+  const template=document.createElement("template");template.innerHTML=html;
+  const liveWorld=sc.querySelector(":scope > .campaignWorld"),freshWorld=template.content.querySelector(".campaignWorld");
+  const liveSlot=liveWorld&&liveWorld.querySelector("#arenaSlot"),freshSlot=freshWorld&&freshWorld.querySelector("#arenaSlot");
+  const liveHost=sc.querySelector(":scope > .pad.mt4"),freshHost=template.content.querySelector(":scope > .pad.mt4")||Array.from(template.content.children).find(n=>n.matches(".pad.mt4"));
+  if(!liveSlot||!freshSlot||!arenaEl||!liveSlot.contains(arenaEl)||!liveHost||!freshHost)return false;
+  function replaceChildrenExcept(parent,fresh,keep,placeholder){
+    const nodes=Array.from(fresh.children);
+    for(const n of Array.from(parent.children))if(n!==keep)n.remove();
+    for(const n of nodes){if(n===placeholder)continue;if(nodes.indexOf(n)<nodes.indexOf(placeholder))parent.insertBefore(n,keep);else parent.appendChild(n);}
+  }
+  replaceChildrenExcept(liveWorld,freshWorld,liveSlot,freshSlot);
+  const oldForge=liveHost.querySelector("#homeForge"),newForge=freshHost.querySelector("#homeForge");
+  if(refreshForge&&oldForge&&newForge)oldForge.replaceWith(newForge);
+  const nodes=Array.from(template.content.children).map(n=>n===freshWorld?liveWorld:n===freshHost?liveHost:n);
+  const keep=new Set(nodes);
+  for(const n of Array.from(sc.children))if(!keep.has(n))n.remove();
+  let cursor=sc.firstElementChild;
+  for(const n of nodes){if(n===cursor)cursor=cursor.nextElementSibling;else sc.insertBefore(n,cursor);}
+  return true;
+}
+
 function render() {
   if (typeof route !== "undefined" && route === "sanctuaire") route = "defis";
   // Only defer while interacting: the next gameplay/timer render refreshes UI.
@@ -1419,11 +1443,13 @@ function render() {
   const srForgeLive546 = route==='accueil' ? sc.querySelector('#homeForge') : null;
   const srForgeRefresh546 = !!render.__srForgeAction546;
   render.__srForgeAction546=false;
-  sc.innerHTML = fn();
+  const nextHTML=fn();
+  const retainedHome=route==='accueil'&&reconcileHomeGO141(sc,nextHTML,srForgeRefresh546);
+  if(!retainedHome)sc.innerHTML=nextHTML;
   if(srForgeLive546 && !srForgeRefresh546){
     const freshForge=sc.querySelector('#homeForge');
     if(freshForge){
-      freshForge.replaceWith(srForgeLive546);
+      if(freshForge!==srForgeLive546)freshForge.replaceWith(srForgeLive546);
       // Keep accelerator stock readable without replacing the tapped button.
       srForgeLive546.querySelectorAll('.srForgeSpeedChip266[data-arg]').forEach(function(chip){
         const key=chip.getAttribute('data-arg');
@@ -1461,7 +1487,7 @@ function attachArena() {
     el.id = "arena";
     mountArena(el);
   }
-  slot.appendChild(arenaEl);
+  if(arenaEl.parentNode!==slot)slot.appendChild(arenaEl);
 }
 
 /* =========================================================================
