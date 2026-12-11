@@ -1288,6 +1288,48 @@ function raidPracticeGuardGO117(c,now){
 function raidPracticeDamageGO117(c,amount,now){
   return c&&c.raidPracticeGO117&&now<(c.practiceGuardUntil||0)?amount*.5:amount;
 }
+/* GO118: telegraphed specials only in the reward-free rehearsal.
+   Simulation time drives warnings; a single impact per warning. */
+const RAID_PRACTICE_SPECIAL_GO118=Object.freeze({
+ or:{name:"Souffle de cendres",fraction:.23},
+ minerai:{name:"Onde sismique",fraction:.28},
+ competence:{name:"Déflagration runique",fraction:.25},
+ familier:{name:"Charge corrompue",fraction:.24},
+ evolution:{name:"Étreinte du Vide",fraction:.30}
+});
+function raidPracticeSpecialTickGO118(c,dt,now,impact){
+ if(!c||!c.raidPracticeGO117||c.status!=="fight")return;
+ const e=c.enemies.find(x=>x.alive&&x.boss);
+ const cfg=RAID_PRACTICE_SPECIAL_GO118[c.raidId];
+ if(!e||!cfg)return;
+ const elapsed=Math.max(0,Math.min(.1,Number(dt)||0));
+ const t=c.practiceSpecialGO118||(c.practiceSpecialGO118={wait:4,warning:0,phase:1,vulnerable:0,hits:0,guards:0});
+ t.phase=e.hp<=e.maxHP*.5?2:1;
+ t.vulnerable=Math.max(0,t.vulnerable-elapsed);
+ if(t.warning>0){
+  t.warning=Math.max(0,t.warning-elapsed);
+  if(t.warning>0)return;
+  const guarded=now<(c.practiceGuardUntil||0);
+  t.hits++;
+  if(guarded){t.guards++;t.vulnerable=4;}
+  t.wait=t.phase===2?10:14;
+  impact(cfg.fraction*(t.phase===2?1.2:1),guarded,cfg.name);
+  return;
+ }
+ t.wait=Math.max(0,t.wait-elapsed);
+ if(t.wait===0)t.warning=2.5;
+}
+function raidPracticeVulnerabilityGO118(c,e,dmg){
+ return c&&c.raidPracticeGO117&&e&&e.boss&&c.practiceSpecialGO118&&c.practiceSpecialGO118.vulnerable>0?dmg*1.25:dmg;
+}
+function raidPracticeSpecialImpactGO118(c,now,fraction,guarded,name){
+ const amount=c.heroMaxHP*fraction*(1-heroDmgRed(c)/100);
+ const dealt=damageHero(c,amount);
+ c.floats.push({id:rid(),x:c.heroX,val:dealt,crit:false,color:guarded?"#8FEFF4":"#FF6B6B",born:now,text:name});
+ addShake(c,guarded?2:6);
+ if(c.heroHP<=0){c.heroHP=0;c.status="lost";c.endAt=now+RULES.FIGHT_HOLD_MS;}
+}
+
 function startRaidPracticeGO117(id,level,onEnd){
   if(!raidPracticeAllowedGO117(S,id,level)||!combat||combat.ctx!=="campaign"||combat.status!=="fight")return false;
   const rb=RAID_BOSSES[id],t=Object.assign({},ENEMY_TYPES[1],{id:"raidboss",name:rb.name,img:rb.img,ranged:!!rb.ranged,proj:rb.proj||"magic"});
@@ -1522,6 +1564,7 @@ function applyDamageToEnemy(c, e, dmg, crit, color, src) {
   abilitiesOf(e).forEach((a) => {
     if (a.filter) dmg = Math.max(0, a.filter(c, e, dmg, src || "weapon", !!crit));
   });
+  dmg = raidPracticeVulnerabilityGO118(c,e,dmg);
   e.hp -= dmg;
   e.hitFlash = 0.28;
   e.recoil = 0.22;
@@ -1595,6 +1638,7 @@ function tick() {
   }
   // ---- entry phase: enemy lands, nobody swings yet ----
   if (now - (c.startAt || 0) < RULES.FIGHT_ENTRY_MS) return;
+  if(c.raidPracticeGO117){raidPracticeSpecialTickGO118(c,dt,now,(fraction,guarded,name)=>raidPracticeSpecialImpactGO118(c,now,fraction,guarded,name));if(c.status!=="fight")return;}
   const dv = D;
   const wt = WEAPON_TYPES[dv.weapon] || WEAPON_TYPES.epee;
 

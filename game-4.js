@@ -1139,7 +1139,7 @@ function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
     const rm = RAIDS[combat.raidId];
-    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b><p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Entraîne ton timing.</p>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
+    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b><p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
     return topbar(rm.name) + '<div id="arenaSlot"></div>' + combatBarHTML() +
       '<div class="pad mt6"><div class="card frame center">' +
       '<div class="row gap8" style="justify-content:center">' + ic(rm.icon, 22) +

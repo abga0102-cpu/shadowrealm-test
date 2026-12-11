@@ -605,6 +605,12 @@ function drawArena() {
   } else if (c.ctx === "arenaLive") {
     const ae=c.enemies.find(e=>e.arenaProfile),ap=ae&&ae.arenaProfile;
     sub='<span class="fPill">'+ic("swords",10)+'TEMPS RÉEL</span>'+(ap?'<span class="fPill">'+esc(ARENA_BUILDS[ap.kind]?.label||"Bot")+' · '+fmt(ap.power||arenaProfilePower(ap))+' P</span>':'');
+  } else if(c.raidPracticeGO117){
+    const t=c.practiceSpecialGO118,now=Date.now(),cfg=RAID_PRACTICE_SPECIAL_GO118[c.raidId];
+    const status=t&&t.warning>0?('⚠ '+cfg.name+' · '+t.warning.toFixed(1)+' s'):t&&t.vulnerable>0?('VULNÉRABLE · '+t.vulnerable.toFixed(1)+' s'):'Prépare ta garde';
+    sub='<span class="fPill">Phase '+(t?t.phase:1)+'/2</span><span class="fPill '+(t&&t.warning>0?'boss':'')+'">'+esc(status)+'</span>';
+    const guard=document.getElementById('raidPracticeGuardStatusGO118');
+    if(guard){const label=now<(c.practiceGuardUntil||0)?'Garde active · '+Math.ceil((c.practiceGuardUntil-now)/1000)+' s':now<(c.practiceGuardReady||0)?'Recharge · '+Math.ceil((c.practiceGuardReady-now)/1000)+' s':'Garde disponible';if(guard.textContent!==label)guard.textContent=label;}
   } else if (c.raidId) {
     sub = '<span class="fPill">Niveau ' + c.raidLevel + "</span>" +
       (c.raidId === "or" ? '<span class="fPill">Vague ' + (5 - c.pending) + "/5</span>"
