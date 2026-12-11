@@ -1,5 +1,19 @@
 const { test, expect } = require('@playwright/test');
 
+async function passOverflow(root) {
+  return root.evaluate(el => {
+    const overflow = el.scrollWidth - el.clientWidth;
+    if (overflow <= 1) return { overflow, offenders: [] };
+    const bounds = el.getBoundingClientRect();
+    const offenders = [...el.querySelectorAll('*')].map(node => {
+      const rect = node.getBoundingClientRect();
+      return { tag: node.tagName, className: String(node.className || ''), right: Math.round(rect.right - bounds.right), internal: node.scrollWidth - node.clientWidth };
+    }).filter(node => node.right > 1 || node.internal > 1)
+      .sort((a, b) => Math.max(b.right, b.internal) - Math.max(a.right, a.internal)).slice(0, 12);
+    return { overflow, offenders };
+  });
+}
+
 test('V550 shows four separate accomplishment categories without claiming rewards', async ({ page }) => {
   await page.route('**/npm/**', route => route.abort());
   await page.setViewportSize({ width: 390, height: 844 });
@@ -37,8 +51,8 @@ test('V550 shows four separate accomplishment categories without claiming reward
     await expect(root.locator('[data-ach-tab="' + tab + '"]')).toHaveClass(/on/);
     await expect(root.locator('[data-ach-id="' + present + '"]')).toHaveCount(1);
     await expect(root.locator('[data-ach-id="' + absent + '"]')).toHaveCount(0);
-    const overflow = await root.evaluate(el => el.scrollWidth - el.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(1);
+    const layout = await passOverflow(root);
+    expect(layout.overflow, `${tab}: ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(1);
   }
   const after = await page.evaluate(() => JSON.stringify({
     claimed: S.accomplishments.claimed,
@@ -74,7 +88,8 @@ test('V551 exposes active tab to screen readers and keeps navigation usable on n
         rootOverflow: el.scrollWidth - el.clientWidth,
         tabsOverflow: el.querySelector('.achTabs').scrollWidth - el.querySelector('.achTabs').clientWidth
       }));
-      expect(sizes.rootOverflow).toBeLessThanOrEqual(1);
+      const layout = await passOverflow(root);
+      expect(sizes.rootOverflow, `${width}px / ${tab}: ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(1);
       expect(sizes.tabsOverflow).toBeLessThanOrEqual(1);
     }
   }

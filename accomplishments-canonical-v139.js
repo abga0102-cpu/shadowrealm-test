@@ -163,14 +163,18 @@ function installStyles(){
 .srAch139 .achRewardText{color:#f0d6b1;font-size:10px}.srAch139 .achReward.premium .achRewardText{color:#f0c97e}
 .srAch139 .achReward .btn[data-primary="true"]{background:linear-gradient(#ffe39a,#b9842f);border:1px solid #ffe5a5;color:#2c1b0b;font-weight:900;box-shadow:0 2px 8px #0008}
 @media(max-width:560px){.srAch139{padding:6px}.srAch139 .achPassRow{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5px}.srAch139 .achObjective{grid-column:1/-1}.srAch139 .achTab{min-height:47px;padding:5px 2px;font-size:17px}.srAch139 .achTab span{font-size:9px}.srAch139 .achRewardText{font-size:9px}}
-/* V551: let the Progression hero reflow on narrow iPhones without clipping its premium control. */
-@media(max-width:390px){
+/* Responsive Pass: allow the hero, reward tracks and controls to shrink throughout the mobile layout. */
+@media(max-width:560px){
 .srAch139 .achPassTop{flex-wrap:wrap;min-width:0}
 .srAch139 .achPassTop>div{min-width:0;flex:1 1 100%}
 .srAch139 .achPassPrice{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:break-word}
 .srAch139 .achHeroStats466{grid-template-columns:repeat(2,minmax(0,1fr))}
 .srAch139 .achHeroStat466{min-width:0;flex-wrap:wrap}
-.srAch139 .achPassRow,.srAch139 .achLaneHead{min-width:0}
+.srAch139 .achPassRow,.srAch139 .achLaneHead{min-width:0;max-width:100%;box-sizing:border-box}
+.srAch139 .achLaneHead{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srAch139 .achObjectiveCopy466,.srAch139 .achRewardText,.srAch139 .achPassMeta>span,.srAch139 .achCatTitle>span:not(.achCatIcon466){min-width:0;overflow-wrap:anywhere;white-space:normal}
+.srAch139 .achReward>div{min-width:0;max-width:100%;box-sizing:border-box}
+.srAch139 .achReward>div:has(>[data-ach-choice]){grid-template-columns:minmax(0,1fr)}
 .srAch139 .achTabs{min-width:0}
 .srAch139 .achTab{min-width:0}
 /* Narrow viewport: explicit shrinkable tracks and border-box controls. */
@@ -180,6 +184,8 @@ function installStyles(){
 #overlay .srAch139 .achTab{width:100%;min-width:0!important;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 #overlay .srAch139 .achReward .btn,#overlay .srAch139 .achState{min-width:0!important;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 #overlay .srAch139 .achTitleRow466{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)!important}
+#overlay .srAch139 .achPassTop,#overlay .srAch139 .achPassHero,#overlay .srAch139 .achHeroStats466,#overlay .srAch139 .achCategoryWrap481{min-width:0;max-width:100%;box-sizing:border-box}
+#overlay .srAch139 .achPassTitle,#overlay .srAch139 .achPassSub,#overlay .srAch139 .achPassNote,#overlay .srAch139 .achHeroStat466>span,#overlay .srAch139 .achHeroStat466>b{overflow-wrap:anywhere;white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.srAch139 .achPassRow,.srAch139 .achClaimFlash466,.srAch139 .achClaimFlash466:before{animation:none!important;transition:none!important}}
 `;
