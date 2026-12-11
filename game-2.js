@@ -1427,7 +1427,7 @@ function startAscensionTrial(onEnd) {
   const e = makeEnemy("campaign", { type: t, floor: S.floor + 20, boss: true, x: AW - 60 });
   e.hp = e.maxHP = Math.floor(e.maxHP * 1.5);
   combat = {
-    ctx: "raid", raidId: null, trial: true, floor: S.level, step: 1, elite: false, boss: true, startAt: Date.now(),
+    ctx: "raid", raidId: null, trial: true, floor: S.floor, step: 1, elite: false, boss: true, startAt: Date.now(),
     enemies: [e], pending: 0, heroX: HERO_START, heroHP: dv.maxHP, heroMaxHP: dv.maxHP,
     heroAtkCd: 0.6, heroAttacking: 0, heroHit: 0, skillCds: {}, skillCdMax: {}, buffs: {}, debuffs: {}, skillFxs: [],
     floats: [], projs: [], bg: "env_celestial", status: "fight",
@@ -2768,7 +2768,7 @@ function upgradePet(id) {
 }
 function setActivePet(id) { update((s) => { s.activePetId = id; }); }
 function buyEggSlot() {
-  if (S.level < 10 || S.eggSlotGemBought || S.eggSlots >= RULES.EGG_SLOT_MAX || S.gems < 300) return false;
+  if (!heroFeatureUnlockedGO120(S,"eggSlot") || S.eggSlotGemBought || S.eggSlots >= RULES.EGG_SLOT_MAX || S.gems < 300) return false;
   update((st) => {
     st.gems -= 300;
     st.eggSlotGemBought = true;
@@ -2860,13 +2860,14 @@ function buyRebirth() { return false; }
 
 function doAscension() {
   update((s) => {
-    if (s.ascension >= 3) return;
+    if (!legacyHeroAscensionReadyGO120(s)) return;
     const gems = ASCENSION_GEMS[s.ascension];
     s.ascension += 1;
     s.gems += gems;
     s.accels.a30 = (s.accels.a30 || 0) + 2;
     RAID_IDS.forEach((r) => { s.raids[r].keys = Math.min(raidKeyCapFor(s, r), s.raids[r].keys + 2); });
-    s.level = 1; s.exp = 0; s.ascensionAvailable = false;
+    // Legacy eligibility is one-time; preserve historical XP and level.
+    s.legacyHeroAscensionUsedGO120 = true; s.ascensionAvailable = false;
   });
 }
 

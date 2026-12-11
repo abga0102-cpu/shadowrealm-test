@@ -616,7 +616,7 @@ function drawArena() {
       (c.raidId === "or" ? '<span class="fPill">Vague ' + (5 - c.pending) + "/5</span>"
         : '<span class="fPill">Ennemis ' + (total - alive) + "/" + total + "</span>");
   } else {
-    sub = '<span class="fPill elite">' + ic("star", 10) + "Gardien · Niveau " + S.level + "</span>";
+    sub = '<span class="fPill elite">' + ic("star", 10) + "Gardien · Épreuve" + "</span>";
   }
   if (lastSub !== sub) { arenaNodes.sub.innerHTML = sub; lastSub = sub; }
   const bgUrl = 'url("' + bgFor(c.bg) + '")';
@@ -994,7 +994,7 @@ const RESOURCE_INFO = {
       "Remboursement des doublons fusionnés et de l’Ascension Familier"] },
   pa:        { icon: "pa", c: "#FFD65E", label: "Points de Statistique", get: (s) => s.statPoints,
     desc: "S'attribuent librement entre Santé, Dégâts, Chance critique et Réduction critique.",
-    from: ["Montée de niveau — +" + RULES.STAT_POINTS_PER_LEVEL + " par niveau"] },
+    from: ["Réserve historique de points, plus aucun gain par niveau"] },
   pe:        { icon: "chart", c: "#3FCFD6", label: "Points d'Évolution", get: (s) => s.pe,
     desc: "Seule ressource de l'Arbre personnel : ouvre un nœud, puis paie chacun de ses niveaux suivants.",
     from: ["Raid Évolution — seule source, jamais la Récolte automatique"] },

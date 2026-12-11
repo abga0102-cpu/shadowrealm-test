@@ -659,6 +659,25 @@ const STATS = {
   CRIT:    { key: "crit",    label: "Chance Critique", perPoint: 0, icon: "bolt" },
   CRITRED: { key: "critred", label: "Réduc. Crit", perPoint: 0.40, icon: "shield" },
 };
+/* GO120: explicit campaign milestones, not a rising hero level.
+   Former level is consulted only to grandfather existing access. */
+const HERO_FEATURE_FLOORS_GO120=Object.freeze({skills:2,raid:3,clan:10,auto:10,eggSlot:10,mega:15});
+function heroCampaignFloorGO120(s){
+ return Math.max(1,...["floor","recordFloor","checkpoint"].map(k=>Math.max(1,Math.floor(Number(s&&s[k])||1))));
+}
+function heroFeatureUnlockedGO120(s,feature){
+ if(!s||!Object.prototype.hasOwnProperty.call(HERO_FEATURE_FLOORS_GO120,feature))return false;
+ const n=HERO_FEATURE_FLOORS_GO120[feature],legacy=Math.max(1,Number(s.level)||1);
+ if(feature==="skills"&&Object.keys(s.skills||{}).length)return true;
+ if(feature==="raid"&&s.onboardingV317&&s.onboardingV317.raidUnlocked)return true;
+ if(feature==="eggSlot"&&s.eggSlotGemBought)return true;
+ if(feature==="mega"&&Object.values(s.megaBossClears||{}).some(Boolean))return true;
+ return heroCampaignFloorGO120(s)>=n||legacy>=n;
+}
+function legacyHeroAscensionReadyGO120(s){
+ return !!(s&&Number(s.ascension)<3&&!s.legacyHeroAscensionUsedGO120&&(s.ascensionAvailable||Number(s.level)>=RULES.MAX_LEVEL));
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};

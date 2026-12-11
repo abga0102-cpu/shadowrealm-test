@@ -16,7 +16,7 @@
 
   /* ---------- AUTO skills: level 10 gate ---------- */
   function enforceAutoGate(){
-    if ((Number(S.level)||1) < AUTO_UNLOCK_LEVEL && S.autoSkills) {
+    if (!heroFeatureUnlockedGO120(S,'auto') && S.autoSkills) {
       S.autoSkills = false;
       try { if (typeof saveNow === 'function') saveNow(); } catch(_) {}
     }
@@ -25,12 +25,12 @@
 
   if (typeof ACT !== 'undefined' && ACT) {
     ACT.autoSkills = function(){
-      if ((Number(S.level)||1) < AUTO_UNLOCK_LEVEL) {
+      if (!heroFeatureUnlockedGO120(S,'auto')) {
         if (S.autoSkills) {
           S.autoSkills = false;
           try { if (typeof saveNow === 'function') saveNow(); } catch(_) {}
         }
-        if (typeof toast === 'function') toast('AUTO débloqué au niveau ' + AUTO_UNLOCK_LEVEL, false);
+        if (typeof toast === 'function') toast('AUTO débloqué à l’étage ' + AUTO_UNLOCK_LEVEL, false);
         if (typeof render === 'function') render();
         return;
       }
@@ -46,12 +46,12 @@
     skillSlotsHTML = function(){
       enforceAutoGate();
       var html = nativeSkillSlotsHTML.apply(this, arguments);
-      if ((Number(S.level)||1) >= AUTO_UNLOCK_LEVEL) return html;
+      if (heroFeatureUnlockedGO120(S,'auto')) return html;
       return String(html)
         .replace(/data-act="autoSkills"/g, 'data-act="locked" data-arg="10"')
-        .replace(/title="Compétences manuelles"/g, 'title="AUTO débloqué au niveau 10"')
-        .replace(/title="Compétences automatiques"/g, 'title="AUTO débloqué au niveau 10"')
-        .replace('<span>AUTO</span>', '<span>NIV.10</span>');
+        .replace(/title="Compétences manuelles"/g, 'title="AUTO débloqué à l’étage 10"')
+        .replace(/title="Compétences automatiques"/g, 'title="AUTO débloqué à l’étage 10"')
+        .replace('<span>AUTO</span>', '<span>ÉT.10</span>');
     };
   }
 

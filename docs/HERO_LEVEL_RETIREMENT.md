@@ -14,3 +14,6 @@ Remaining dependencies (audited in core and late authorities):
 - Do not use a hidden rising hero level as a replacement. Preserve legacy fields only as historical compatibility values, then move gates to explicit Forge/campaign/collection milestones. Mounts are a future separate progression system, not implemented here.
 
 Testing: isolated grant/payout source contract tests and script syntax checks. No full runtime or browser validation. Not suitable for existing player saves yet.
+
+## GO120 gate migration (still experimental)
+Proposed campaign floors: skills 2, raid depletion eligibility 3, auto skills/egg slot/clan 10, mega 15. Existing levels and ownership/history grandfather access; the existing Forge depletion rule remains in place. Legacy earned hero ascension eligibility is preserved once without resetting historical level; new hero ascension threshold is deliberately not set pending a balance decision. Existing power bonuses stay intact. Full late-authority integration and early-campaign balance still require browser tests. No promotion to stable preview.

@@ -231,11 +231,9 @@ function scrAscension() {
         '<div class="bb gt mt6" style="font-size:17px;letter-spacing:1.4px">' +
         (done ? "ASCENSION MAXIMALE" : ASCENSION_NAMES[S.ascension].toUpperCase()) + "</div>" +
         (done ? '<div class="dim small mt6">Tu as atteint le palier maximum d\'Ascension.</div>'
-        : !S.ascensionAvailable ? '<div class="dim small mt6" style="line-height:1.55">Atteins le <b>niveau ' + RULES.MAX_LEVEL +
-            "</b> pour tenter l'Épreuve d'Ascension.<br>Niveau actuel : " + S.level + ".</div>" +
-            '<div class="mt8">' + meter((S.level / RULES.MAX_LEVEL) * 100, "#FF4D8D", S.level + " / " + RULES.MAX_LEVEL) + "</div>"
+        : !legacyHeroAscensionReadyGO120(S) ? '<div class="dim small mt6">Nouvelle condition d’Ascension à définir. Les paliers déjà acquis sont conservés.</div>'
         : '<div class="dim small mt6" style="line-height:1.55">Bats le Gardien, puis ascensionne :<br>' +
-            "· ton niveau repart à 1, les bonus permanents restent<br>· +<b>" + gems + "</b> gemmes et +2 accélérateurs 30 min<br>" +
+            "· les bonus permanents restent<br>· +<b>" + gems + "</b> gemmes et +2 accélérateurs 30 min<br>" +
             "· +2 clés par raid · taux <b>Divin</b> débloqués</div>" +
           '<div class="mt10">' + btn(ic("swords", 15) + "Tenter l'Épreuve", { cls: "purple", act: "startTrial" }) + "</div>") +
       "</div>" +
@@ -280,11 +278,11 @@ function scrBoutique() {
       '<div class="card mt6" style="padding:5px 8px"><div class="between"><div class="row gap10">' + medal("egg", C.gold) +
         '<div><div class="b small">+1 Slot d\'Œuf</div><div class="mute tiny">' +
         (S.eggSlotGemBought ? "Achat unique effectué · " + S.eggSlots + "/" + RULES.EGG_SLOT_MAX
-          : S.level < 10 ? "Niveau 10 requis" : S.eggSlots + "/" + RULES.EGG_SLOT_MAX) + "</div></div></div>" +
+          : !heroFeatureUnlockedGO120(S,"eggSlot") ? "Étage 10 requis" : S.eggSlots + "/" + RULES.EGG_SLOT_MAX) + "</div></div></div>" +
         (S.eggSlotGemBought
           ? '<span class="pill" style="color:var(--greenLit);border-color:#3FB950">Acheté</span>'
           : btn(ic("gem", 12) + "300", { small: true, cls: "purple", act: "buyEggSlot",
-              dis: S.level < 10 || S.eggSlots >= RULES.EGG_SLOT_MAX || S.gems < 300,
+              dis: !heroFeatureUnlockedGO120(S,"eggSlot") || S.eggSlots >= RULES.EGG_SLOT_MAX || S.gems < 300,
               style: "width:auto;padding:5px 10px" })) +
       "</div></div>" +
       '<div class="mute tiny center mt8" style="font-style:italic">F2P : tout reste accessible avec le temps ; les achats ne font qu\'accélérer.</div>' +
@@ -1241,7 +1239,7 @@ function tutorialStepForKey(key) {
   if (!S.tutorial) return null;
   const seen = S.tutorial.seen || (S.tutorial.seen = {});
   if (seen[key]) return null;
-  if (key === "combat") return {key:"combat",title:"Combat automatique",sub:"Bats les ennemis pour monter les étages et gagner Or + EXP."};
+  if (key === "combat") return {key:"combat",title:"Combat automatique",sub:"Bats les ennemis pour monter les étages et gagner de l’Or."};
   /* V460 · Full-screen system introductions explain the system before the
      player interacts with it. Entry itself is the trigger, not owned content. */
   if (key === "equipement") {
@@ -1263,7 +1261,7 @@ function tutorialStepForKey(key) {
   if (key === "forge" && S.minerai >= FORGE_CRAFT_COST)
     return {key:"forge",title:"Forge",sub:"Le Minerai fabrique l’équipement. L’Or améliore le niveau de Forge."};
   if (key === "raid") {
-    let unlocked = S.level >= RULES.RAID_UNLOCK_LEVEL;
+    let unlocked = heroFeatureUnlockedGO120(S,"raid");
     try { if (typeof window.__srV317RaidUnlocked === "function") unlocked = !!window.__srV317RaidUnlocked(S); } catch (_) {}
     if (unlocked) return {key:"raid",title:"Raids",sub:"Utilise tes clés pour lancer des Raids spécialisés et obtenir les ressources propres à chaque type de Raid."};
   }
@@ -2055,7 +2053,7 @@ const ACT = {
     });
   },
   closeModal: () => closeModal(),
-  locked: (a) => toast("Débloqué au niveau " + a),
+  locked: (a) => toast("Débloqué à l’étage " + a),
 
   // forge
   forge: (a) => { startForgeBatch(a); },
@@ -2295,6 +2293,7 @@ const ACT = {
   doRebirth: () => false,
   buyRebirth: () => false,
   startTrial: () => {
+    if(!legacyHeroAscensionReadyGO120(S)){toast("Épreuve non disponible");return;}
     startAscensionTrial((won) => {
       if (won) {
         doAscension();
@@ -2302,7 +2301,7 @@ const ACT = {
           '<div class="modalT mt6" style="color:var(--goldLit);text-shadow:0 2px 0 #000,0 0 20px #E8B44A99">ASCENSION !</div>' +
           '<div class="dim small center" style="margin-bottom:12px;line-height:1.55">Palier ' + S.ascension +
           " atteint.<br>+" + ASCENSION_GEMS[Math.max(0, S.ascension - 1)] + " gemmes, +2 accélérateurs 30 min, +2 clés par raid.<br>" +
-          "Ton niveau repart à 1 — les bonus permanents restent.</div>" +
+          "Tes bonus permanents restent.</div>" +
           btn("Continuer", { cls: "green", act: "closeTrial" }), "Palier franchi");
       } else {
         openModal('<div class="center">' + ic("skull", 38) + "</div>" +

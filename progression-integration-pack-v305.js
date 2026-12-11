@@ -111,9 +111,9 @@ var FORGE_UNLOCK_FLOOR=2,V317_RAID_FORGE_LEVEL=3,SKILL_UNLOCK_LEVEL=2;
 function heroLevel(){try{return Math.max(1,Math.floor(Number(S&&S.level)||1));}catch(_){return 1;}}
 function campaignProgress(){try{return Math.max(1,Math.floor(Number(S&&S.floor)||1),Math.floor(Number(S&&S.recordFloor)||1),Math.floor(Number(S&&S.checkpoint)||1));}catch(_){return 1;}}
 function forgeUnlocked(){return campaignProgress()>=FORGE_UNLOCK_FLOOR;}
-function skillsUnlocked(){return heroLevel()>=SKILL_UNLOCK_LEVEL;}
+function skillsUnlocked(){return heroFeatureUnlockedGO120(S,"skills");}
 function forgeLockedToast(){try{if(typeof toast==='function')toast('Forge débloquée à l’étage 1-2',false);}catch(_){ }}
-function lockedToast(level,label){try{if(typeof toast==='function')toast(label+' débloqué'+(label==='Forge'?'e':'')+' au niveau '+level,false);}catch(_){ }}
+function lockedToast(level,label){try{if(typeof toast==='function')toast(label+' débloqué'+(label==='Forge'?'e':'')+' à l’étage '+level,false);}catch(_){ }}
 
 try{
   if(typeof startForgeBatch==='function'&&!startForgeBatch.__srV316Unlock){
@@ -170,8 +170,8 @@ try{
     skillSlotsHTML=function(){
       if(skillsUnlocked())return oldSkillSlotsHTML.apply(this,arguments);
       var n=3;try{n=Math.max(1,Math.min(3,Number(RULES&&RULES.SKILL_SLOTS_BASE)||3));}catch(_){ }
-      var h='';for(var i=0;i<n;i++)h+='<div class="slot sealed" data-act="locked" data-arg="'+SKILL_UNLOCK_LEVEL+'" title="Compétences débloquées au niveau '+SKILL_UNLOCK_LEVEL+'">'+(typeof ic==='function'?ic('lock',18):'🔒')+'<span class="lv">NIV.'+SKILL_UNLOCK_LEVEL+'</span></div>';
-      h+='<div class="autoSk off" data-act="locked" data-arg="10" title="AUTO débloqué au niveau 10">'+(typeof ic==='function'?ic('bolt',12):'')+'<span>NIV.10</span><i></i></div>';
+      var h='';for(var i=0;i<n;i++)h+='<div class="slot sealed" data-act="locked" data-arg="'+SKILL_UNLOCK_LEVEL+'" title="Compétences débloquées à l’étage '+SKILL_UNLOCK_LEVEL+'">'+(typeof ic==='function'?ic('lock',18):'🔒')+'<span class="lv">ÉT.'+SKILL_UNLOCK_LEVEL+'</span></div>';
+      h+='<div class="autoSk off" data-act="locked" data-arg="10" title="AUTO débloqué à l’étage 10">'+(typeof ic==='function'?ic('bolt',12):'')+'<span>ÉT.10</span><i></i></div>';
       return h;
     };
     skillSlotsHTML.__srV316Unlock=true;skillSlotsHTML.__srPrevious=oldSkillSlotsHTML;
@@ -183,7 +183,7 @@ try{
     scrCompetences=function(){
       if(skillsUnlocked())return oldScrCompetences.apply(this,arguments);
       var head=typeof topbar==='function'?topbar('Compétences'):'';
-      return head+'<div class="pad mt8"><div class="card frame center" style="padding:18px 12px">'+(typeof ic==='function'?ic('lock',32):'🔒')+'<div class="bb gt mt8">COMPÉTENCES VERROUILLÉES</div><div class="dim small mt6">Atteins le niveau '+SKILL_UNLOCK_LEVEL+' pour débloquer les invocations et les emplacements de compétences.</div></div></div>';
+      return head+'<div class="pad mt8"><div class="card frame center" style="padding:18px 12px">'+(typeof ic==='function'?ic('lock',32):'🔒')+'<div class="bb gt mt8">COMPÉTENCES VERROUILLÉES</div><div class="dim small mt6">Atteins l’étage '+SKILL_UNLOCK_LEVEL+' pour débloquer les invocations et les emplacements de compétences.</div></div></div>';
     };
     scrCompetences.__srV316Unlock=true;scrCompetences.__srPrevious=oldScrCompetences;
   }
@@ -195,7 +195,7 @@ try{
       var html=String(oldScrDeveloppement.apply(this,arguments));
       if(skillsUnlocked())return html;
       html=html.replace('data-act="go" data-arg="competences"','data-act="locked" data-arg="'+SKILL_UNLOCK_LEVEL+'"');
-      html=html.replace('Invocation, équipement et amélioration des compétences.','Débloqué au niveau '+SKILL_UNLOCK_LEVEL+' · Invocation, équipement et amélioration des compétences.');
+      html=html.replace('Invocation, équipement et amélioration des compétences.','Débloqué à l’étage '+SKILL_UNLOCK_LEVEL+' · Invocation, équipement et amélioration des compétences.');
       return html;
     };
     scrDeveloppement.__srV316Unlock=true;scrDeveloppement.__srPrevious=oldScrDeveloppement;
@@ -272,7 +272,7 @@ function v317Apply(s){
   if(!o.startMineralsApplied&&Number(s.minerai||0)===V317_START_MINERAI&&v317HeroLevel(s)===1&&
       Number(s.floor||1)===1&&Number(s.forge&&s.forge.summonCount||0)===0&&
       Date.now()-(Number(s.firstSeen)||0)<=V317_FRESH_MS){o.startMineralsApplied=true;changed=true;}
-  if(!o.raidUnlocked&&v317HeroLevel(s)>=V317_RAID_FORGE_LEVEL&&Number(s.minerai||0)<v317CraftCost(s)){
+  if(!o.raidUnlocked&&heroFeatureUnlockedGO120(s,"raid")&&Number(s.minerai||0)<v317CraftCost(s)){
     o.raidUnlocked=true;o.raidUnlockedReason='minerai';o.raidUnlockedAt=Date.now();changed=true;
   }
   try{if(typeof S!=='undefined'&&s===S)v317SyncRaidGate(s);}catch(_){ }
@@ -406,7 +406,7 @@ function v461ApplyMilestones(s,announce){
   var changed=v461Ensure(s,false),events=[],o=s.onboardingV461;
   if(!v461Active(s))return {changed:changed,events:events};
 
-  if(!o.skillCreditGranted&&Math.max(1,Math.floor(Number(s.level)||1))>=SKILL_UNLOCK_LEVEL){
+  if(!o.skillCreditGranted&&heroFeatureUnlockedGO120(s,"skills")){
     o.skillCreditGranted=true;o.freeSkillSummons=Math.max(1,Number(o.freeSkillSummons)||0);changed=true;
     events.push({title:'Compétences débloquées',sub:'Ta première invocation est offerte.',action:'go',arg:'competences',kind:'skill'});
   }
@@ -431,23 +431,8 @@ function v461ApplyMilestones(s,announce){
   return {changed:changed,events:events};
 }
 
-/* A fresh hero reaches level 2 during the first normal stage instead of
-   watching several stages before the first new system appears. This multiplier
-   exists only while the starter flow is active and the hero is still level 1. */
-try{
-  if(typeof expReward==='function'&&!expReward.__srV461){
-    var oldExpRewardV461=expReward;
-    expReward=function(floor){
-      var base=oldExpRewardV461.apply(this,arguments);
-      try{
-        if(v461Active(S)&&Math.max(1,Math.floor(Number(S.level)||1))<2&&Number(floor)<=2)
-          return Math.max(base,Math.ceil(expToNext(1)/3));
-      }catch(_){}
-      return base;
-    };
-    expReward.__srV461=true;expReward.__srPrevious=oldExpRewardV461;
-  }
-}catch(_){}
+/* Hero XP boost retired: campaign milestones now unlock skills. */
+
 
 /* Persist starter state on every genuinely new game, while old/advanced saves
    are never enrolled retroactively. */
@@ -558,11 +543,11 @@ try{
 
 function v461NextStep(s){
   if(!v461Active(s))return null;
-  var o=s.onboardingV461||{},highest=v461Highest(s),lvl=Math.max(1,Math.floor(Number(s.level)||1));
+  var o=s.onboardingV461||{},highest=v461Highest(s),lvl=heroCampaignFloorGO120(s);
   if(Math.max(0,Number(s.forge&&s.forge.summonCount)||0)<1)
     return {id:'forge',title:'Forge',note:'Atteins Facile 1-2 puis forge ta première pièce.',now:Math.min(highest,2),max:2,go:'accueil',ready:highest>=2};
-  if(lvl<SKILL_UNLOCK_LEVEL)
-    return {id:'skillsUnlock',title:'Compétences',note:'Atteins le niveau '+SKILL_UNLOCK_LEVEL+'.',now:lvl,max:SKILL_UNLOCK_LEVEL,go:'accueil',ready:false};
+  if(!heroFeatureUnlockedGO120(s,"skills"))
+    return {id:'skillsUnlock',title:'Compétences',note:'Atteins l’étage '+SKILL_UNLOCK_LEVEL+'.',now:lvl,max:SKILL_UNLOCK_LEVEL,go:'accueil',ready:false};
   if(Number(o.freeSkillSummons)>0)
     return {id:'freeSkill',title:'Première compétence',note:'1 invocation offerte t’attend.',now:1,max:1,go:'competences',ready:true};
   if(!Object.keys(s.skills||{}).length)
@@ -640,7 +625,7 @@ window.__srProgressionIntegrationConfigV305={
   forgeIntroV321:true,
   forgeRaidOnboardingV317:true,
   startMinerai:V317_START_MINERAI,
-  starterPacing:{skillLevel:SKILL_UNLOCK_LEVEL,firstSkillFree:true,buildIntroFloor:V462_BUILD_INTRO_FLOOR,familiarIntroFloor:V462_FAMILIAR_INTRO_FLOOR,starterEggFloor:V462_STARTER_EGG_FLOOR,starterHatchSeconds:V462_STARTER_HATCH_SECS,firstBossFloor:V461_FIRST_BOSS_FLOOR,manualStarterHatch:true,level1ExpBoost:true},
+  starterPacing:{skillLevel:SKILL_UNLOCK_LEVEL,firstSkillFree:true,buildIntroFloor:V462_BUILD_INTRO_FLOOR,familiarIntroFloor:V462_FAMILIAR_INTRO_FLOOR,starterEggFloor:V462_STARTER_EGG_FLOOR,starterHatchSeconds:V462_STARTER_HATCH_SECS,firstBossFloor:V461_FIRST_BOSS_FLOOR,manualStarterHatch:true,level1ExpBoost:false},
   destructiveMigration:false,
   saveSchemaChanged:true
 };

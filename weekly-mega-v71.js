@@ -136,7 +136,7 @@
   function installUnlockPolicy(){
     if(typeof megaRaidUnlocked!=='function'||megaRaidUnlocked.__srV329)return;
     const previous=megaRaidUnlocked;
-    megaRaidUnlocked=function(s){return !!(s&&((Number(s.level)||0)>=UNLOCK_LEVEL||hasMegaHistory(s)));};
+    megaRaidUnlocked=function(s){return !!(s&&(heroFeatureUnlockedGO120(s,'mega')||hasMegaHistory(s)));};
     megaRaidUnlocked.__srV329=true;megaRaidUnlocked.__srPrevious=previous;
   }
   function retireAppleOnly(){try{if(typeof megaAppleFirstClearReward==='function')megaAppleFirstClearReward=function(){return 0;};}catch(_){ }}
@@ -161,7 +161,7 @@
     box.id='megaWeeklyV117';box.className='card frame mt8';box.style.borderLeftColor='#3FCFD6';
     const rows=LEVELS.map(row).join('');
     box.innerHTML='<div class="between"><div><div class="bb small">Paliers hebdomadaires Méga Boss</div><div class="mute tiny b">Cases cochées : versement chaque lundi à 00:00 · indépendant des récompenses directes de victoire</div></div><span class="pill" style="color:#84E891;border-color:#3FB950">'+(lv?'Palier '+lv:'Niv. '+UNLOCK_LEVEL)+'</span></div>'+
-      (r?'<div class="notice mt8 tiny"><b>Meilleur palier coché :</b> '+rewardText(r)+'<br><span class="mute">Prochain versement : '+next.toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})+'</span></div>':'<div class="notice mt8 tiny">Débloqué au niveau personnage '+UNLOCK_LEVEL+'. Bats les Méga Boss pour cocher les paliers.</div>')+
+      (r?'<div class="notice mt8 tiny"><b>Meilleur palier coché :</b> '+rewardText(r)+'<br><span class="mute">Prochain versement : '+next.toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})+'</span></div>':'<div class="notice mt8 tiny">Débloqué au étage '+UNLOCK_LEVEL+'. Bats les Méga Boss pour cocher les paliers.</div>')+
       (!sanctuaryPaused()&&reserve?'<button id="megaWeeklyPlaceV117" class="btn small mt8" style="width:100%">Placer '+reserve+' fragment'+(reserve>1?'s':'')+' en réserve</button>':'')+
       '<details class="mt8" open><summary class="b small" style="cursor:pointer">Paliers hebdomadaires</summary><div class="mt6">'+rows+'</div></details>';
     const b=box.querySelector('#megaWeeklyPlaceV117');if(b&&!sanctuaryPaused())b.addEventListener('click',function(){const n=placeReserve();if(n.placed&&typeof saveNow==='function')saveNow();if(typeof render==='function')render();});

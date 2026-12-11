@@ -53,7 +53,7 @@ function contextualHomeRecommendation() {
       cta:"ÉQUIPEMENT", cls:"blue", act:"go", arg:"equipement" };
   }
 
-  if (S.level >= RULES.RAID_UNLOCK_LEVEL) {
+  if (typeof window.__srV317RaidUnlocked === "function" ? window.__srV317RaidUnlocked(S) : heroFeatureUnlockedGO120(S,"raid")) {
     const raidKeys = RAID_IDS.reduce((n,id)=>n+Math.max(0,Number(S.raids[id] && S.raids[id].keys)||0),0);
     const totalKeys = raidKeys + Math.max(0,Number(S.universalKeys)||0);
     if (totalKeys > 0) return { kind:"raid", token:String(S.lastKeyReset || todayStr()), icon:"flame",
@@ -168,9 +168,9 @@ function scrAccueil() {
   // Les systèmes secondaires restent accessibles sans ajouter de système retiré
   // dans la navigation principale de campagne.
   const sysBtns = [
-    { label: "Clan", icon: "banner", color: "#B0862C", go: "clan", lock: S.level < 10 ? 10 : 0 },
+    { label: "Clan", icon: "banner", color: "#B0862C", go: "clan", lock: !heroFeatureUnlockedGO120(S,"clan") ? 10 : 0 },
     { label: "Boutique", icon: "shop", color: "#3B7FC4", go: "boutique" },
-    { label: "Ascension", icon: "star", color: "#6B3AC4", go: "ascension", badge: S.ascensionAvailable },
+    { label: "Ascension", icon: "star", color: "#6B3AC4", go: "ascension", badge: legacyHeroAscensionReadyGO120(S) },
     { label: "Événement", icon: "gift", color: "#C22127", go: "evenement", badge: (typeof eventDone === "function" && typeof EVENT_MISSIONS !== "undefined" && EVENT_MISSIONS.some((m) => eventDone(m.id) && !S.eventClaims[m.id])) },
     { label: "Classement", icon: "trophy", color: "#5A7099", go: "classement" },
   ];
@@ -185,7 +185,7 @@ function scrAccueil() {
           (b.lock ? ic("lock", 22) : ic(b.icon, 27)) +
           (b.badge && !b.lock ? '<div class="dot"></div>' : "") + "</div>";
     return '<div class="navBtn" data-act="' + (b.lock ? "locked" : "go") + '" data-arg="' + (b.lock || b.go) + '">' +
-      inner + '<div class="navLbl">' + (b.lock ? "Niv." + b.lock : b.label) + "</div></div>";
+      inner + '<div class="navLbl">' + (b.lock ? "Étage " + b.lock : b.label) + "</div></div>";
   };
 
   const worldAction = (b, pos) => {
@@ -196,7 +196,7 @@ function scrAccueil() {
     const lock = b.lock ? ' data-act="locked" data-arg="' + b.lock + '"' : ' data-act="go" data-arg="' + b.go + '"';
     return '<button class="worldAction ' + pos + (b.lock ? ' locked' : '') + '"' + lock +
       ' aria-label="' + esc(b.label) + '">' + icoHtml +
-      '<span>' + (b.lock ? 'Niv.' + b.lock : esc(b.label)) + '</span>' +
+      '<span>' + (b.lock ? 'Étage ' + b.lock : esc(b.label)) + '</span>' +
       (b.badge && !b.lock ? '<i class="worldDot"></i>' : '') + '</button>';
   };
   const worldPrimary = [navBtns[1], navBtns[2]];
@@ -1079,9 +1079,9 @@ function scrFamiliers() {
         (stored.length ? ") · " + stored.length + " en réserve" : ")") + "</div>" +
       '<div class="slotGrid">' + eggCells + "</div>" +
       (!S.eggSlotGemBought && S.eggSlots < RULES.EGG_SLOT_MAX ? '<div class="mt4" style="margin-top:4px">' +
-        btn("+1 Emplacement · " + ic("gem", 12) + "300" + (S.level < 10 ? " · niv. 10" : ""),
+        btn("+1 Emplacement · " + ic("gem", 12) + "300" + (!heroFeatureUnlockedGO120(S,"eggSlot") ? " · étage 10" : ""),
           { cls: "purple", small: true, act: "buyEggSlot",
-            dis: S.level < 10 || S.gems < 300, style: "padding:4px 9px;font-size:10.5px" }) + "</div>" : "") +
+            dis: !heroFeatureUnlockedGO120(S,"eggSlot") || S.gems < 300, style: "padding:4px 9px;font-size:10.5px" }) + "</div>" : "") +
       (S.eggSlotGemBought && S.eggSlots < RULES.EGG_SLOT_MAX
         ? '<div class="mute tiny center mt6">Emplacement Gemmes acheté · les suivants se débloquent dans l’Arbre.</div>' : "") +
       '<div class="sect" style="margin:16px 0 9px">Collection (' + S.pets.length + ")</div>" +
