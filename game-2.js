@@ -90,7 +90,7 @@ function hasLocalRecoveryV430() {
     "shadowreach.save.preimport.v207", "shadowreach.save.preimport.go138"]);
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i) || "";
-    if (protectedKeys.has(key) || key.indexOf(SAVE_BACKUP_PREFIX) === 0) {
+    if (protectedKeys.has(key) || key.indexOf(SAVE_BACKUP_PREFIX) === 0 || key.indexOf("shadowreach.save.preimport.go139") === 0) {
       if (localStorage.getItem(key) !== null) return true;
     }
   }
