@@ -98,3 +98,21 @@ test('storage write failure rolls back the active hero without replacing its sav
     await page.evaluate(() => window.__srRestoreSetItem && window.__srRestoreSetItem());
   }
 });
+
+test('explicit import recovers a blocked startup without deleting recovery evidence', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem('shadowreach.save.local');
+    localStorage.setItem('shadowreach.save.rescue.v430', '{"legacy":"protected"}');
+  });
+  await ready(page);
+  expect(await page.evaluate(() => window.__srSaveLoadGuardV430.blocked)).toBe(true);
+  await page.evaluate(() => document.getElementById('srSaveRecoveryPanelV341')?.remove());
+  await importJson(page, legacy);
+  await expect.poll(() => page.evaluate(() => window.__srLastImportGO138?.ok)).toBe(true);
+  const restored=await page.evaluate(() => ({
+    blocked:window.__srSaveLoadGuardV430.blocked,
+    level:JSON.parse(localStorage.getItem('shadowreach.save.local')).level,
+    rescue:localStorage.getItem('shadowreach.save.rescue.v430')
+  }));
+  expect(restored).toEqual({blocked:false,level:7,rescue:'{"legacy":"protected"}'});
+});
