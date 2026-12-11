@@ -2296,12 +2296,12 @@ const GEM_PACKS = [
 ];
 
 const EVENT_MISSIONS = [
-  { id: "login",   label: "Se connecter",              reward: "3× Accél. 1 min",  accel: "a1x3" },
-  { id: "floors",  label: "Monter 5 étages",           reward: "5× Accél. 1 min",  accel: "a1x5" },
-  { id: "forge",   label: "Forger 3 fois",             reward: "3× Accél. 5 min",  accel: "a5x3" },
-  { id: "hatch",   label: "Éclore / fusionner 2 fois", reward: "2× Accél. 5 min",  accel: "a5x2" },
-  { id: "mission", label: "Terminer les missions",     reward: "1× Accél. 15 min", accel: "a15x1" },
-  { id: "hard",    label: "Battre un Boss majeur",     reward: "1× Accél. 30 min", accel: "a30x1" },
+  { id: "login",   label: "Se connecter",              reward: "3 runes communes",  accel: "a1x3" },
+  { id: "floors",  label: "Monter 5 étages",           reward: "5 runes communes",  accel: "a1x5" },
+  { id: "forge",   label: "Forger 3 fois",             reward: "3 runes rares",  accel: "a5x3" },
+  { id: "hatch",   label: "Éclore / fusionner 2 fois", reward: "2 runes rares",  accel: "a5x2" },
+  { id: "mission", label: "Terminer les missions",     reward: "1 rune épique", accel: "a15x1" },
+  { id: "hard",    label: "Battre un Boss majeur",     reward: "1 rune mythique", accel: "a30x1" },
 ];
 
 /* ----------------------- guided progression -----------------------

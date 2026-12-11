@@ -1259,7 +1259,7 @@ function startMegaBoss(floor, onEnd) {
             const accel = megaAccelReward(floor);
             st.megaBossClears[key] = true;
             st.apples = (st.apples || 0) + apples;
-            if (accel) st.accels[accel.key] = (st.accels[accel.key] || 0) + accel.qty;
+            if (accel) grantRunesGO130(st,accel.key,accel.qty);
             result = { floor, won: true, firstClear: true, apples, accel };
           }
         });
@@ -2037,7 +2037,7 @@ function handleCombatEnd(c) {
           s.bossRewardsClaimed[bk] = true;
           const rw = bossFirstClearReward(c.floor);
           if (rw) {
-            s.accels[rw.key] = (s.accels[rw.key] || 0) + rw.qty;
+            grantRunesGO130(s,rw.key,rw.qty);
             bossReward = { floor: c.floor, key: rw.key, qty: rw.qty, megaFloor: false };
           }
         }
@@ -2864,26 +2864,43 @@ function assignRaidKey(raid, delta) {
   update((st) => { st.raidKeyAlloc[raid] = ((st.raidKeyAlloc[raid] || 0) + delta); });
   return true;
 }
-function useAccelerator(target, key) {
-  if ((S.accels[key] || 0) <= 0) return false;
-  if (target.type === "tree" && (!S.tree.active || S.tree.activeEnd <= Date.now())) return false;
-  if (target.type === "egg" && !S.eggs.find((e) => e.id === target.id && e.hatchEnd > Date.now())) return false;
-  if (target.type === "forge" && S.forge.upgradeEnd <= Date.now()) return false;
-  update((st) => {
-    const def = ACCEL_DEFS.find((a) => a.key === key);
-    const secs = def.mins * 60 * (1 + treeSum(st, "accel") / 100);
-    st.accels[key] -= 1;
-    if (target.type === "tree") {
-      st.tree.activeEnd = Math.max(Date.now(), st.tree.activeEnd - secs * 1000);
-    } else if (target.type === "forge") {
-      st.forge.upgradeEnd = Math.max(Date.now(), st.forge.upgradeEnd - secs * 1000);
-    } else {
-      const egg = st.eggs.find((e) => e.id === target.id);
-      if (egg && eggIsHatching(egg)) egg.hatchEnd = Math.max(Date.now(), egg.hatchEnd - secs * 1000);
-    }
-  });
-  return true;
+/* GO130 experimental rune bridge; legacy inbox never used to shorten timers. */
+function runeViewGO130(s){
+ const api=window.ShadowreachRuneEconomyGO129;
+ if(!api)return null;
+ try{return {...api.reconcile(s),runeEfficiencyGO130:1+Math.max(0,Number(treeSum(s,"accel"))||0)/100};}
+ catch(_){return null;}
 }
+function grantRunesGO130(s,key,qty){
+ const api=window.ShadowreachRuneEconomyGO129;
+ try{const next=api.grant(s,key,qty);s.accels=next.accels;s.runesGO129=next.runesGO129;return true;}
+ catch(_){ // Preserve earned awards in the old inbox on any conversion failure.
+  s.accels=s.accels||{};s.accels[key]=(s.accels[key]||0)+qty;return false;
+ }
+}
+function runeRewardLabelGO130(key,qty){
+ try{return window.ShadowreachRuneEconomyGO129.rewardLabel(key,qty);}catch(_){return qty+" récompense(s) historique(s)";}
+}
+function completeRunesGO130(target,expectedEnd,payment,now){
+ if(saveLoadGuardV430.blocked)return null;
+ const view=runeViewGO130(S);if(!view)return null;
+ const result=window.ShadowreachRuneEconomyGO129.complete(view,target,expectedEnd,payment,now);
+ if(!result)return null;
+ // Revalidate inside mutation; do not copy the temporary efficiency field.
+ let settled=null;
+ update(st=>{
+  const fresh=runeViewGO130(st);if(!fresh)return;
+  settled=window.ShadowreachRuneEconomyGO129.complete(fresh,target,expectedEnd,payment,now);
+  if(!settled)return;
+  st.accels=settled.state.accels;st.runesGO129=settled.state.runesGO129;
+  if(target.type==="forge")st.forge.upgradeEnd=now;
+  else if(target.type==="tree")st.tree.activeEnd=now;
+  else st.eggs=settled.state.eggs;
+ });
+ return settled;
+}
+
+function useAccelerator(target,key){return false;} // retired legacy spend path
 
 /* Rebirth is retired. Compatibility stubs prevent old routes or imported
    saves from mutating progression if a legacy layer calls these names. */
@@ -2898,7 +2915,7 @@ function applyHeroAscensionGO121(s,expectedStage,won,keyCap){
   const gems=ASCENSION_GEMS[plan.stage];
   s.ascension=plan.stage+1;
   s.gems+=gems;
-  s.accels.a30=(s.accels.a30||0)+2;
+  grantRunesGO130(s,'a30',2);
   RAID_IDS.forEach(r=>{s.raids[r].keys=Math.min(keyCap(s,r),s.raids[r].keys+2);});
   // Preserve all historical level/XP/stat fields. An old eligibility flag
   // cannot be reused at another stage after any successful ascension.
@@ -2937,7 +2954,7 @@ function claimEvent(id) {
     s.eventClaims[id] = true;
     const map = { a1x3: ["a1", 3], a1x5: ["a1", 5], a5x3: ["a5", 3], a5x2: ["a5", 2], a15x1: ["a15", 1], a30x1: ["a30", 1] };
     const pair = map[m.accel];
-    s.accels[pair[0]] = (s.accels[pair[0]] || 0) + pair[1];
+    grantRunesGO130(s,pair[0],pair[1]);
   });
 }
 
@@ -2963,6 +2980,7 @@ function resetGame() {
 /* V504 · Exact test-time simulation. The 9 h button and the 1 day button use
    the same path, so timers, Autonomy and the displayed "Jour" cannot drift. */
 function simulateTimeHours(hours) {
+  if(!SMOKE)return {ok:false,hours:0}; // no free timer skip in playable rune preview
   const h = Math.max(0, Math.min(24, Number(hours) || 0));
   if (!(h > 0)) return { ok: false, hours: 0 };
   const ms = h * 60 * 60 * 1000;

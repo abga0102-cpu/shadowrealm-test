@@ -1,3 +1,19 @@
+let runeQuotePendingGO130=null;
+function showRuneFinishGO130(id){
+ const target=id==="forge"||id==="tree"?{type:id}:typeof id==="string"&&id.startsWith("egg:")?{type:"egg",id:id.slice(4)}:null;
+ const view=runeViewGO130(S),api=window.ShadowreachRuneEconomyGO129,q=view&&api.quote(view,target,Date.now());
+ if(!q){toast("Aucune action active ou stock à vérifier");return;}
+ runeQuotePendingGO130={target,end:q.end,plans:{}};
+ let rows="";
+ function row(key,label,payment,excess,affordable){
+  runeQuotePendingGO130.plans[key]=payment;
+  return '<div class="mt6">'+btn(label+" · surplus "+excess,{small:true,cls:"purple",act:"runePayGO130",arg:key,dis:!affordable})+'</div>';
+ }
+ if(q.best)rows+=row("best","Mélange conseillé : "+api.RUNES.filter(r=>q.best.payment[r.id]).map(r=>r.label+" × "+q.best.payment[r.id]).join(" + "),q.best.payment,q.best.excess,true);
+ for(const c of q.choices)rows+=row(c.id,api.RUNES.find(r=>r.id===c.id).label+" × "+c.quantity,{[c.id]:c.quantity},c.excess,c.affordable);
+ openModal('<div class="modalT">TERMINER AVEC DES RUNES</div><p>Coût actuel : '+q.required+' unités. Le surplus ne donne aucun point de guerre.</p><div>'+runeStockHTMLGO130()+'</div>'+rows+'<p class="mute tiny">Attendre reste gratuit. Valeurs expérimentales.</p>',"Runes");
+}
+
 // GLOBAL_BUGFIX_V41
 /* ---------------------------- tree node types -----------------------------
    The reference sheet groups nodes by PURPOSE rather than by section, and
@@ -234,7 +250,7 @@ function scrAscension() {
         (done ? '<div class="dim small mt6">Tu as atteint le palier maximum d\'Ascension.</div>'
         : !heroAscensionReadyGO121(S) ? '<div class="dim small mt6">Vaincs le boss de campagne de l’étage '+fmtInt(plan.floor)+' pour débloquer cette épreuve.</div><div class="mt8">'+meter(100*Math.min(plan.floor,heroCampaignFloorGO120(S))/plan.floor,C.gold,fmtInt(Math.min(plan.floor,heroCampaignFloorGO120(S)))+' / '+fmtInt(plan.floor))+'</div>'
         : '<div class="dim small mt6" style="line-height:1.55">Bats le Gardien, puis ascensionne :<br>' +
-            "· aucun reset de niveau ni d’équipement<br>· +<b>" + gems + "</b> gemmes et +2 accélérateurs 30 min<br>" +
+            "· aucun reset de niveau ni d’équipement<br>· +<b>" + gems + "</b> gemmes et +2 runes mythiques<br>" +
             "· +2 clés par raid · taux <b>Divin</b> débloqués</div>" +
           '<div class="mt10">' + btn(ic("swords", 15) + "Tenter l'Épreuve", { cls: "purple", act: "startTrial" }) + "</div>") +
       "</div>" +
@@ -255,8 +271,8 @@ function scrAscension() {
 /* ---------------- BOUTIQUE ---------------- */
 const GEM_DEALS = [
   { id: "key",     label: "+1 Clé Universelle",      cost: 100, icon: "key",     color: C.gold },
-  { id: "acc15",   label: "5× Accélérateur 15 min",  cost: 200, icon: "bolt",    color: C.cyan },
-  { id: "acc60",   label: "2× Accélérateur 1 h",     cost: 500, icon: "clock",   color: C.purple },
+  { id: "acc15",   label: "5 runes épiques",  cost: 200, icon: "bolt",    color: C.cyan },
+  { id: "acc60",   label: "2 runes légendaires",     cost: 500, icon: "clock",   color: C.purple },
   { id: "minerai", label: "Sac de 5000 Minerai",     cost: 300, icon: "minerai", color: C.blue },
 ];
 function scrBoutique() {
@@ -306,7 +322,7 @@ function scrEvenement() {
     '<div class="pad mt6">' +
       '<div class="card frame center">' + ic("bolt", 27) +
         '<div class="bb gt mt4" style="font-size:14px;letter-spacing:1.2px">LUNDI D\'ACCÉLÉRATION</div>' +
-        '<div class="dim tiny center mt4" style="line-height:1.4">24h de récompenses en Accélérateurs — ' +
+        '<div class="dim tiny center mt4" style="line-height:1.4">24h de récompenses en runes — ' +
         "Arbre, Forge et éclosion des Œufs.</div>" +
         '<div class="mt6">' + meter((doneCount / EVENT_MISSIONS.length) * 100, C.cyan,
           doneCount + " / " + EVENT_MISSIONS.length + " missions") + "</div></div>" +
@@ -399,13 +415,13 @@ function scrParametres() {
         '</div><div class="divider"></div><div class="between"><span class="dim tiny">Version web · ' + APP_BUILD + '<br>Récompenses : ' + (window.__srFusionRewardsBuild||'ancien affichage') + ' / ' + (window.__srFusionClaimBuild||'ancien paiement') + '</span>' +
           btn("Forcer la mise à jour", { small: true, cls: "blue", act: "freshReload", style: "width:auto;padding:5px 10px" }) +
         "</div></div>") +
-      fold("testTime", "Outils de test", '<div class="card"><div class="dim small" style="line-height:1.5">' +
+      (SMOKE?fold("testTime", "Outils de test", '<div class="card"><div class="dim small" style="line-height:1.5">' +
         'Avance le temps de la partie sans attendre réellement. La Forge, les recherches, les œufs déjà en incubation, ' +
         'l\'Autonomie, les resets quotidiens et le compteur <b>Jour</b> suivent tous le même temps simulé.</div>' +
         '<div class="row gap6 mt10" style="flex-wrap:wrap">' +
           btn(ic("forward", 14) + "Simuler 9 h", { cls: "blue", small: true, act: "simulateTime", arg: "9", style: "width:auto;min-width:130px" }) +
           btn(ic("forward", 14) + "Simuler 1 jour", { cls: "blue", small: true, act: "simulateTime", arg: "24", style: "width:auto;min-width:130px" }) +
-        '</div><div class="mute tiny mt8">9 h s\'additionnent exactement au temps simulé. Le numéro de Jour ne change que lorsqu\'un vrai bloc de 24 h cumulé est franchi.</div></div>') +
+        '</div><div class="mute tiny mt8">9 h s\'additionnent exactement au temps simulé. Le numéro de Jour ne change que lorsqu\'un vrai bloc de 24 h cumulé est franchi.</div></div>'):'') +
       fold("account", "Compte", '<div class="card"><div class="dim small" style="line-height:1.5">L\'app d\'origine gère un mode invité et ' +
         "« Continuer avec Google » via le backend Emergent, avec migration de progression. " +
         "Cette version est locale et anonyme.</div>" +
@@ -1616,7 +1632,7 @@ const TREE_EFFECT_INFO = {
   skillTime:   "Réduit les temps liés aux améliorations de Compétences",
   skillDmg:    "Dégâts infligés par les Compétences",
   skillFree:   "Chance de double invocation de Compétence",
-  accel:       "Efficacité des Accélérateurs sur tous les minuteurs",
+  accel:       "Efficacité des runes sur le coût de fin immédiate",
   afk:         "Durée maximale d'accumulation de la Récolte automatique",
   afkGold:      "Augmente uniquement le rendement horaire d’Autonomie en Or, jusqu’à 20 %/h",
   afkMinerai:   "Augmente uniquement le rendement horaire d’Autonomie en Minéraux, jusqu’à 20 %/h",
@@ -2311,12 +2327,16 @@ const ACT = {
     else toast("Conditions non remplies");
   },
   collectResearch: () => { collectResearch(); toast("Nœud débloqué !", true); },
-  accel: (a, b) => {
-    const target = b === "tree" ? { type: "tree" }
-      : b === "forge" ? { type: "forge" }
-      : { type: "egg", id: b.split(":")[1] };
-    if (useAccelerator(target, a)) toast("Accélérateur utilisé", true); else toast("Impossible ici");
+  accel: ()=>toast("Les anciens accélérateurs sont retirés"),
+  runeFinishGO130: (id)=>showRuneFinishGO130(id),
+  runePayGO130: (key)=>{
+    const p=runeQuotePendingGO130;if(!p||!Object.prototype.hasOwnProperty.call(p.plans,key))return;
+    runeQuotePendingGO130=null;
+    const r=completeRunesGO130(p.target,p.end,p.plans[key],Date.now());
+    if(!r){closeModal();toast("Coût ou action modifié : ouvre à nouveau le paiement.");return;}
+    closeModal();render.__srForgeAction546=true;toast("Action terminée · "+r.spent+" unités de runes",true);render();
   },
+
 
   // retired Rebirth compatibility / active Ascension
   doRebirth: () => false,
@@ -2328,7 +2348,7 @@ const ACT = {
         openModal('<div class="center">' + ic("crown", 44) + "</div>" +
           '<div class="modalT mt6" style="color:var(--goldLit);text-shadow:0 2px 0 #000,0 0 20px #E8B44A99">ASCENSION !</div>' +
           '<div class="dim small center" style="margin-bottom:12px;line-height:1.55">Palier ' + S.ascension +
-          " atteint.<br>+" + ASCENSION_GEMS[Math.max(0, S.ascension - 1)] + " gemmes, +2 accélérateurs 30 min, +2 clés par raid.<br>" +
+          " atteint.<br>+" + ASCENSION_GEMS[Math.max(0, S.ascension - 1)] + " gemmes, +2 runes mythiques, +2 clés par raid.<br>" +
           "Tes bonus permanents restent.</div>" +
           btn("Continuer", { cls: "green", act: "closeTrial" }), "Palier franchi");
       } else {
@@ -2350,8 +2370,8 @@ const ACT = {
     const d = GEM_DEALS.find((x) => x.id === a);
     const ok = spendGems(d.cost, (s) => {
       if (a === "key") s.universalKeys = Math.min(RULES.UNIVERSAL_KEY_CAP, s.universalKeys + 1);
-      if (a === "acc15") s.accels.a15 = (s.accels.a15 || 0) + 5;
-      if (a === "acc60") s.accels.a60 = (s.accels.a60 || 0) + 2;
+      if (a === "acc15") grantRunesGO130(s,'a15',5);
+      if (a === "acc60") grantRunesGO130(s,'a60',2);
       if (a === "minerai") s.minerai += 5000;
     });
     toast(ok ? "Acheté !" : "Gemmes insuffisantes", ok);

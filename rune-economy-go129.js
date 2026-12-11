@@ -35,6 +35,29 @@
  // All denominations divide the next one. Descending bounded selection
  // finds an exact payment if one exists for a fixed target value.
  // Search at most 60 target values for the minimum affordable overpayment.
+ // Legacy keys remain an award inbox for any old authority still writing
+ // them. Drain only after full validation; never silently erase bad stock.
+ function reconcile(state){
+  const legacy=convertLegacy(state.accels||{}),stock=state.runesGO129||{},next=empty();
+  for(const key of Object.keys(stock))if(!RUNES.some(r=>r.id===key)||!Number.isSafeInteger(stock[key])||stock[key]<0)throw new Error('Invalid rune stock');
+  for(const r of RUNES)next[r.id]=count(stock[r.id])+legacy[r.id];
+  value(next);
+  if(Object.values(next).some(n=>!Number.isSafeInteger(n)))throw new RangeError('Rune stock overflow');
+  return {...state,runesGO129:next,accels:Object.fromEntries(Object.keys(LEGACY).map(k=>[k,0]))};
+ }
+ function grant(state,key,qty){
+  if(!Object.prototype.hasOwnProperty.call(LEGACY,key)||!Number.isSafeInteger(qty)||qty<0)throw new Error('Invalid rune award');
+  const next=reconcile(state),credit=convertLegacy({[key]:qty});
+  for(const r of RUNES)next.runesGO129[r.id]+=credit[r.id];
+  value(next.runesGO129);
+  if(Object.values(next.runesGO129).some(n=>!Number.isSafeInteger(n)))throw new RangeError('Rune stock overflow');
+  return next;
+ }
+ function rewardLabel(key,qty){
+  const stock=convertLegacy({[key]:qty});
+  return RUNES.filter(r=>stock[r.id]).map(r=>stock[r.id]+' rune(s) '+r.label.toLowerCase()+'(s)').join(' + ');
+ }
+
  function bestPayment(stock,required){
   if(!Number.isSafeInteger(required)||required<1)return null;
   let total;try{total=value(stock);}catch(_){return null;}
@@ -64,7 +87,8 @@
   if(!t||!Number.isSafeInteger(now)||now<1)return null;
   const end=t.owner[t.key];
   if(!Number.isSafeInteger(end)||end<=now)return null;
-  const required=Math.ceil((end-now)/60000);
+  const efficiency=Number.isFinite(state.runeEfficiencyGO130)?Math.max(1,state.runeEfficiencyGO130):1;
+  const required=Math.ceil((end-now)/60000/efficiency);
   const choices=RUNES.map(r=>{
    const quantity=Math.ceil(required/r.value),spent=quantity*r.value;
    return {id:r.id,quantity,spent,excess:spent-required,affordable:count(state.runesGO129&&state.runesGO129[r.id])>=quantity};
@@ -100,5 +124,5 @@
   const score=event.eligibleValue*pointsPerUnit;
   return Number.isSafeInteger(score)?score:0;
  }
- return Object.freeze({RUNES,convertLegacy,value,bestPayment,quote,complete,previewWarPoints});
+ return Object.freeze({RUNES,convertLegacy,value,bestPayment,quote,complete,previewWarPoints,reconcile,grant,rewardLabel});
 });

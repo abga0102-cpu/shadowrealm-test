@@ -1,3 +1,12 @@
+function runeStockHTMLGO130(){
+ const v=runeViewGO130(S),api=window.ShadowreachRuneEconomyGO129;
+ if(!v)return '<span class="mute tiny">Stock à vérifier, aucune conversion effectuée.</span>';
+ return api.RUNES.map(r=>'<span class="pill">'+esc(r.label)+' × '+fmt(v.runesGO129[r.id])+'</span>').join(" ");
+}
+function runeFinishButtonGO130(target){
+ return btn("Terminer avec des runes",{small:true,cls:"purple",act:"runeFinishGO130",arg:target});
+}
+
 /* =========================================================================
    SCREENS
    ========================================================================= */
@@ -115,11 +124,7 @@ function scrAccueil() {
   const goldOk = S.gold >= upgCost;
   const forgeSpeedPct = Math.max(0, treeSum(S, "forgeTime"));
   const forgeAccelPct = Math.max(0, treeSum(S, "accel"));
-  const forgeAccels = ACCEL_DEFS.filter((a) => (S.accels[a.key] || 0) > 0).map((a) =>
-    '<button type="button" class="pill forgeAccelTapV503" data-act="accel" data-arg="' + a.key + '" data-arg2="forge"' +
-    ' aria-label="Utiliser accélérateur ' + esc(a.label) + ' sur la Forge"' +
-    ' style="cursor:pointer;color:#8FEFF4;border-color:var(--cyan);min-height:40px;padding:7px 10px;flex:0 0 auto;touch-action:manipulation;pointer-events:auto;position:relative;z-index:4">' +
-    ic("bolt", 11) + '<span><b>' + esc(a.label) + '</b> ×' + S.accels[a.key] + "</span></button>").join("");
+  const forgeAccels = runeFinishButtonGO130("forge");
 
   let upg;
   if (atMax) {
@@ -132,10 +137,10 @@ function scrAccueil() {
       '<b class="row gap3" style="color:var(--goldLit);font-size:11px;flex:0 0 auto">' + ic("clock", 11) + fmtTime(upgRemain) + "</b></div>" +
       '<div class="between gap6 mt5" style="align-items:center;flex-wrap:wrap">' +
         '<span class="pill" style="color:#F6CF68;border-color:#8A6522;min-height:26px">' + ic("haste", 10) + 'Vitesse Forge +' + fmt(forgeSpeedPct) + '%</span>' +
-        '<span class="mute tiny">Accélérateurs ' + (forgeAccelPct ? '+' + fmt(forgeAccelPct) + '% efficacité' : 'efficacité normale') + '</span></div>' +
-      '<div class="tiny b mt6" style="color:#8FEFF4;letter-spacing:.35px">ACCÉLÉRATEURS · TOUCHE POUR RÉDUIRE LE TIMER</div>' +
+        '<span class="mute tiny">Efficacité des runes ' + (forgeAccelPct ? '+' + fmt(forgeAccelPct) + '% efficacité' : 'efficacité normale') + '</span></div>' +
+      '<div class="tiny b mt6" style="color:#8FEFF4;letter-spacing:.35px">RUNES · TERMINER L’AMÉLIORATION</div>' +
       '<div class="row gap6 mt4 forgeAccelRowV503" style="display:flex;flex-wrap:wrap;overflow:visible;position:relative;z-index:4;pointer-events:auto">' +
-        (forgeAccels || '<span class="mute tiny">Aucun accélérateur disponible</span>') + "</div></div>";
+        (forgeAccels || '<span class="mute tiny">Aucune rune disponible</span>') + "</div></div>";
   } else if (upgDone) {
     upg = '<div class="mt6">' + btn(ic("check", 13) + "Récupérer Niv." + (S.forge.level + 1), { cls: "green", small: true, act: "forgeCollect" }) + "</div>";
   } else {
@@ -964,9 +969,7 @@ function scrFamiliers() {
   const rates = getRates("pet", S.petMastery.level, S.ascension, starsOf(S, "pet"));
   const mreq = masteryReq(S.petMastery.level);
   const now = Date.now();
-  const accelBtns = (targetType, id) => ACCEL_DEFS.filter((a) => (S.accels[a.key] || 0) > 0).map((a) =>
-    '<span class="pill" data-act="accel" data-arg="' + a.key + '" data-arg2="' + (targetType === "egg" ? "egg:" + id : "tree") +
-    '" style="cursor:pointer;color:#8FEFF4;border-color:var(--cyan)">' + ic("bolt", 10) + a.label + " ×" + S.accels[a.key] + "</span>").join("");
+  const accelBtns = (targetType,id)=>runeFinishButtonGO130(targetType==="egg"?"egg:"+id:"tree");
 
   let eggCells = "";
   const hatching = eggsHatching(S);
@@ -1490,9 +1493,7 @@ function scrArbre() {
   const activeNode = active ? TREE_BY_ID[active] : null;
   const activeLv = S.tree.activeLevel || 1;
   const activeTotal = activeNode ? treeTime(S, activeNode, activeLv) : 1;
-  const accelBtns = ACCEL_DEFS.filter((a) => (S.accels[a.key] || 0) > 0).map((a) =>
-    '<span class="pill" data-act="accel" data-arg="' + a.key + '" data-arg2="tree"' +
-    ' style="cursor:pointer;color:#8FEFF4;border-color:var(--cyan)">' + ic("bolt", 10) + a.label + " ×" + S.accels[a.key] + "</span>").join("");
+  const accelBtns = runeFinishButtonGO130("tree");
 
   const owned = TREE_NODES.reduce((t, n) => t + treeLv(S, n.id), 0);
   const accelPct = treeSum(S, "accel");
@@ -1560,7 +1561,7 @@ function scrArbre() {
         '<b class="row gap4" style="color:var(--goldLit)">' + ic("clock", 12) + fmtTime(remain) + "</b></div>" +
         '<div class="mt8">' + meter(100 - (remain / (activeTotal || 1)) * 100, C.gold, fmtTime(remain)) + "</div>" +
         (remain <= 0 ? '<div class="mt10">' + btn(ic("check", 13) + "Récupérer", { cls: "green", small: true, act: "collectResearch" }) + "</div>"
-          : '<div class="row gap4 mt8" style="flex-wrap:wrap">' + (accelBtns || '<span class="mute tiny">Aucun accélérateur</span>') + "</div>") +
+          : '<div class="row gap4 mt8" style="flex-wrap:wrap">' + (accelBtns || '<span class="mute tiny">Aucune rune</span>') + "</div>") +
         "</div>"
         : '<div class="notice">' + intro + "</div>") +
 
@@ -1631,12 +1632,7 @@ function scrArbre() {
           fmt(S.pe || 0) + " / " + fmt(treeTotalPE()) + " PE pour tout maxer") + "</div>" +
         '<div class="mt8">' + btn(ic("chart", 13) + "Aller au Raid Évolution", { cls: "ghost", small: true, act: "go", arg: "raid" }) + "</div>" +
       "</div>" +
-      '<div class="sect" style="margin:16px 0 9px">Accélérateurs</div>' +
-      '<div class="card"><div class="row gap6" style="flex-wrap:wrap">' + ACCEL_DEFS.map((a) =>
-        '<span class="pill">' + ic("bolt", 10) + a.label + " × " + (S.accels[a.key] || 0) + "</span>").join("") + "</div>" +
-        (accelPct > 0 ? '<div class="tiny b mt6 row gap4" style="color:#8FEFF4">' + ic("bolt", 11) +
-          "Bonus Arbre : accélérateurs +" + accelPct + "% efficacité</div>" : "") +
-      "</div>" +
+      '<div class="sect" style="margin:16px 0 9px">Runes</div><div class="card">'+runeStockHTMLGO130()+"</div>"+
     '<div style="height:2px"></div></div>';
 }
 

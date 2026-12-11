@@ -81,13 +81,13 @@
     const base=RARITY_NAMES[r.rarity]||r.rarity;
     const plural={Commun:'Communs',Rare:'Rares','Épique':'Épiques',Mythique:'Mythiques',Artefact:'Artefacts','Légendaire':'Légendaires'};
     const pieceLabel=r.pieces>1?(plural[base]||base+'s'):base;
-    return r.pieces+' fragments '+pieceLabel+' de fusion + '+r.qty+'× '+r.mins+' min';
+    return r.pieces+' fragments '+pieceLabel+' de fusion + '+runeRewardLabelGO130('a'+r.mins,r.qty);
   }
   function grantReward(r,source){
     if(!r||!ensure())return null;
     S.sanctuary.weeklyReserve[r.rarity]=(Number(S.sanctuary.weeklyReserve[r.rarity])||0)+r.pieces;
     const placement=sanctuaryPaused()?{placed:0,left:reserveTotal()}:placeReserve(),def=accelDef(r.mins);
-    if(def)S.accels[def.key]=(Number(S.accels[def.key])||0)+r.qty;
+    if(def)grantRunesGO130(S,def.key,r.qty);
     const out={level:r.level,rarity:r.rarity,pieces:r.pieces,accelMins:r.mins,accelQty:r.qty,placed:placement.placed,reserve:placement.left,source:source||'weekly',at:Date.now()};
     if(typeof saveNow==='function')saveNow();
     if(typeof scheduleRender==='function')scheduleRender();
@@ -124,7 +124,7 @@
       if(!clears[f]||typeof megaAccelReward!=='function')return;
       const a=megaAccelReward(Number(f));
       if(!a||!a.key||!a.qty)return;
-      S.accels[a.key]=(Number(S.accels[a.key])||0)+Number(a.qty);
+      grantRunesGO130(S,a.key,Number(a.qty));
       count+=Number(a.qty)||0;
     });
     S.megaDirectAccelRecoveryV329={done:true,at:Date.now(),count:count};
