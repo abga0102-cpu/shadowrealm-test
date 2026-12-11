@@ -2159,6 +2159,17 @@ const ACT = {
     toast(r.n ? r.n + " objet" + (r.n > 1 ? "s" : "") + " recyclé" + (r.n > 1 ? "s" : "") + " · +" + fmt(r.dust) + " poussière" : "Rien à recycler", !!r.n);
     render();
   },
+  showSkillBuildGO115: (mode) => showSkillBuildGO115(mode),
+  applySkillBuildGO115: (mode) => {
+    const plan=skillBuildPendingGO115;skillBuildPendingGO115=null;
+    if(!plan||plan.mode!==mode||plan.slots!==skillSlotCount(S)||plan.ids.length>plan.slots||
+      new Set(plan.ids).size!==plan.ids.length||plan.ids.some(id=>!SKILL_BY_ID[id]||!S.skills[id])){
+      toast("Composition expirée. Rouvre l'atelier.");return;
+    }
+    const ids=plan.ids.slice();
+    update(st=>{st.skillSlots=st.skillSlots.map((id,i)=>i<plan.slots?(ids[i]||null):id);});
+    closeModal();toast("Composition équipée",true);render();
+  },
   skillFilter: (a) => { skillFilter = a; render(); },
   skillCard: (a) => showSkillCard(a),
   unequipSkill: (a) => {

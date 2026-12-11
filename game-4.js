@@ -838,6 +838,57 @@ function showSkillCard(id) {
     '<div class="mt6">' + btn("Fermer", { cls: "ghost", small: true, act: "closeModal" }) + "</div>",
     esc(def.name));
 }
+/* GO115: tactical loadouts use owned skills only, with distinct roles.
+   Ranking is heuristic, not simulated DPS or a combat balance change. */
+const SKILL_BUILD_GO115 = {
+  boss:{title:"Chasseur de boss",note:"Dégâts ciblés et amplification.",roles:["single","boost","single","area","guard","heal"]},
+  waves:{title:"Nettoyeur de vagues",note:"Zone, rebonds et amplification.",roles:["area","boost","area","single","guard","heal"]},
+  endurance:{title:"Survie prolongée",note:"Soin, protection et dégâts réguliers.",roles:["heal","guard","single","heal","boost","area"]}
+};
+function skillBuildRoleGO115(def){
+  const stat=def.eff&&def.eff.stat;
+  if(def.heal||stat==="regen"||def.type==="HEAL")return "heal";
+  if(["dmgRed","slow","shield","block"].includes(stat))return "guard";
+  if(["dmg","haste","vuln"].includes(stat))return "boost";
+  return ["AOE","CHAINE","MULTI"].includes(def.type)||def.cat==="AOE"?"area":"single";
+}
+function skillBuildPlanGO115(state,defs,count,mode,metrics){
+  const config=SKILL_BUILD_GO115[mode];
+  if(!config||!Number.isInteger(count)||count<1)return [];
+  const pool=defs.filter(d=>d&&Object.prototype.hasOwnProperty.call(state.skills||{},d.id)&&state.skills[d.id]&&Number(state.skills[d.id].level)>0).map(d=>({
+    id:d.id,role:skillBuildRoleGO115(d),score:Number(metrics(d,state.skills[d.id].level))||0
+  })).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+  const result=[];
+  for(let i=0;i<count&&pool.length;i++){
+    const desired=config.roles[i%config.roles.length];
+    const found=pool.findIndex(x=>x.role===desired);
+    result.push(pool.splice(found<0?0:found,1)[0].id);
+  }
+  return result;
+}
+function skillBuildMetricGO115(def,level){
+  const cd=Math.max(1,Number(def.cd)||1),eff=skillEff(def,level);
+  if(def.heal)return skillHeal(def,level)/cd;
+  if(eff)return Math.abs(Number(eff.value)||0)*Math.min(1,(Number(eff.dur)||0)/cd);
+  return skillDamageMult(skillMult(def),level)/cd;
+}
+let skillBuildPendingGO115=null;
+function showSkillBuildGO115(mode){
+  const cfg=SKILL_BUILD_GO115[mode];if(!cfg)return;
+  const ids=skillBuildPlanGO115(S,SKILL_DEFS,skillSlotCount(S),mode,skillBuildMetricGO115);
+  if(!ids.length){toast("Aucune compétence possédée.");return;}
+  skillBuildPendingGO115={mode,ids:ids.slice(),slots:skillSlotCount(S)};
+  const labels={single:"Cible",area:"Zone",boost:"Amplification",guard:"Protection",heal:"Soin"};
+  openModal('<div class="modalT">'+esc(cfg.title)+'</div><p class="mute small">'+esc(cfg.note)+'</p>'+
+    ids.map((id,i)=>{const d=SKILL_BY_ID[id];return '<div class="itemRow"><div class="flex1"><b>'+esc(d.name)+'</b><div class="mute tiny">'+esc(labels[skillBuildRoleGO115(d)])+' · niv. '+S.skills[id].level+' · '+esc(skillEffectLine(d,S.skills[id].level))+'</div></div><b>'+ (i+1)+'</b></div>';}).join('')+
+    '<p class="mute tiny mt8">Composition indicative basée sur tes compétences possédées. Aucun bonus inventé. Valider remplace uniquement les emplacements actifs.</p>'+
+    '<div class="row gap6 mt8">'+btn("Annuler",{small:true,cls:"ghost",act:"closeModal"})+btn("Équiper la composition",{small:true,cls:"green",act:"applySkillBuildGO115",arg:mode})+'</div>',"Atelier tactique");
+}
+function skillBuildWorkshopHTMLGO115(){
+  return '<section class="card frame mt8" style="padding:9px"><div class="b small" style="color:var(--purpleLit)">COMPOSITIONS TACTIQUES</div><p class="mute tiny">Adapte tes compétences au combat, sans invocation ni dépense.</p><div class="row gap4" style="flex-wrap:wrap">'+
+    Object.keys(SKILL_BUILD_GO115).map(mode=>btn(SKILL_BUILD_GO115[mode].title,{small:true,cls:"blue",act:"showSkillBuildGO115",arg:mode})).join('')+'</div></section>';
+}
+
 function scrCompetences() {
   const rates = getRates("skill", S.skillMastery.level, S.ascension, starsOf(S, "skill"));
   const mreq = masteryReq(S.skillMastery.level);
@@ -881,7 +932,7 @@ function scrCompetences() {
       '<div class="sect" style="margin:16px 0 9px">Emplacements actifs</div>' +
       '<div class="row gap6">' + slots + "</div>" +
       '<div class="mute tiny mt4">Les compétences équipées se déclenchent seules dès que leur recharge est finie.</div>' +
-      '<div class="sect">Collection (' + owned.length + "/" + SKILL_DEFS.length + ")</div>" +
+      skillBuildWorkshopHTMLGO115() + '<div class="sect">Collection (' + owned.length + "/" + SKILL_DEFS.length + ")</div>" +
       // one tab per category, plus Tout; the count tells you what is left to find
       '<div class="seg">' + ["ALL"].concat(Object.keys(SKILL_CATS)).map((k) => {
         const inCat = k === "ALL" ? SKILL_DEFS : SKILL_DEFS.filter((d) => d.cat === k);
