@@ -854,6 +854,18 @@ function mountPermanentPreviewGO125(m,d){
   guardCooldown:m.role==="guard"?12*(1-n):12};
 }
 
+/* GO127: read-only stable recommendations by actual current role bonus. */
+function mountRoleRecommendationsGO127(s){
+ const best={charge:null,armor:null,guard:null};
+ for(const def of MOUNTS_GO122){
+  const m=mountInfoGO122(s,def.id);
+  if(!m.owned)continue;
+  const prev=best[m.role];
+  if(!prev||m.bonus>prev.bonus||(m.bonus===prev.bonus&&m.id===mountStateGO122(s).active))best[m.role]=m;
+ }
+ return best;
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};

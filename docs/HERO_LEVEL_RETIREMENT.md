@@ -35,3 +35,6 @@ Native game-1 source and the actual V286 pet, V294 forge and V303 familiar-star 
 
 ## GO126 mount active abilities
 One activation per rehearsal fight: charge boosts next positive weapon boss hit 35% within 5 seconds; armor mitigates next positive incoming damage 40% within 5 seconds; guard-role resets a currently recharging inactive guard. Experimental only; no permanent stats or material rewards changed. UI artwork not yet implemented. Isolated mechanic tests, not browser validation.
+
+## GO127 stable presentation
+Six original lightweight vector crests, shown in stable and rehearsal card; role-based recommendations account for current mastery and stars, with ownership and specialization filters. No permanent bonus activation or changes to economy. These are stylized icons, not finished character or mounted combat sprites. Isolated tests and syntax only.

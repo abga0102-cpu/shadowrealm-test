@@ -2228,6 +2228,10 @@ const ACT = {
   arenaMatrixCancel: () => cancelArenaMatrix(),
 
   // raids
+  mountFilterGO127: (id) => {
+    if(route!=="montures"||!["all","owned","charge","armor","guard"].includes(id))return;
+    mountFilterGO127=id;render();
+  },
   mountSummonGO124: () => {
     if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
     if(mountForgeStateGO124(S).seals<3||!mountSummonPoolGO124(S).length){toast("Invocation indisponible");return;}

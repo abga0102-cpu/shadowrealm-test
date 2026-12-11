@@ -1144,18 +1144,37 @@ function mountActivePanelGO126(c){
  const def=MOUNT_ACTIVES_GO126[c.mountGO122.role];if(!def)return "";
  return '<div class="card mt6" style="padding:8px"><b>'+esc(def.name)+'</b><div class="tiny mute">'+esc(def.desc)+' Une fois par duel.</div>'+btn(c.mountActiveUsedGO126?'Capacité utilisée':'Activer '+def.name,{small:true,cls:'purple',act:'mountActiveGO126',dis:!!c.mountActiveUsedGO126||c.status!=='fight'})+'</div>';
 }
+/* GO127: lightweight original SVG crests, no external artwork dependency. */
+let mountFilterGO127="all";
+function mountPortraitGO127(m,size=68){
+ const id=MOUNTS_GO122.some(d=>d.id===m.id)?m.id:null;
+ if(!id)return "";
+ return '<img src="art/mounts/'+id+'.svg" alt="" width="'+size+'" height="'+Math.round(size*80/96)+'" style="flex:none;object-fit:contain">';
+}
+function mountStableOverviewGO127(){
+ const best=mountRoleRecommendationsGO127(S),labels={charge:"Offensive",armor:"Défensive",guard:"Tactique"};
+ return '<div class="card frame mt8" style="padding:10px"><b>COMPARATEUR DE MONTURES</b><div class="mute tiny mt4">Meilleur bonus actuel dans chaque spécialisation. Aucun équipement automatique.</div>'+Object.keys(labels).map(role=>{
+  const m=best[role];
+  return '<div class="row gap6 mt6">'+(m?mountPortraitGO127(m,42):'')+'<div class="flex1"><b class="small">'+labels[role]+'</b><div class="tiny mute">'+(m?esc(m.name)+' · '+esc(mountEffectLabelGO122(m)):"Aucune monture acquise")+'</div></div></div>';
+ }).join("")+'</div>';
+}
+function mountFiltersHTMLGO127(){
+ const filters=[["all","Toutes"],["owned","Acquises"],["charge","Attaque"],["armor","Défense"],["guard","Tactique"]];
+ return '<div class="row gap4 mt8" style="flex-wrap:wrap" role="group" aria-label="Filtrer les montures">'+filters.map(([id,label])=>btn(label,{small:true,cls:mountFilterGO127===id?"blue":"ghost",act:"mountFilterGO127",arg:id})).join("")+'</div>';
+}
+
 function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
- const rows=MOUNTS_GO122.map(def=>{
+ const rows=MOUNTS_GO122.filter(def=>mountFilterGO127==='all'||(mountFilterGO127==='owned'?mountOwnedGO122(S,def.id):def.role===mountFilterGO127)).map(def=>{
   const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
-  return '<div class="card frame mt8" style="padding:10px"><div class="row gap8"><div style="font-size:29px">'+m.icon+'</div><div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
+  return '<div class="card frame mt8" style="padding:10px"><div class="row gap8">'+mountPortraitGO127(m)+'<div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
   '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div><div class="tiny mt4"><b>'+esc(MOUNT_ACTIVES_GO126[m.role].name)+'</b> · '+esc(MOUNT_ACTIVES_GO126[m.role].desc)+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
   (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
   '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
  }).join("");
- return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+rows+'</div>';
+ return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+mountStableOverviewGO127()+mountFiltersHTMLGO127()+(rows||'<div class="card mt8 mute small">Aucune monture dans ce filtre.</div>')+'</div>';
 }
 
 function raidContractPanelGO119(link){
@@ -1172,7 +1191,7 @@ function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
     const rm = RAIDS[combat.raidId];
-    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b>'+(c.mountGO122?'<div class="small mt4">Monture : '+esc(c.mountGO122.name)+' · '+esc(mountEffectLabelGO122(c.mountGO122))+'</div>':'')+'<p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+mountActivePanelGO126(c)+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
+    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b>'+(c.mountGO122?'<div class="row gap6 mt4">'+mountPortraitGO127(c.mountGO122,48)+'<div class="small">Monture : '+esc(c.mountGO122.name)+' · '+esc(mountEffectLabelGO122(c.mountGO122))+'</div></div>':'')+'<p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+mountActivePanelGO126(c)+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
     return topbar(rm.name) + '<div id="arenaSlot"></div>' + combatBarHTML() +
       '<div class="pad mt6"><div class="card frame center">' +
       '<div class="row gap8" style="justify-content:center">' + ic(rm.icon, 22) +
