@@ -42,3 +42,19 @@ test('war eligibility uses existing day rules; rarity value cannot inflate scori
  }
  assert.equal(api.previewWarPoints({action:'unknown',runeValue:1,eligibleValue:1},2,rules,10),0);
 });
+
+
+test('GO134 rarity scoring matrix uses real clan calendar and never credits excess',()=>{
+ const days={forge_gold:[2,4],tree_research:[2,5],familiar_hatch:[3,5]};
+ let checked=0;
+ for(const [action,eligibleDays] of Object.entries(days)){
+  for(const rune of api.RUNES)for(let eligibleValue=1;eligibleValue<=rune.value;eligibleValue++){
+   const event={action,runeValue:rune.value,eligibleValue};
+   for(let day=1;day<=7;day++){
+    assert.equal(api.previewWarPoints(event,day,rules),eligibleDays.includes(day)?eligibleValue:0);
+    checked++;
+   }
+  }
+ }
+ assert.equal(checked,2331);
+});
