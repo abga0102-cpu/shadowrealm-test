@@ -2101,6 +2101,13 @@ const ACT = {
     const it = S.inventory.find((x) => x.id === a); if (!it) return;
     equipPreviewSet[it.slot] = it.id; render();
   },
+  suggestEquipmentBuild: (mode) => {
+    if(route!=="equipement"||recycleSelectMode) return;
+    const candidate=suggestEquipmentBuild(S,SLOTS,mode,computeDerived,equipCompareScores);
+    if(!candidate||!Object.keys(candidate).length){toast("Aucune amélioration trouvée pour cet objectif.");return;}
+    equipPreviewSet=candidate;
+    render();
+  },
   clearEquipPreview: () => { equipPreviewSet = {}; render(); },
   equipPreviewSet: () => {
     const ids = Object.values(equipPreviewSet); equipPreviewSet = {};

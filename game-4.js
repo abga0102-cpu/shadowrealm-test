@@ -568,6 +568,60 @@ function scrHerosStats() {
     '<div style="height:8px"></div></div>';
 }
 
+function equipCompareScores(d) {
+    const chance = (n) => Math.max(0, Number(n) || 0) / 100;
+    const expectedCrit = 1 + chance(d.critChance) * Math.max(0, (Number(d.critMult) || 1) - 1);
+    const expectedDouble = 1 + chance(d.doubleAtk);
+    const styleBonus = 1 + chance((WEAPON_TYPES[d.weapon] || WEAPON_TYPES.epee).attackType === "MELEE" ? d.meleeDmg : d.rangedDmg);
+    const offense = Math.max(0, Number(d.damage) || 0) * Math.max(.01, Number(d.attackSpeed) || 1) * expectedCrit * expectedDouble * styleBonus;
+    const keep = (n, scale = 1) => Math.max(.05, 1 - Math.min(.95, chance(n) * scale));
+    const sustain = 1 + chance(d.regen) + chance(d.lifesteal) / 2;
+    const survival = Math.max(0, Number(d.maxHP) || 0) * sustain / (keep(d.defenseReduction) * keep(d.dmgRed) * keep(d.blockChance, .5));
+    return { offense: Math.round(offense), survival: Math.round(survival) };
+}
+
+/* GO114: suggest an equipment set in the existing reversible preview.
+   Bounded greedy search, not a global optimum. Never equips or spends. */
+function suggestEquipmentBuild(state, slots, mode, derive, scoreFn) {
+  if (!["offense","survival","power"].includes(mode)) return null;
+  const equipped = Object.assign({}, state.equipped), selected = {};
+  const rank = d => mode === "power" ? Number(d._power) : Number(scoreFn(d)[mode]);
+  const evaluate = eq => {
+    try { const n=rank(derive(Object.assign({},state,{equipped:eq}))); return Number.isFinite(n)?n:-Infinity; }
+    catch (_) { return -Infinity; }
+  };
+  let best=evaluate(equipped);
+  if (!Number.isFinite(best)) return null;
+  // Limit work on large inventories; compare both primary stats and item power.
+  const groups = new Map(slots.map(slot=>[slot,[]]));
+  for (const it of state.inventory||[]) if (it&&typeof it.id==="string"&&groups.has(it.slot)) groups.get(it.slot).push(it);
+  for (const slot of slots) {
+    const group=groups.get(slot), pool=new Map();
+    for (const metric of ["power","damage","hp"]) {
+      group.slice().sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)).slice(0,12).forEach(it=>pool.set(it.id,it));
+    }
+    let choice=null;
+    for (const it of pool.values()) {
+      if (equipped[slot]&&equipped[slot].id===it.id) continue;
+      const n=evaluate(Object.assign({},equipped,{[slot]:it}));
+      if (n>best) { best=n; choice=it; }
+    }
+    if(choice){equipped[slot]=choice;selected[slot]=choice.id;}
+  }
+  return selected;
+}
+function equipmentBuildPlannerHTML() {
+  const available=!recycleSelectMode&&S.inventory.length>0;
+  return '<section class="card frame mt8" style="padding:9px" aria-label="Atelier de builds">'+
+    '<div class="b small" style="color:var(--goldLit)">ATELIER DE BUILDS</div>'+
+    '<p class="mute tiny">Choisis un objectif. Une combinaison de pièces du sac sera proposée dans le mode test, sans rien équiper.</p>'+
+    '<div class="row gap4" style="flex-wrap:wrap">'+
+    btn("Offensif",{small:true,cls:"blue",act:"suggestEquipmentBuild",arg:"offense",dis:!available})+
+    btn("Survie",{small:true,cls:"blue",act:"suggestEquipmentBuild",arg:"survival",dis:!available})+
+    btn("Puissance",{small:true,cls:"blue",act:"suggestEquipmentBuild",arg:"power",dis:!available})+
+    '</div><div class="mute tiny mt4">Suggestion indicative parmi les meilleures pièces par statistiques de base. Le résultat optimal n’est pas garanti. Valide ou annule le test toi-même.</div></section>';
+}
+
 function scrEquipement() {
   const previewItems = Object.values(equipPreviewSet).map((id) => S.inventory.find((x) => x.id === id)).filter(Boolean);
   const previewBySlot = {};
@@ -624,17 +678,6 @@ function scrEquipement() {
   const filters=["ALL"].concat(SLOTS);
   const previewDelta = hasPreview ? Math.round(previewPower - S.power) : 0;
   // Comparison only: never used by combat, player progression or save data.
-  const equipCompareScores = (d) => {
-    const chance = (n) => Math.max(0, Number(n) || 0) / 100;
-    const expectedCrit = 1 + chance(d.critChance) * Math.max(0, (Number(d.critMult) || 1) - 1);
-    const expectedDouble = 1 + chance(d.doubleAtk);
-    const styleBonus = 1 + chance(d.weapon === "arc" ? d.rangedDmg : d.meleeDmg);
-    const offense = Math.max(0, Number(d.damage) || 0) * Math.max(.01, Number(d.attackSpeed) || 1) * expectedCrit * expectedDouble * styleBonus;
-    const keep = (n, scale = 1) => Math.max(.05, 1 - Math.min(.95, chance(n) * scale));
-    const sustain = 1 + chance(d.regen) + chance(d.lifesteal) / 2;
-    const survival = Math.max(0, Number(d.maxHP) || 0) * sustain / (keep(d.defenseReduction) * keep(d.dmgRed) * keep(d.blockChance, .5));
-    return { offense: Math.round(offense), survival: Math.round(survival) };
-  };
   const compareNow = equipCompareScores(D), compareNext = equipCompareScores(d2);
   const comparePct = (before, after) => before > 0 ? (after - before) / before * 100 : (after > 0 ? 100 : 0);
   const offensePct = comparePct(compareNow.offense, compareNext.offense);
@@ -677,7 +720,7 @@ function scrEquipement() {
   return topbar("Équipement", '<span class="pill">'+S.inventory.length+' objets</span>') + '<div class="pad mt6">' +
     '<div class="sect" style="margin:4px 0 6px">Équipement porté</div><div class="slotGrid" data-equip-slots-scroll="1">'+cells+'</div>' +
     (hasPreview ? '<div class="notice mt8"><div class="between"><span><b style="color:#78B7FF">Mode test :</b> '+previewItems.length+' pièce'+(previewItems.length>1?'s':'')+'</span><span class="row gap4">'+btn("Annuler",{small:true,cls:"ghost",act:"clearEquipPreview"})+btn("Équiper le set",{small:true,cls:"green",act:"equipPreviewSet"})+'</span></div><div class="mute tiny mt4">Tu peux tester une pièce par emplacement avant de valider tout le set.</div></div>' : '') +
-    '<div class="equipCompareSticky">' +
+    equipmentBuildPlannerHTML() + '<div class="equipCompareSticky">' +
     '<div class="card frame"><div class="between"><div><div class="mute tiny b">PUISSANCE GLOBALE</div><div class="bb gt" style="font-size:22px">'+fmt(S.power)+'</div></div>' +
     (hasPreview ? '<div class="col" style="align-items:flex-end"><div class="mute tiny b">APRÈS TEST</div><div class="bb" style="font-size:20px;color:'+(previewDelta>=0?'#63E889':'#FF6B72')+'">'+fmt(previewPower)+' ('+(previewDelta>=0?'+':'')+fmt(previewDelta)+')</div></div>' : '') + '</div>' +
     '<div class="row mt6" style="flex-wrap:wrap;border-top:1px solid var(--line);padding-top:4px">' +
