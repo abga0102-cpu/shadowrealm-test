@@ -87,7 +87,7 @@ function hasLocalRecoveryV430() {
   // Any nonempty recovery bytes are evidence of an existing profile, even if
   // a damaged slot needs manual inspection. Never let it become a new game.
   const protectedKeys = new Set([SAVE_RESCUE_KEY, "shadowreach.save.best.v433",
-    "shadowreach.save.preimport.v207"]);
+    "shadowreach.save.preimport.v207", "shadowreach.save.preimport.go138"]);
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i) || "";
     if (protectedKeys.has(key) || key.indexOf(SAVE_BACKUP_PREFIX) === 0) {
