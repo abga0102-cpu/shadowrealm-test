@@ -84,16 +84,28 @@ const SAVE_RESCUE_KEY = "shadowreach.save.rescue.v430";
 let saveLoadGuardV430 = { status: "pending", blocked: false, reason: "", error: "" };
 
 function hasLocalRecoveryV430() {
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i) || "";
-      if (key === SAVE_RESCUE_KEY || key.indexOf(SAVE_BACKUP_PREFIX) === 0) {
-        const raw = localStorage.getItem(key);
-        if (raw && typeof JSON.parse(raw) === "object") return true;
-      }
+  // Any nonempty recovery bytes are evidence of an existing profile, even if
+  // a damaged slot needs manual inspection. Never let it become a new game.
+  const protectedKeys = new Set([SAVE_RESCUE_KEY, "shadowreach.save.best.v433",
+    "shadowreach.save.preimport.v207"]);
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i) || "";
+    if (protectedKeys.has(key) || key.indexOf(SAVE_BACKUP_PREFIX) === 0) {
+      if (localStorage.getItem(key) !== null) return true;
     }
-  } catch (_) { }
+  }
   return false;
+}
+function isStartupSaveV430(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  if (!Array.isArray(raw.inventory) || !raw.equipped ||
+      typeof raw.equipped !== "object" || Array.isArray(raw.equipped)) return false;
+  if (raw.pets != null && !Array.isArray(raw.pets)) return false;
+  const fields = ["level", "floor", "recordFloor"];
+  const present = fields.filter(k => raw[k] != null);
+  if (!present.length || present.some(k => !Number.isFinite(Number(raw[k])) || Number(raw[k]) < 1)) return false;
+  return raw.version != null || raw.v != null || typeof raw.playerName === "string" ||
+    ["stats", "forge", "raids", "skills", "pets"].some(k => raw[k] != null);
 }
 
 function publishSaveLoadGuardV430() {
@@ -130,7 +142,7 @@ function loadSave() {
   }
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) {
+    if (raw === null) {
       const recoverable = hasLocalRecoveryV430();
       saveLoadGuardV430 = {
         status: "missing", blocked: recoverable,
@@ -139,7 +151,9 @@ function loadSave() {
       publishSaveLoadGuardV430();
       return null;
     }
-    const loaded = migrate(JSON.parse(raw), "Héros");
+    const parsed = JSON.parse(raw);
+    if (!isStartupSaveV430(parsed)) throw new Error("Unrecognized local save");
+    const loaded = migrate(parsed, "Héros");
     saveLoadGuardV430 = { status: "loaded", blocked: false, reason: "", error: "" };
     publishSaveLoadGuardV430();
     return loaded;
