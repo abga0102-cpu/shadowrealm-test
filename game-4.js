@@ -1135,6 +1135,16 @@ function scrFamiliers() {
     '<div style="height:2px"></div></div>';
 }
 /* ---------------- RAID ---------------- */
+function raidContractPanelGO119(link){
+ const q=raidContractViewGO119(S.raidContractsGO119,Date.now());
+ const row=(label,n,max)=>'<div class="mt6"><div class="between"><b class="small">'+label+'</b><span class="pill" style="color:'+(n>=max?'var(--greenLit)':'var(--textMute)')+'">'+Math.min(n,max)+'/'+max+(n>=max?' ✓':'')+'</span></div>'+meter(100*Math.min(n,max)/max,C.cyan)+'</div>';
+ return '<section class="card frame mt8" style="padding:10px"><div class="bb small" style="color:var(--goldLit)">CONTRATS TACTIQUES</div><div class="mute tiny">Objectifs de maîtrise sans récompense matérielle. Heure locale, semaine du lundi au dimanche.</div>'+
+ '<div class="sect mt8">Aujourd’hui</div>'+row("Remporter un duel",q.daily?1:0,1)+row("Gagner avec une garde réussie",q.dailyGuard?1:0,1)+
+ '<div class="sect mt8">Cette semaine</div>'+row("Vaincre trois boss différents",q.bosses.length,3)+row("Contrer cinq attaques en duels gagnés",q.guards,5)+
+ '<div class="mute tiny mt6">Boss vaincus : '+(q.bosses.length?q.bosses.map(id=>esc(RAID_BOSSES[id].name)).join(" · "):"aucun")+'</div>'+
+ (link?'<div class="mt8">'+btn("Rejoindre les raids",{small:true,cls:"blue",act:"go",arg:"raid"})+'</div>':'')+'</section>';
+}
+
 function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
@@ -1194,7 +1204,7 @@ function scrRaid() {
           S.universalKeys + " / " + RULES.UNIVERSAL_KEY_CAP) + "</div>" +
         '<div class="mute tiny mt6">' + RULES.RAID_FREE_KEYS + " clés gratuites par raid chaque jour, plafond " +
         RULES.RAID_KEY_CAP + ". Le bouton ★ utilise une clé universelle.</div></div>" +
-      '<div class="sect">Raids disponibles · 1-1 → ' + raidLevelLabel(RULES.RAID_MAX_LEVEL) + '</div>' + cards +
+      raidContractPanelGO119(false) + '<div class="sect">Raids disponibles · 1-1 → ' + raidLevelLabel(RULES.RAID_MAX_LEVEL) + '</div>' + cards +
       '<div class="mute tiny center mt6">Chaque niveau Raid correspond à une progression Campagne environ 2× plus loin. Victoire : clé consommée, récompense et niveau suivant. Défaite/abandon : clé conservée.</div>' +
     '<div style="height:2px"></div></div>';
 }

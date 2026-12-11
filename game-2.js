@@ -1330,6 +1330,31 @@ function raidPracticeSpecialImpactGO118(c,now,fraction,guarded,name){
  if(c.heroHP<=0){c.heroHP=0;c.status="lost";c.endAt=now+RULES.FIGHT_HOLD_MS;}
 }
 
+/* GO119: optional tactical contracts. Only actual rehearsal victories
+   count. Bounded cosmetic history, no currency, item, XP or level grants. */
+function raidContractPeriodGO119(now){
+ const d=new Date(now),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+ return {day,week:day-(d.getDay()+6)%7};
+}
+function raidContractViewGO119(raw,now){
+ const p=raidContractPeriodGO119(now),r=raw&&typeof raw==="object"?raw:{};
+ const validIds=a=>Array.isArray(a)?[...new Set(a.filter(id=>RAID_IDS.includes(id)))]:[];
+ return {day:p.day,week:p.week,
+  daily:r.day===p.day&&r.daily===true,
+  dailyGuard:r.day===p.day&&r.dailyGuard===true,
+  bosses:r.week===p.week?validIds(r.bosses):[],
+  guards:r.week===p.week?Math.min(5,Math.max(0,Math.floor(Number(r.guards)||0))):0};
+}
+function raidContractRecordGO119(raw,fight,won,now){
+ const next=raidContractViewGO119(raw,now);
+ if(!won||!fight||fight.raidPracticeGO117!==true||!RAID_IDS.includes(fight.raidId))return null;
+ const guards=Math.min(5,Math.max(0,Math.floor(Number(fight.practiceSpecialGO118&&fight.practiceSpecialGO118.guards)||0)));
+ next.daily=true;if(guards>0)next.dailyGuard=true;
+ if(!next.bosses.includes(fight.raidId))next.bosses.push(fight.raidId);
+ next.guards=Math.min(5,next.guards+guards);
+ return next;
+}
+
 function startRaidPracticeGO117(id,level,onEnd){
   if(!raidPracticeAllowedGO117(S,id,level)||!combat||combat.ctx!=="campaign"||combat.status!=="fight")return false;
   const rb=RAID_BOSSES[id],t=Object.assign({},ENEMY_TYPES[1],{id:"raidboss",name:rb.name,img:rb.img,ranged:!!rb.ranged,proj:rb.proj||"magic"});
@@ -1337,11 +1362,12 @@ function startRaidPracticeGO117(id,level,onEnd){
   // Flush pending legitimate campaign earnings before replacing its battle.
   flushRewards();
   const dv=D;
-  combat={ctx:"raid",raidId:id,raidLevel:level,raidPracticeGO117:true,floor:level,step:1,startAt:Date.now(),elite:false,boss:true,
+  const fight={ctx:"raid",raidId:id,raidLevel:level,raidPracticeGO117:true,floor:level,step:1,startAt:Date.now(),elite:false,boss:true,
     enemies:[enemy],pending:0,heroX:HERO_START,heroHP:dv.maxHP,heroMaxHP:dv.maxHP,heroAtkCd:.6,
     heroAttacking:0,heroHit:0,skillCds:{},skillCdMax:{},buffs:{},debuffs:{},skillFxs:[],floats:[],projs:[],
     bg:id==="minerai"?"env_ice":id==="or"?"env_dragon":id==="competence"?"env_celestial":"env_forest",status:"fight",
-    onEnd:won=>onEnd(!!won)};
+    onEnd:won=>onEnd(!!won,fight)};
+  combat=fight;
   return true;
 }
 

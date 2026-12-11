@@ -311,7 +311,7 @@ function scrEvenement() {
         "Arbre, Forge et éclosion des Œufs.</div>" +
         '<div class="mt6">' + meter((doneCount / EVENT_MISSIONS.length) * 100, C.cyan,
           doneCount + " / " + EVENT_MISSIONS.length + " missions") + "</div></div>" +
-      '<div class="sect" style="margin:16px 0 9px">Missions</div>' +
+      raidContractPanelGO119(true) + '<div class="sect" style="margin:16px 0 9px">Missions</div>' +
       EVENT_MISSIONS.map((m) => {
         const claimed = S.eventClaims[m.id];
         const ready = eventDone(m.id);
@@ -2239,9 +2239,11 @@ const ACT = {
   // raids
   raidPracticeGO117: (id) => {
     const level=S.raids[id]&&S.raids[id].level;
-    if(!startRaidPracticeGO117(id,level,won=>{
+    if(!startRaidPracticeGO117(id,level,(won,fight)=>{
+      const contract=raidContractRecordGO119(S.raidContractsGO119,fight,won,Date.now());
+      if(contract)update(st=>{st.raidContractsGO119=contract;});
       startCampaign();nav("raid");
-      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
+      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.'+(contract?' Contrats tactiques mis à jour.':'')+'</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
     })){toast("Entraînement indisponible pendant un autre combat.");return;}
     nav("raid");
   },
