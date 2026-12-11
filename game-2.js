@@ -1276,6 +1276,29 @@ function raidPracticeAllowedGO117(state,id,level){
   return RAID_IDS.includes(id)&&Number.isInteger(level)&&level>=1&&level<=RULES.RAID_MAX_LEVEL&&
     !!state.raids[id]&&level<=state.raids[id].level&&raidCampaignReady(state,level);
 }
+/* GO126: once-per-duel manual mount ability. No campaign or paid raid effect. */
+const MOUNT_ACTIVES_GO126=Object.freeze({
+ charge:{name:"Assaut",desc:"Prochain coup d’arme au boss : +35 % pendant 5 s."},
+ armor:{name:"Bastion",desc:"Prochain dégât reçu : −40 % pendant 5 s."},
+ guard:{name:"Second souffle",desc:"Rend immédiatement la garde disponible, si elle recharge."}
+});
+function activateMountGO126(c,now){
+ if(!c||!c.raidPracticeGO117||c.status!=="fight"||!c.mountGO122||c.mountActiveUsedGO126)return false;
+ const role=c.mountGO122.role;
+ if(!Object.prototype.hasOwnProperty.call(MOUNT_ACTIVES_GO126,role))return false;
+ if(role==="guard"){
+  if(now>=(c.practiceGuardReady||0)||now<(c.practiceGuardUntil||0))return false;
+  c.practiceGuardReady=now;
+ }else c.mountActiveUntilGO126=now+5000;
+ c.mountActiveUsedGO126=true;
+ return true;
+}
+function mountActiveHitGO126(c,role,amount,now){
+ if(!c||!c.raidPracticeGO117||!c.mountGO122||c.mountGO122.role!==role||!c.mountActiveUsedGO126||!(amount>0)||now>=(c.mountActiveUntilGO126||0))return amount;
+ c.mountActiveUntilGO126=0;
+ return amount*(role==="charge"?1.35:role==="armor"?.6:1);
+}
+
 function raidPracticeGuardGO117(c,now){
   if(!c||!c.raidPracticeGO117||c.status!=="fight"||now<(c.practiceGuardReady||0))return false;
   c.practiceGuardUntil=now+3000;c.practiceGuardReady=now+12000*(1-(c.mountGO122&&c.mountGO122.role==='guard'?c.mountGO122.bonus/100:0));return true;
@@ -1507,6 +1530,7 @@ function damageHero(c, amount, opts) {
   }
   dealt = raidPracticeDamageGO117(c,dealt,Date.now());
   if(c.raidPracticeGO117&&c.mountGO122&&c.mountGO122.role==='armor')dealt*=1-c.mountGO122.bonus/100;
+  dealt=mountActiveHitGO126(c,'armor',dealt,Date.now());
   c.heroHP -= dealt;
   return dealt;
 }
@@ -1593,6 +1617,7 @@ function applyDamageToEnemy(c, e, dmg, crit, color, src) {
   });
   dmg = raidPracticeVulnerabilityGO118(c,e,dmg);
   if(c.raidPracticeGO117&&c.mountGO122&&c.mountGO122.role==='charge'&&e.boss&&damageSrc==='weapon')dmg*=1+c.mountGO122.bonus/100;
+  if(e.boss&&damageSrc==='weapon')dmg=mountActiveHitGO126(c,'charge',dmg,Date.now());
   e.hp -= dmg;
   e.hitFlash = 0.28;
   e.recoil = 0.22;

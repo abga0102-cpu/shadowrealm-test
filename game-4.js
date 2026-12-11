@@ -1139,6 +1139,11 @@ function scrFamiliers() {
 function mountEffectLabelGO122(m){
  return m.role==="charge"?"+"+m.bonus+" % dégâts d’arme au boss":m.role==="armor"?"−"+m.bonus+" % dégâts reçus":"−"+m.bonus+" % recharge de la garde";
 }
+function mountActivePanelGO126(c){
+ if(!c.mountGO122)return "";
+ const def=MOUNT_ACTIVES_GO126[c.mountGO122.role];if(!def)return "";
+ return '<div class="card mt6" style="padding:8px"><b>'+esc(def.name)+'</b><div class="tiny mute">'+esc(def.desc)+' Une fois par duel.</div>'+btn(c.mountActiveUsedGO126?'Capacité utilisée':'Activer '+def.name,{small:true,cls:'purple',act:'mountActiveGO126',dis:!!c.mountActiveUsedGO126||c.status!=='fight'})+'</div>';
+}
 function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
@@ -1146,7 +1151,7 @@ function scrMountsGO122(){
   const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
   return '<div class="card frame mt8" style="padding:10px"><div class="row gap8"><div style="font-size:29px">'+m.icon+'</div><div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
-  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
+  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div><div class="tiny mt4"><b>'+esc(MOUNT_ACTIVES_GO126[m.role].name)+'</b> · '+esc(MOUNT_ACTIVES_GO126[m.role].desc)+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
   (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
   '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
  }).join("");
@@ -1167,7 +1172,7 @@ function scrRaid() {
   const running = combat && combat.ctx === "raid" && !combat.trial;
   if (running) {
     const rm = RAIDS[combat.raidId];
-    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b>'+(c.mountGO122?'<div class="small mt4">Monture : '+esc(c.mountGO122.name)+' · '+esc(mountEffectLabelGO122(c.mountGO122))+'</div>':'')+'<p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
+    if(combat.raidPracticeGO117){const c=combat;return topbar("Duel d’entraînement")+'<div id="arenaSlot"></div>'+combatBarHTML()+'<div class="pad mt6"><div class="card frame"><b>'+esc(RAID_BOSSES[c.raidId].name)+' · '+raidLevelLabel(c.raidLevel)+'</b>'+(c.mountGO122?'<div class="small mt4">Monture : '+esc(c.mountGO122.name)+' · '+esc(mountEffectLabelGO122(c.mountGO122))+'</div>':'')+'<p class="mute tiny">Duel sans clé ni récompense. Garde : −50 % de dégâts subis pendant 3 s, recharge 12 s. Attaque spéciale annoncée : active la garde juste avant l’impact pour ouvrir 4 s de vulnérabilité (+25 % de dégâts infligés au boss). À mi-PV, phase 2 plus agressive.</p><div id="raidPracticeGuardStatusGO118" class="tiny b" style="color:var(--cyan)">Garde disponible</div>'+btn("Activer la garde",{small:true,cls:"blue",act:"raidPracticeGuardGO117"})+mountActivePanelGO126(c)+'<div class="mt6">'+btn("Quitter l’entraînement",{small:true,cls:"ghost",act:"abortRaid"})+'</div></div></div>';}
     return topbar(rm.name) + '<div id="arenaSlot"></div>' + combatBarHTML() +
       '<div class="pad mt6"><div class="card frame center">' +
       '<div class="row gap8" style="justify-content:center">' + ic(rm.icon, 22) +

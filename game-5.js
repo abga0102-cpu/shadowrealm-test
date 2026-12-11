@@ -2256,6 +2256,11 @@ const ACT = {
     })){toast("Entraînement indisponible pendant un autre combat.");return;}
     nav("raid");
   },
+  mountActiveGO126: () => {
+    if(route!=="raid"||!combat||!combat.raidPracticeGO117)return;
+    if(!activateMountGO126(combat,Date.now())){toast("Capacité indisponible. Second souffle exige une garde en recharge, non active.");return;}
+    toast(MOUNT_ACTIVES_GO126[combat.mountGO122.role].name+" activé",true);scheduleRender();
+  },
   raidPracticeGuardGO117: () => {
     if(route!=="raid"||!combat||!combat.raidPracticeGO117)return;
     const now=Date.now();

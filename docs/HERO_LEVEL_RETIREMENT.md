@@ -32,3 +32,6 @@ Pet slot 2 after cleared floor 30, slot 3 after cleared floor 100; existing team
 
 ## GO125 integration checks
 Native game-1 source and the actual V286 pet, V294 forge and V303 familiar-star authorities executed in an isolated JS environment. Round-trip native migrate tests use an advanced synthetic account with three pets and mount progress; no real user save read. New optional build fields normalized on migration; valid possessions and historical level/XP/stat fields preserved. Rehearsal callback settlement now single-use. Mount screen has a read-only hypothetical permanent-benefit projection, not live bonuses. Hero XP reward notices removed. Three-pet balance remains unapproved: isolated sample with a fresh base and three rare pets gives damage 22,452 → 69,576, HP 161,701 → 492,981, power 86,807 → 266,820. No arbitrary stat reduction applied. Actual full browser, full late-script stack, mobile and campaign replay are still required.
+
+## GO126 mount active abilities
+One activation per rehearsal fight: charge boosts next positive weapon boss hit 35% within 5 seconds; armor mitigates next positive incoming damage 40% within 5 seconds; guard-role resets a currently recharging inactive guard. Experimental only; no permanent stats or material rewards changed. UI artwork not yet implemented. Isolated mechanic tests, not browser validation.
