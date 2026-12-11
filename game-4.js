@@ -298,6 +298,7 @@ function scrAccueil() {
           (S.forge.filter ? "ACTIF" : "INACTIF") + "</span>" +
       "</div>" +
       upg +
+      "<a class=\"srArmoryGalleryLink\" href=\"armurerie.html\" target=\"_blank\" rel=\"noopener\" style=\"display:flex;align-items:center;justify-content:center;min-height:44px;flex:0 0 auto;margin:6px 0;color:#ffe0a1;border:1px solid #a68b55;border-radius:8px;text-decoration:none;font:600 12px system-ui\">Armurerie · 10 haches</a>" +
     "</div></div>" +
     '<div class="homeCompactEnd"></div>';
 }
