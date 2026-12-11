@@ -109,6 +109,9 @@
   }
   function articulate(unit,img,phase,size,dir,flip,profile){
     if(!unit||!img||!profile)return;
+    // WebKit can drop the composited pseudo-image while its clipped base is
+    // being repainted. Mobile retains the complete sprite; gait still runs.
+    if(window.__srRuntimePerf217&&window.__srRuntimePerf217.mobile){disableLegs(unit,img);return;}
     const localDir=dir<0?-1:1;
     const step=size*profile.step,lift=size*profile.lift;
     const left=footCycle(phase,0,step,lift);
@@ -212,7 +215,7 @@
         }
         if(img&&c.heroAttacking>0){
           if(equipV410){
-            if(ASSETS.hero_bare_v412)img.src=ASSETS.hero_bare_v412;
+            if(ASSETS.hero_bare_v412&&img.getAttribute('src')!==ASSETS.hero_bare_v412&&imgReady(ASSETS.hero_bare_v412))img.src=ASSETS.hero_bare_v412;
             const p=attackP(c.heroAttacking);let lean=0,y=0,sx=1,sy=1;
             if(RANGED_IDS.includes(D.weapon)){
               if(D.weapon==="arc"){
@@ -236,7 +239,7 @@
             if(legWrap)legWrap.style.transform=tf;
           }else if(RANGED_IDS.includes(D.weapon)){
             /* Preserve the exact V408 ranged pose when V411 is not enabled. */
-            if(ASSETS.hero)img.src=ASSETS.hero;
+            if(ASSETS.hero&&img.getAttribute('src')!==ASSETS.hero&&imgReady(ASSETS.hero))img.src=ASSETS.hero;
             const p=attackP(c.heroAttacking);let lean=0,y=0,sx=1,sy=1;
             if(D.weapon==="arc"){
               const draw=p<0.62?clamp01((p-0.20)/0.42):Math.max(0,1-(p-0.62)/0.28);lean=-2.2+draw*3.2;y=-draw*1.2;sx=1-draw*0.012;sy=1+draw*0.008;
