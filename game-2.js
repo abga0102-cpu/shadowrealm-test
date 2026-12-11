@@ -1421,18 +1421,23 @@ function startRaid(raidId, useUniversal, onEnd) {
 }
 
 function startAscensionTrial(onEnd) {
+  const plan=heroAscensionPlanGO121(S);
+  if(!plan||!plan.ready||!combat||combat.ctx!=="campaign"||combat.status!=="fight")return false;
+  flushRewards();
   const dv = D;
   const t = Object.assign({}, ENEMY_TYPES[1], { id: "boss", name: "Gardien de l'Ascension",
     img: "boss_golem", ranged: false });
-  const e = makeEnemy("campaign", { type: t, floor: S.floor + 20, boss: true, x: AW - 60 });
+  const e = makeEnemy("campaign", { type: t, floor: plan.trialFloor, boss: true, x: AW - 60 });
   e.hp = e.maxHP = Math.floor(e.maxHP * 1.5);
-  combat = {
-    ctx: "raid", raidId: null, trial: true, floor: S.floor, step: 1, elite: false, boss: true, startAt: Date.now(),
+  const fight = {
+    ctx: "raid", raidId: null, trial: true, floor: plan.trialFloor, step: 1, elite: false, boss: true, startAt: Date.now(),
     enemies: [e], pending: 0, heroX: HERO_START, heroHP: dv.maxHP, heroMaxHP: dv.maxHP,
     heroAtkCd: 0.6, heroAttacking: 0, heroHit: 0, skillCds: {}, skillCdMax: {}, buffs: {}, debuffs: {}, skillFxs: [],
     floats: [], projs: [], bg: "env_celestial", status: "fight",
-    onEnd: (won) => onEnd(won),
+    onEnd: (won) => onEnd(!!won,plan.stage),
   };
+  combat=fight;
+  return true;
 }
 
 /* -------- damage -------- */
@@ -2858,17 +2863,26 @@ function canRebirth() { return false; }
 function doRebirth() { return 0; }
 function buyRebirth() { return false; }
 
-function doAscension() {
-  update((s) => {
-    if (!legacyHeroAscensionReadyGO120(s)) return;
-    const gems = ASCENSION_GEMS[s.ascension];
-    s.ascension += 1;
-    s.gems += gems;
-    s.accels.a30 = (s.accels.a30 || 0) + 2;
-    RAID_IDS.forEach((r) => { s.raids[r].keys = Math.min(raidKeyCapFor(s, r), s.raids[r].keys + 2); });
-    // Legacy eligibility is one-time; preserve historical XP and level.
-    s.legacyHeroAscensionUsedGO120 = true; s.ascensionAvailable = false;
-  });
+function applyHeroAscensionGO121(s,expectedStage,won,keyCap){
+  const plan=heroAscensionPlanGO121(s);
+  if(won!==true||!plan||!plan.ready||plan.stage!==expectedStage)return false;
+  const gems=ASCENSION_GEMS[plan.stage];
+  s.ascension=plan.stage+1;
+  s.gems+=gems;
+  s.accels.a30=(s.accels.a30||0)+2;
+  RAID_IDS.forEach(r=>{s.raids[r].keys=Math.min(keyCap(s,r),s.raids[r].keys+2);});
+  // Preserve all historical level/XP/stat fields. An old eligibility flag
+  // cannot be reused at another stage after any successful ascension.
+  s.legacyHeroAscensionUsedGO120=true;
+  s.ascensionAvailable=false;
+  return true;
+}
+function doAscension(expectedStage,won) {
+  const plan=heroAscensionPlanGO121(S);
+  if(won!==true||!plan||!plan.ready||plan.stage!==expectedStage)return false;
+  let applied=false;
+  update(s=>{applied=applyHeroAscensionGO121(s,expectedStage,won,raidKeyCapFor);});
+  return applied;
 }
 
 function eventDone(id) {

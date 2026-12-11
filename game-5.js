@@ -224,6 +224,7 @@ function scrAscension() {
       '<div class="mute small mt6">Bats-le pour ascensionner.</div></div></div>';
   }
   const done = S.ascension >= 3;
+  const plan = heroAscensionPlanGO121(S);
   const gems = done ? 0 : ASCENSION_GEMS[S.ascension];
   return topbar("Ascension", '<span class="pill" style="color:#FF9BC1;border-color:#FF4D8D">' + ic("star", 11) + "Palier " + S.ascension + "/3</span>") +
     '<div class="pad mt6">' +
@@ -231,9 +232,9 @@ function scrAscension() {
         '<div class="bb gt mt6" style="font-size:17px;letter-spacing:1.4px">' +
         (done ? "ASCENSION MAXIMALE" : ASCENSION_NAMES[S.ascension].toUpperCase()) + "</div>" +
         (done ? '<div class="dim small mt6">Tu as atteint le palier maximum d\'Ascension.</div>'
-        : !legacyHeroAscensionReadyGO120(S) ? '<div class="dim small mt6">Nouvelle condition d’Ascension à définir. Les paliers déjà acquis sont conservés.</div>'
+        : !heroAscensionReadyGO121(S) ? '<div class="dim small mt6">Vaincs le boss de campagne de l’étage '+fmtInt(plan.floor)+' pour débloquer cette épreuve.</div><div class="mt8">'+meter(100*Math.min(plan.floor,heroCampaignFloorGO120(S))/plan.floor,C.gold,fmtInt(Math.min(plan.floor,heroCampaignFloorGO120(S)))+' / '+fmtInt(plan.floor))+'</div>'
         : '<div class="dim small mt6" style="line-height:1.55">Bats le Gardien, puis ascensionne :<br>' +
-            "· les bonus permanents restent<br>· +<b>" + gems + "</b> gemmes et +2 accélérateurs 30 min<br>" +
+            "· aucun reset de niveau ni d’équipement<br>· +<b>" + gems + "</b> gemmes et +2 accélérateurs 30 min<br>" +
             "· +2 clés par raid · taux <b>Divin</b> débloqués</div>" +
           '<div class="mt10">' + btn(ic("swords", 15) + "Tenter l'Épreuve", { cls: "purple", act: "startTrial" }) + "</div>") +
       "</div>" +
@@ -244,7 +245,7 @@ function scrAscension() {
         '<div class="imini" style="width:30px;height:30px;border-color:' + col + '80;box-shadow:0 0 9px ' + col + '33">' +
         ic(got ? "check" : "star", 17) + "</div>" +
         '<div class="flex1"><div class="b small">' + n + "</div>" +
-        '<div class="mute tiny b row gap4">' + ic("gem", 10) + "+" + ASCENSION_GEMS[i] + " · reset niveau · taux Divin</div></div>" +
+        '<div class="mute tiny b row gap4">' + ic("gem", 10) + "+" + ASCENSION_GEMS[i] + " · boss étage "+HERO_ASCENSION_FLOORS_GO121[i]+" · taux Divin</div></div>" +
         '<span class="pill"' + (got ? ' style="color:var(--greenLit);border-color:#3FB950"' : "") + ">" +
         (got ? "Acquis" : "—") + "</span></div>"; }).join("") +
       '<div class="notice tiny mt6">Les taux Divin n\'apparaissent qu\'après une Ascension (jusqu\'à 6% à maîtrise maximale).</div>' +
@@ -2293,10 +2294,9 @@ const ACT = {
   doRebirth: () => false,
   buyRebirth: () => false,
   startTrial: () => {
-    if(!legacyHeroAscensionReadyGO120(S)){toast("Épreuve non disponible");return;}
-    startAscensionTrial((won) => {
-      if (won) {
-        doAscension();
+    if(!heroAscensionReadyGO121(S)){toast("Épreuve non disponible");return;}
+    const started=startAscensionTrial((won,stage) => {
+      if (won&&doAscension(stage,true)) {
         openModal('<div class="center">' + ic("crown", 44) + "</div>" +
           '<div class="modalT mt6" style="color:var(--goldLit);text-shadow:0 2px 0 #000,0 0 20px #E8B44A99">ASCENSION !</div>' +
           '<div class="dim small center" style="margin-bottom:12px;line-height:1.55">Palier ' + S.ascension +
@@ -2311,6 +2311,7 @@ const ACT = {
       }
       scheduleRender();
     });
+    if(!started){toast("Termine le combat en cours avant de lancer l’épreuve.");return;}
     nav("ascension");
   },
   closeTrial: () => { closeModal(); startCampaign(); nav("ascension"); },

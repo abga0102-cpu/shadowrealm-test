@@ -678,6 +678,22 @@ function legacyHeroAscensionReadyGO120(s){
  return !!(s&&Number(s.ascension)<3&&!s.legacyHeroAscensionUsedGO120&&(s.ascensionAvailable||Number(s.level)>=RULES.MAX_LEVEL));
 }
 
+/* GO121 experimental: the three global ascensions now follow permanent
+   campaign boss milestones. Existing eligibility is honored once. */
+const HERO_ASCENSION_FLOORS_GO121=Object.freeze([100,300,600]);
+function heroAscensionPlanGO121(s){
+ const stage=Number(s&&s.ascension);
+ if(!Number.isInteger(stage)||stage<0||stage>=HERO_ASCENSION_FLOORS_GO121.length)return null;
+ const floor=HERO_ASCENSION_FLOORS_GO121[stage];
+ const cleared=!!(s.bossClears&&s.bossClears[String(floor)])||Number(s.recordFloor)>floor;
+ const legacy=legacyHeroAscensionReadyGO120(s);
+ return {stage,floor,cleared,legacy,ready:cleared||legacy,
+   trialFloor:Math.min(800,Math.max(1,legacy&&!cleared?heroCampaignFloorGO120(s):floor)+20)};
+}
+function heroAscensionReadyGO121(s){
+ const p=heroAscensionPlanGO121(s);return !!(p&&p.ready);
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};
