@@ -2729,10 +2729,11 @@ function fusePets(rarity) {
   const idx = PET_RARITY_ORDER.indexOf(rarity);
   const need = petFuseNeed(rarity);
   if (!need || idx < 0 || idx >= PET_RARITY_ORDER.length - 1) return { ok: false, refund: 0 };
-  if (S.pets.filter((p) => p.rarity === rarity).length < need) return { ok: false, refund: 0 };
+  const protectedIds=new Set(petTeamIdsGO123(S).slice(1));
+  if (S.pets.filter((p) => p.rarity === rarity && !protectedIds.has(p.id)).length < need) return { ok: false, refund: 0, reason: 'supports-protected' };
   let appleRefund = 0;
   update((st) => {
-    const pool = st.pets.filter((p) => p.rarity === rarity)
+    const pool = st.pets.filter((p) => p.rarity === rarity && !protectedIds.has(p.id))
       .sort((a, b) => (b.level || 0) - (a.level || 0) ||
         petAppleInvestment(b) - petAppleInvestment(a));
     const core = pool[0];
@@ -2751,6 +2752,7 @@ function fusePets(rarity) {
       name: core.name || "Familier Fusionné" };
     st.pets.push(np);
     if (eaten.indexOf(st.activePetId || "") >= 0) st.activePetId = np.id;
+    st.supportPetIdsGO123=petTeamIdsGO123(st).slice(1);
     st.eventProgress.hatch = (st.eventProgress.hatch || 0) + 1;
   });
   return { ok: true, refund: appleRefund };
@@ -2773,7 +2775,7 @@ function upgradePet(id) {
   });
   return true;
 }
-function setActivePet(id) { update((s) => { s.activePetId = id; }); }
+function setActivePet(id) { if(!(S.pets||[]).some(p=>p&&p.id===id))return false; if(petTeamIdsGO123(S)[0]===id)return true;update(s=>petTeamSetGO123(s,id,0));return true; }
 function buyEggSlot() {
   if (!heroFeatureUnlockedGO120(S,"eggSlot") || S.eggSlotGemBought || S.eggSlots >= RULES.EGG_SLOT_MAX || S.gems < 300) return false;
   update((st) => {

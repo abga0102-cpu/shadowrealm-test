@@ -17,7 +17,7 @@ try{if(typeof petUpgradeCost==='function')petUpgradeCost=function(){return Infin
 /* Authority computeDerived: preserve every existing equipment/affix/global formula,
    then add the familiar BEFORE the global Forge/passive multipliers by replacing
    the old percentage-pet contribution at the final derived-stat boundary. */
-try{if(typeof computeDerived==='function'&&!computeDerived.__srV286){var old=computeDerived;computeDerived=function(s){var pet=(s.pets||[]).find(function(p){return p&&p.id===s.activePetId;})||null;var ps=stats(pet,s),saveId=s.activePetId;s.activePetId=null;var d;try{d=old(s);}finally{s.activePetId=saveId;}if(!pet){d.petFlatDamage=0;d.petFlatHP=0;return d;}
+try{if(typeof computeDerived==='function'&&!computeDerived.__srV286){var old=computeDerived;computeDerived=function(s){var pet=(s.pets||[]).find(function(p){return p&&p.id===s.activePetId;})||null;var ps=petTeamStatsGO123(s,stats),saveId=s.activePetId;s.activePetId=null;var d;try{d=old(s);}finally{s.activePetId=saveId;}if(!ps.damage&&!ps.hp){d.petFlatDamage=0;d.petFlatHP=0;return d;}
  var forgePct=(s.forge&&s.forge.level||0)*2,passD=0,passH=0;try{passD=treeSum(s,'passDmg');passH=treeSum(s,'passHp');}catch(_){ }
  var dm=1+forgePct/100+passD/100,hm=1+forgePct/200+passH/100;
  d.damage=Math.floor(d.damage+ps.damage*dm);d.maxHP=Math.floor(d.maxHP+ps.hp*hm);d.petFlatDamage=ps.damage;d.petFlatHP=ps.hp;d.petPct=0;d.petDmgPct=0;

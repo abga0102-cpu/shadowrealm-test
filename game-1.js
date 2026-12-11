@@ -744,6 +744,43 @@ function mountRecordWinGO122(s,fight,won){
  next.wins[id]=prev+1;s.mountTrainingGO122=next;return true;
 }
 
+/* GO123: primary pet + two optional supports. Existing primary ID is the
+   compatibility anchor. Flat stats sum; no multiplying pets by each other. */
+function petTeamIdsGO123(s){
+ const owned=new Set((Array.isArray(s&&s.pets)?s.pets:[]).filter(Boolean).map(p=>p.id));
+ const supports=Array.isArray(s&&s.supportPetIdsGO123)?s.supportPetIdsGO123:[];
+ return [...new Set([s&&s.activePetId,...supports].filter(id=>typeof id==="string"&&owned.has(id)))].slice(0,3);
+}
+function petTeamStatsGO123(s,stat){
+ const ids=new Set(petTeamIdsGO123(s)),seen=new Set();
+ return (s.pets||[]).reduce((a,p)=>{
+  if(!p||!ids.has(p.id)||seen.has(p.id))return a;
+  seen.add(p.id);const v=stat(p,s);
+  a.damage+=Math.max(0,Number(v.damage)||0);a.hp+=Math.max(0,Number(v.hp)||0);return a;
+ },{damage:0,hp:0});
+}
+function petTeamSetGO123(s,id,slot){
+ if(!Number.isInteger(slot)||slot<0||slot>2)return false;
+ const owned=(s.pets||[]).some(p=>p&&p.id===id);
+ if(id!==null&&!owned)return false;
+ const ids=petTeamIdsGO123(s);
+ if(slot>ids.length)return false;
+ if(id===null){
+  if(slot>=ids.length)return false;
+  ids.splice(slot,1);
+ }else{
+  const prev=ids.indexOf(id);
+  if(prev===slot)return false;
+  if(prev>=0){
+   if(slot>=ids.length)return false;
+   [ids[prev],ids[slot]]=[ids[slot],ids[prev]];
+  }else if(slot===ids.length)ids.push(id);
+  else ids[slot]=id;
+ }
+ s.activePetId=ids[0]||null;s.supportPetIdsGO123=ids.slice(1);
+ return true;
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};
@@ -1233,7 +1270,7 @@ function doAscendMastery(sys) {
       st.apples = (st.apples || 0) + appleRefund;
       // section 1: the ladder comes back at 0/50, which is where a new save starts
       st.petMastery = { level: 0, count: 0, progress: 0, bonusCount: 0 };
-      st.pets = []; st.eggs = []; st.activePetId = null;
+      st.pets = []; st.eggs = []; st.activePetId = null; st.supportPetIdsGO123 = [];
       // Essence, every slot source and every Apple ever invested all survive.
     } else if (sys === "forge") {
       st.forge.level = 1; st.forge.summonCount = 0;
