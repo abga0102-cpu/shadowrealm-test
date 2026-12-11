@@ -1140,16 +1140,17 @@ function mountEffectLabelGO122(m){
  return m.role==="charge"?"+"+m.bonus+" % dégâts d’arme au boss":m.role==="armor"?"−"+m.bonus+" % dégâts reçus":"−"+m.bonus+" % recharge de la garde";
 }
 function scrMountsGO122(){
+ const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
  const rows=MOUNTS_GO122.map(def=>{
   const m=mountInfoGO122(S,def.id),on=state.active===m.id;
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
   return '<div class="card frame mt8" style="padding:10px"><div class="row gap8"><div style="font-size:29px">'+m.icon+'</div><div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
-  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+
+  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
   (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
   '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
  }).join("");
- return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+rows+'</div>';
+ return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+rows+'</div>';
 }
 
 function raidContractPanelGO119(link){

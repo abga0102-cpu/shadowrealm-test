@@ -2228,6 +2228,17 @@ const ACT = {
   arenaMatrixCancel: () => cancelArenaMatrix(),
 
   // raids
+  mountSummonGO124: () => {
+    if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
+    if(mountForgeStateGO124(S).seals<3||!mountSummonPoolGO124(S).length){toast("Invocation indisponible");return;}
+    let id=null;update(st=>{id=mountSummonGO124(st,Math.random());});
+    if(id){const m=mountInfoGO122(S,id);toast("Doublon : "+m.name,true);}
+  },
+  mountFuseGO124: (id) => {
+    if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
+    const m=mountInfoGO122(S,id);if(!m||m.copies<3||m.stars>=3)return;
+    let ok=false;update(st=>{ok=mountFuseGO124(st,id);});if(ok)toast("Étoile de monture +1",true);
+  },
   mountEquipGO122: (id) => {
     if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
     if(id!=="none"&&!mountOwnedGO122(S,id)){toast("Monture verrouillée");return;}
@@ -2238,10 +2249,10 @@ const ACT = {
     const level=S.raids[id]&&S.raids[id].level;
     if(!startRaidPracticeGO117(id,level,(won,fight)=>{
       const contract=raidContractRecordGO119(S.raidContractsGO119,fight,won,Date.now());
-      let mountTrained=false;
-      if(contract)update(st=>{st.raidContractsGO119=contract;mountTrained=mountRecordWinGO122(st,fight,won);});
+      let mountTrained=false,sealEarned=false;
+      if(contract)update(st=>{st.raidContractsGO119=contract;mountTrained=mountRecordWinGO122(st,fight,won);sealEarned=mountSealWinGO124(st,fight,won);});
       startCampaign();nav("raid");
-      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau débloqué, aucune récompense.'+(contract?' Contrats tactiques mis à jour.':'')+(mountTrained?' Maîtrise de monture +1 victoire.':'')+'</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
+      openModal('<div class="modalT">'+(won?"VICTOIRE D’ENTRAÎNEMENT":"DÉFAITE D’ENTRAÎNEMENT")+'</div><p class="mute small">Aucune clé consommée, aucun niveau de raid débloqué, aucun gain de ressources classiques.'+(contract?' Contrats tactiques mis à jour.':'')+(mountTrained?' Maîtrise de monture +1 victoire.':'')+(sealEarned?' +1 sceau de monture.':'')+'</p>'+btn("Continuer",{small:true,cls:"blue",act:"closeModal"}),"Duel terminé");
     })){toast("Entraînement indisponible pendant un autre combat.");return;}
     nav("raid");
   },

@@ -705,6 +705,42 @@ const MOUNTS_GO122=Object.freeze([
  {id:"cerf",name:"Cerf astral",rarity:"MYTHIQUE",icon:"🦌",role:"guard",floor:150,base:15,step:3}
 ].map(Object.freeze));
 const MOUNT_RANK_WINS_GO122=Object.freeze([0,2,5,10,20]);
+/* GO124: independent, capped rehearsal-only summoning currency and
+   duplicate fusion. Campaign-unlocked originals are never consumed. */
+const MOUNT_SUMMON_COST_GO124=3,MOUNT_FUSION_COST_GO124=3,MOUNT_STAR_CAP_GO124=3;
+function mountForgeStateGO124(s){
+ const raw=s&&s.mountForgeGO124||{},copies={},stars={};
+ const bounded=(n,max)=>Number.isFinite(Number(n))?Math.max(0,Math.min(max,Math.floor(Number(n)))):0;
+ for(const m of MOUNTS_GO122)if(mountOwnedGO122(s,m.id)){
+  const c=bounded(raw.copies&&raw.copies[m.id],9),st=bounded(raw.stars&&raw.stars[m.id],3);
+  if(c)copies[m.id]=c;if(st)stars[m.id]=st;
+ }
+ return {seals:bounded(raw.seals,100),copies,stars};
+}
+function mountSummonPoolGO124(s){
+ const q=mountForgeStateGO124(s);
+ return MOUNTS_GO122.filter(m=>mountOwnedGO122(s,m.id)&&(q.stars[m.id]||0)<MOUNT_STAR_CAP_GO124&&(q.copies[m.id]||0)<9);
+}
+function mountSealWinGO124(s,fight,won){
+ if(won!==true||!fight||fight.raidPracticeGO117!==true||fight.mountRewardedGO124)return false;
+ fight.mountRewardedGO124=true;
+ if(!MOUNTS_GO122.some(m=>mountOwnedGO122(s,m.id)))return false;
+ const q=mountForgeStateGO124(s);if(q.seals>=100)return false;
+ q.seals++;s.mountForgeGO124=q;return true;
+}
+function mountSummonGO124(s,roll){
+ const q=mountForgeStateGO124(s),pool=mountSummonPoolGO124(s);
+ if(q.seals<MOUNT_SUMMON_COST_GO124||!pool.length||!Number.isFinite(roll)||roll<0||roll>=1)return null;
+ const id=pool[Math.floor(roll*pool.length)].id;
+ q.seals-=MOUNT_SUMMON_COST_GO124;q.copies[id]=(q.copies[id]||0)+1;
+ s.mountForgeGO124=q;return id;
+}
+function mountFuseGO124(s,id){
+ const q=mountForgeStateGO124(s);
+ if(!mountOwnedGO122(s,id)||(q.stars[id]||0)>=MOUNT_STAR_CAP_GO124||(q.copies[id]||0)<MOUNT_FUSION_COST_GO124)return false;
+ q.copies[id]-=MOUNT_FUSION_COST_GO124;q.stars[id]=(q.stars[id]||0)+1;s.mountForgeGO124=q;return true;
+}
+
 function mountOwnedGO122(s,id){
  const m=MOUNTS_GO122.find(x=>x.id===id);
  // Require a cleared floor, not merely a current attempt; recordFloor
@@ -725,7 +761,8 @@ function mountInfoGO122(s,id){
  if(!m)return null;
  const owned=mountOwnedGO122(s,id),wins=mountStateGO122(s).wins[id]||0;
  const rank=MOUNT_RANK_WINS_GO122.filter(n=>wins>=n).length;
- return {...m,owned,wins,rank,bonus:m.base+(rank-1)*m.step,next:MOUNT_RANK_WINS_GO122[rank]??null};
+ const evolution=mountForgeStateGO124(s),stars=evolution.stars[id]||0;
+ return {...m,owned,wins,rank,stars,copies:evolution.copies[id]||0,bonus:m.base+(rank-1)*m.step+stars*2,next:MOUNT_RANK_WINS_GO122[rank]??null};
 }
 function mountEquipGO122(s,id){
  if(id!==null&&!mountOwnedGO122(s,id))return false;
@@ -751,6 +788,20 @@ function petTeamIdsGO123(s){
  const supports=Array.isArray(s&&s.supportPetIdsGO123)?s.supportPetIdsGO123:[];
  return [...new Set([s&&s.activePetId,...supports].filter(id=>typeof id==="string"&&owned.has(id)))].slice(0,3);
 }
+/* GO124: unlock additional slots by completed campaign floors.
+   Grandfather any already equipped experimental team and persist access
+   when a player changes their lineup. No character XP dependency. */
+const PET_SLOT_FLOORS_GO124=Object.freeze([0,30,100]);
+function petSlotCapacityGO124(s){
+ const cleared=n=>Number(s&&s.recordFloor)>n||!!(s&&s.bossClears&&s.bossClears[String(n)]);
+ const campaign=1+PET_SLOT_FLOORS_GO124.slice(1).filter(cleared).length;
+ const owned=new Set((Array.isArray(s&&s.pets)?s.pets:[]).filter(Boolean).map(p=>p.id));
+ const supports=Array.isArray(s&&s.supportPetIdsGO123)?s.supportPetIdsGO123:[];
+ const former=new Set([s&&s.activePetId,...supports].filter(id=>typeof id==="string"&&owned.has(id))).size;
+ const stored=Number(s&&s.petSlotsEarnedGO124);
+ return Math.min(3,Math.max(campaign,former,Number.isFinite(stored)?Math.floor(stored):1));
+}
+
 function petTeamStatsGO123(s,stat){
  const ids=new Set(petTeamIdsGO123(s)),seen=new Set();
  return (s.pets||[]).reduce((a,p)=>{
@@ -760,7 +811,8 @@ function petTeamStatsGO123(s,stat){
  },{damage:0,hp:0});
 }
 function petTeamSetGO123(s,id,slot){
- if(!Number.isInteger(slot)||slot<0||slot>2)return false;
+ const capacity=petSlotCapacityGO124(s);
+ if(!Number.isInteger(slot)||slot<0||slot>=capacity)return false;
  const owned=(s.pets||[]).some(p=>p&&p.id===id);
  if(id!==null&&!owned)return false;
  const ids=petTeamIdsGO123(s);
@@ -777,7 +829,7 @@ function petTeamSetGO123(s,id,slot){
   }else if(slot===ids.length)ids.push(id);
   else ids[slot]=id;
  }
- s.activePetId=ids[0]||null;s.supportPetIdsGO123=ids.slice(1);
+ s.activePetId=ids[0]||null;s.supportPetIdsGO123=ids.slice(1);s.petSlotsEarnedGO124=capacity;
  return true;
 }
 

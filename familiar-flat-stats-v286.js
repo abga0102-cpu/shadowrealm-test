@@ -26,5 +26,6 @@ try{if(typeof computeDerived==='function'&&!computeDerived.__srV286){var old=com
 try{if(typeof computePower==='function')computePower=function(s){return computeDerived(s)._power||0;};}catch(_){ }
 /* Existing saves: level is already inert since V283. No deletion, so legacy data remains recoverable. */
 try{if(typeof S!=='undefined'&&S){(S.pets||[]).forEach(function(p){if(p){p.legacyLevel=p.legacyLevel==null?(p.level||0):p.legacyLevel;p.level=0;p.petCurveVersion=286;}});S.familiarFlatVersion=286;if(typeof saveNow==='function')saveNow();if(typeof scheduleRender==='function')scheduleRender();}}catch(_){ }
+window.__srPetContributionGO124=stats;
 window.__srFamiliarFlatConfigV286={base:BASE,species:SPEC,stars:STAR};
 })();

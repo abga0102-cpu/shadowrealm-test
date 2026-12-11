@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const src=fs.readFileSync(path.join(__dirname,'..','game-1.js'),'utf8'),authority=fs.readFileSync(path.join(__dirname,'..','familiar-flat-stats-v286.js'),'utf8');
 const code=src.slice(src.indexOf('function petTeamIdsGO123('),src.indexOf('const HERO_STAT_POWER_PER_POINT_PCT'));
 const api=new Function(code+'\nreturn {ids:petTeamIdsGO123,stats:petTeamStatsGO123,set:petTeamSetGO123};')();
-const make=()=>({activePetId:'a',pets:[{id:'a',damage:10,hp:100},{id:'b',damage:20,hp:200},{id:'c',damage:30,hp:300},{id:'d',damage:40,hp:400}]});
+const make=()=>({recordFloor:101,activePetId:'a',pets:[{id:'a',damage:10,hp:100},{id:'b',damage:20,hp:200},{id:'c',damage:30,hp:300},{id:'d',damage:40,hp:400}]});
 const metric=p=>({damage:p.damage,hp:p.hp});
 test('old saves keep the primary, additive stats and three distinct slots',()=>{
  const s=make(),before=JSON.stringify(s);
