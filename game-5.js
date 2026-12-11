@@ -1104,9 +1104,8 @@ function rewardPop(title, sub, boss, action, arg, ttl, kind) {
 function checkBossReward() {
   if (!bossReward) return;
   const r = bossReward; bossReward = null;
-  const def = ACCEL_DEFS.find((a) => a.key === r.key);
   rewardPop("★ Récompense de Boss " + r.floor,
-    "+" + r.qty + " Accélérateur " + (def ? def.label : ""), true);
+    runeRewardLabelGO130(r.key,r.qty), true);
 }
 function checkRewardNotice() {
   if (!rewardNotice) return;
@@ -1942,8 +1941,7 @@ function showMegaResult(r) {
       " · Méga-" + esc(def.name) + "<br>Référence : Boss normal étage " + fmtInt(r.floor) + " · puissance ×10<br>" +
       (won && r.firstClear
         ? 'Première victoire : <b style="color:#A9E06F">+' + fmt(r.apples) + " 🍎</b>" +
-          (r.accel ? '<br><b style="color:var(--goldLit)">+' + fmt(r.accel.qty) + " Accélérateur " +
-            esc((ACCEL_DEFS.find((a) => a.key === r.accel.key) || {}).label || r.accel.key) + "</b> (×2 Boss normal)" : "") +
+          (r.accel ? '<br><b style="color:var(--goldLit)">' + esc(runeRewardLabelGO130(r.accel.key,r.accel.qty)) + "</b> (×2 Boss normal)" : "") +
           "<br>Récompense enregistrée définitivement."
         : won ? "Méga-Boss déjà vaincu : <b>0 Pomme</b>."
         : "Aucune clé ni récompense perdue. Renforce-toi et réessaie.") + "</div>" +
