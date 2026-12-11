@@ -550,6 +550,43 @@ function threatOf(c, e) {
   const r = ttk / ttl;
   return r < 0.45 ? "easy" : r < 1.05 ? "even" : "hard";
 }
+/* GO141: retain the actual fighter and image nodes, even while animation
+   frames, effects, and health bars change. No combat state is modified. */
+function patchArenaNodeGO141(old,fresh){
+  for(const attr of Array.from(old.attributes))if(!fresh.hasAttribute(attr.name))old.removeAttribute(attr.name);
+  for(const attr of Array.from(fresh.attributes))if(old.getAttribute(attr.name)!==attr.value)old.setAttribute(attr.name,attr.value);
+}
+function reconcileArenaGO141(layer,html){
+  const template=document.createElement("template");template.innerHTML=html;
+  const old=Array.from(layer.children),fighters=new Map(old.filter(n=>n.hasAttribute("data-fighter-go141")).map(n=>[n.getAttribute("data-fighter-go141"),n]));
+  const next=Array.from(template.content.children).map(fresh=>{
+    const key=fresh.getAttribute("data-fighter-go141"),live=key&&fighters.get(key);
+    if(!live)return fresh;
+    const image=live.querySelector(":scope > img"),target=fresh.querySelector(":scope > img");
+    if(!image||!target)return fresh;
+    patchArenaNodeGO141(live,fresh);
+    // Keep an already-loaded image visible when a requested frame is still cold.
+    if(image.getAttribute("src")!==target.getAttribute("src")&&!imgReady(target.getAttribute("src"))&&image.complete&&image.naturalWidth>0){
+      preloadImg(target.getAttribute("src"));target.setAttribute("src",image.getAttribute("src"));
+    }
+    patchArenaNodeGO141(image,target);
+    // Update lightweight children without ever detaching the main sprite.
+    const before=Array.from(fresh.children).slice(0,Array.from(fresh.children).indexOf(target));
+    const after=Array.from(fresh.children).slice(Array.from(fresh.children).indexOf(target)+1);
+    let sibling=image.previousElementSibling;
+    while(sibling){const prev=sibling.previousElementSibling;sibling.remove();sibling=prev;}
+    sibling=image.nextElementSibling;
+    while(sibling){const following=sibling.nextElementSibling;sibling.remove();sibling=following;}
+    for(const n of before)live.insertBefore(n,image);
+    for(const n of after)live.appendChild(n);
+    return live;
+  });
+  const retained=new Set(next);
+  for(const n of old)if(!retained.has(n))n.remove();
+  let cursor=layer.firstElementChild;
+  for(const n of next){if(n===cursor){cursor=cursor.nextElementSibling;}else layer.insertBefore(n,cursor);}
+}
+
 /* ---- the per-frame arena draw ---- */
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
@@ -680,7 +717,7 @@ function drawArena() {
     const hpPct = Math.max(0, (c.heroHP / c.heroMaxHP) * 100);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
 
-    html += '<div class="unit" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
+    html += '<div class="unit" data-fighter-go141="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
       (auraColor ? '<div class="aura" style="left:' + (size * 0.05) + 'px;top:' + (size * 0.02) + 'px;width:' + (size * 0.9) + 'px;' +
@@ -713,7 +750,7 @@ function drawArena() {
     const lunge = (e.attacking > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? e.recoil * 44 : 0);
     const knock = e.hitFlash > 0 ? Math.min(5, e.hitFlash * 18) : 0;
     const hpPct = Math.max(0, (e.hp / e.maxHP) * 100);
-    html += '<div class="unit" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
+    html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
@@ -753,7 +790,7 @@ function drawArena() {
         ";font-size:" + (f.crit ? 21 : 15) + 'px">' + val + "</span>" : "") + "</div>";
   });
 
-  arenaNodes.layer.innerHTML = html;
+  reconcileArenaGO141(arenaNodes.layer,html);
 
   // victory / defeat banner
   const b = arenaNodes.banner;
