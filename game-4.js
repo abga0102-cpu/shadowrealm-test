@@ -1143,10 +1143,10 @@ function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
  const rows=MOUNTS_GO122.map(def=>{
-  const m=mountInfoGO122(S,def.id),on=state.active===m.id;
+  const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
   return '<div class="card frame mt8" style="padding:10px"><div class="row gap8"><div style="font-size:29px">'+m.icon+'</div><div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
-  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
+  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
   (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
   '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
  }).join("");

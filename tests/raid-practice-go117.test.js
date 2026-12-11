@@ -13,5 +13,5 @@ test('guard is temporary, has a cooldown and never affects paid combat',()=>{
 });
 test('practice constructor uses native boss and independent reward-free settlement',()=>{
  const block=code.slice(code.indexOf('function startRaidPracticeGO117'));
- assert.ok(block.includes('makeEnemy("raid"'));assert.ok(block.includes('onEnd:won=>onEnd(!!won,fight)'));assert.ok(!/raidReward\(|universalKeys\s*[-+]=|\.keys\s*[-+]=|\.record\s*=/.test(block));
+ assert.ok(block.includes('makeEnemy("raid"'));assert.ok(block.includes('onEnd(!!won,fight)'));assert.ok(block.includes('fight.practiceSettledGO125=true'));assert.ok(!/raidReward\(|universalKeys\s*[-+]=|\.keys\s*[-+]=|\.record\s*=/.test(block));
 });

@@ -833,6 +833,27 @@ function petTeamSetGO123(s,id,slot){
  return true;
 }
 
+/* GO125: normalize only new optional fields after the native save migration.
+   No inventory, currency or historical progression edits here. */
+function normalizeBuildSaveGO125(s){
+ const capacity=petSlotCapacityGO124(s),ids=petTeamIdsGO123(s);
+ s.activePetId=ids[0]||null;s.supportPetIdsGO123=ids.slice(1);
+ s.petSlotsEarnedGO124=capacity;
+ if(s.mountTrainingGO122!=null)s.mountTrainingGO122=mountStateGO122(s);
+ if(s.mountForgeGO124!=null)s.mountForgeGO124=mountForgeStateGO124(s);
+ return s;
+}
+/* Read-only hypothetical impact of extending current mount roles beyond duels.
+   Armor is estimated effective HP, never an actual HP stat change. */
+function mountPermanentPreviewGO125(m,d){
+ if(!m||!d)return null;
+ const n=Math.max(0,Math.min(50,Number(m.bonus)||0))/100;
+ const damage=Math.max(0,Number(d.damage)||0),hp=Math.max(0,Number(d.maxHP)||0);
+ return {damage,weaponDamage:m.role==="charge"?Math.round(damage*(1+n)):damage,
+  hp,effectiveHP:m.role==="armor"?Math.round(hp/(1-n)):hp,
+  guardCooldown:m.role==="guard"?12*(1-n):12};
+}
+
 const HERO_STAT_POWER_PER_POINT_PCT = 5;
 function heroAllocatedStatPoints(s) {
   const st = (s && s.stats) || {};
@@ -3007,7 +3028,7 @@ function migrate(s, name) {
     else syncEquipmentLevels(merged);
   } catch (_) {}
 
-  return merged;
+  return normalizeBuildSaveGO125(merged);
 }
 
 function rb() { return 0; }

@@ -1361,7 +1361,7 @@ function startRaidPracticeGO117(id,level,onEnd){
     enemies:[enemy],pending:0,heroX:HERO_START,heroHP:dv.maxHP,heroMaxHP:dv.maxHP,heroAtkCd:.6,
     heroAttacking:0,heroHit:0,skillCds:{},skillCdMax:{},buffs:{},debuffs:{},skillFxs:[],floats:[],projs:[],
     bg:id==="minerai"?"env_ice":id==="or"?"env_dragon":id==="competence"?"env_celestial":"env_forest",status:"fight",
-    onEnd:won=>onEnd(!!won,fight)};
+    onEnd:won=>{if(fight.practiceSettledGO125)return;fight.practiceSettledGO125=true;onEnd(!!won,fight);}};
   combat=fight;
   return true;
 }

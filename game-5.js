@@ -1096,13 +1096,13 @@ function checkRewardNotice() {
   const r = rewardNotice; rewardNotice = null;
   // Chaque ressource gagnée a sa propre information.
   if (r.gold > 0) rewardPop((r.boss ? "★ " : "") + "Or obtenu", "+" + fmt(r.gold) + " Or", !!r.boss, null, null, null, "gold");
-  if (r.exp > 0) rewardPop((r.boss ? "★ " : "") + "EXP obtenue", "+" + fmt(r.exp) + " EXP", !!r.boss, null, null, null, "exp");
+  // Hero experience is retired in this branch.
 }
 function checkSkipNotice() {
   if (!skipNotice) return;
   const r = skipNotice; skipNotice = null;
   rewardPop("Saut d'étage · Étage " + r.floor,
-    "+" + fmt(r.gold) + " Or · +" + fmt(r.exp) + " EXP conservés", false);
+    "+" + fmt(r.gold) + " Or conservés", false);
 }
 function showEggFinished(id) {
   const e = S.eggs.find((x) => x.id === id);
