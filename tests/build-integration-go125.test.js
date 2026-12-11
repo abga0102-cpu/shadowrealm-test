@@ -45,3 +45,23 @@ test('real rehearsal constructor settlement callback is single-use',()=>{
  let calls=0;assert.equal(harness.start('or',1,()=>{calls++}),true);
  const fight=harness.fight();fight.onEnd(true);fight.onEnd(true);assert.equal(calls,1);assert.equal(fight.practiceSettledGO125,true);
 });
+
+
+test('GO135 combined rune migration retains equipped team, mount inventory and derived power',()=>{
+ const runes=require('../rune-economy-go129.js');
+ const native=new Function('window','document','localStorage',core+'\n'+authority+'\nreturn {create:defaultState,migrate,derive:computeDerived,power:computePower,ids:petTeamIdsGO123,set:petTeamSetGO123,mount:mountForgeStateGO124,training:mountStateGO122};')({ShadowreachRuneEconomyGO129:runes},{},{getItem:()=>null});
+ const s=fixture();native.set(s,'b',1);native.set(s,'c',2);
+ s.mountTrainingGO122={active:'coursier',wins:{coursier:10}};
+ s.mountForgeGO124={seals:7,copies:{coursier:2},stars:{coursier:1}};
+ s.accels={a15:4,a20:2};
+ const before=JSON.stringify(s),a=native.migrate(JSON.parse(before),'Compatibility'),b=native.migrate(JSON.parse(JSON.stringify(a)),'Compatibility');
+ for(const next of [a,b]){
+  assert.deepEqual(native.ids(next),['a','b','c']);
+  assert.deepEqual(native.mount(next),native.mount(s));assert.deepEqual(native.training(next),native.training(s));
+  assert.equal(native.power(next),native.power(s));
+  assert.equal(runes.value(next.runesGO129),100);
+  assert.equal(runes.value(runes.convertLegacy(next.accels)),0);
+  for(const key of ['playerName','gold','gems','minerai','recordFloor','floor'])assert.equal(next[key],s[key]);
+ }
+ assert.deepEqual(a.runesGO129,b.runesGO129);assert.equal(JSON.stringify(s),before);
+});
