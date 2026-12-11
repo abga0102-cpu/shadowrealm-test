@@ -207,7 +207,7 @@ function scrAccueil() {
   const worldPrimary = [navBtns[1], navBtns[2]];
 
   const wtHome = WEAPON_TYPES[D.weapon] || WEAPON_TYPES.epee;
-  const wArt = ASSETS["weapon_" + D.weapon];
+  const wArt = equippedWeaponIconGO143(S,D.weapon);
   const wRar = S.equipped.arme ? RARITY[S.equipped.arme.rarity] : null;
   const wCol = wRar ? wRar.c : "#d6dae4";
 
@@ -384,7 +384,7 @@ function skillSlotsHTML() {
 /* compact combat strip: what you are fighting with, plus the skill cooldowns */
 function combatBarHTML() {
   const wt = WEAPON_TYPES[D.weapon] || WEAPON_TYPES.epee;
-  const art = ASSETS["weapon_" + D.weapon];
+  const art = equippedWeaponIconGO143(S,D.weapon);
   const rar = S.equipped.arme ? RARITY[S.equipped.arme.rarity] : null;
   const col = rar ? rar.c : "#d6dae4";
   return '<div id="skillbar">' +
@@ -1169,6 +1169,7 @@ function mountFiltersHTMLGO127(){
 
 function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
+ const summary=mountCollectionSummaryGO143(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
  const rows=MOUNTS_GO122.filter(def=>mountFilterGO127==='all'||(mountFilterGO127==='owned'?mountOwnedGO122(S,def.id):def.role===mountFilterGO127)).map(def=>{
   const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
@@ -1178,7 +1179,7 @@ function scrMountsGO122(){
   (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
   '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
  }).join("");
- return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+MOUNTS_GO122.filter(m=>mountOwnedGO122(S,m.id)).length+'/'+MOUNTS_GO122.length+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+mountStableOverviewGO127()+mountFiltersHTMLGO127()+(rows||'<div class="card mt8 mute small">Aucune monture dans ce filtre.</div>')+'</div>';
+ return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucune gemme. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+summary.owned+'/'+summary.total+' · Maîtrise max. : '+summary.mastered+'/'+summary.total+' · Fusion max. : '+summary.fullyFused+'/'+summary.total+'</div><div class="mt4">'+meter(100*summary.owned/summary.total,C.gold)+'</div><div class="small mt6">'+(summary.next?'Prochaine monture : '+esc(summary.next.name)+' · vaincre l’étage '+summary.next.floor:'Toutes les montures débloquées')+'</div><div class="tiny mt4" style="color:var(--goldLit)">'+summary.readyToFuse+' monture(s) prêtes à fusionner'+(summary.active?' · '+esc(summary.active.name)+' : '+esc(mountEffectLabelGO122(summary.active)):'')+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+mountStableOverviewGO127()+mountFiltersHTMLGO127()+(rows||'<div class="card mt8 mute small">Aucune monture dans ce filtre.</div>')+'</div>';
 }
 
 function raidContractPanelGO119(link){
