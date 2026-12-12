@@ -1,17 +1,19 @@
 let runeQuotePendingGO130=null;
 function showRuneFinishGO130(id){
- const target=id==="forge"||id==="tree"?{type:id}:typeof id==="string"&&id.startsWith("egg:")?{type:"egg",id:id.slice(4)}:null;
- const view=runeViewGO130(S),api=window.ShadowreachRuneEconomyGO129,q=view&&api.quote(view,target,Date.now());
- if(!q){toast("Aucune action active ou stock à vérifier");return;}
- runeQuotePendingGO130={target,end:q.end,plans:{}};
+ const target=rubyFinishTargetGO151(id),now=Date.now(),ruby=rubyFinishQuoteGO151(S,target,now);
+ if(!ruby){toast("Aucune action active");return;}
+ const view=runeViewGO130(S),api=window.ShadowreachRuneEconomyGO129,q=view&&api.quote(view,target,now);
+ runeQuotePendingGO130={target,end:ruby.end,ruby,plans:{}};
  let rows="";
  function row(key,label,payment,excess,affordable){
   runeQuotePendingGO130.plans[key]=payment;
   return '<div class="mt6">'+btn(label+" · surplus "+excess,{small:true,cls:"purple",act:"runePayGO130",arg:key,dis:!affordable})+'</div>';
  }
- if(q.best)rows+=row("best","Mélange conseillé : "+api.RUNES.filter(r=>q.best.payment[r.id]).map(r=>r.label+" × "+q.best.payment[r.id]).join(" + "),q.best.payment,q.best.excess,true);
- for(const c of q.choices)rows+=row(c.id,api.RUNES.find(r=>r.id===c.id).label+" × "+c.quantity,{[c.id]:c.quantity},c.excess,c.affordable);
- openModal('<div class="modalT">TERMINER AVEC DES RUNES</div><p>Coût actuel : '+q.required+' unités. Le surplus ne donne aucun point de guerre.</p><div>'+runeStockHTMLGO130()+'</div>'+rows+'<p class="mute tiny">Attendre reste gratuit. Valeurs expérimentales.</p>',"Runes");
+ if(q){
+  if(q.best)rows+=row("best","Mélange conseillé : "+api.RUNES.filter(r=>q.best.payment[r.id]).map(r=>r.label+" × "+q.best.payment[r.id]).join(" + "),q.best.payment,q.best.excess,true);
+  for(const c of q.choices)rows+=row(c.id,api.RUNES.find(r=>r.id===c.id).label+" × "+c.quantity,{[c.id]:c.quantity},c.excess,c.affordable);
+ }
+ openModal('<div class="modalT">TERMINER IMMÉDIATEMENT</div><p>Solde : '+fmt(S.gems)+' rubis · coût : '+ruby.cost+' rubis. 1 rubis par heure restante entamée (barème provisoire).</p>'+btn(ic("gem",14)+" Confirmer · "+ruby.cost+" rubis",{cls:"purple",act:"rubyFinishPayGO151",dis:!ruby.affordable})+(ruby.affordable?'':'<p class="mute tiny">Rubis insuffisants.</p>')+(q?'<details class="mt8"><summary>Utiliser mes runes existantes</summary><div>'+runeStockHTMLGO130()+'</div>'+rows+'</details>':'')+'<p class="mute tiny">Attendre reste gratuit. Récupère ensuite le résultat sans autre coût.</p>',"Fin immédiate");
 }
 
 // GLOBAL_BUGFIX_V41
@@ -1749,7 +1751,7 @@ function showTreeNode(id) {
     action = btn("Niveau maximum", { cls: "ghost", small: true, dis: true });
     note = "Ce bonus est entièrement débloqué.";
   } else if (busy) {
-    action = btn("Recherche en cours", { cls: "ghost", small: true, dis: true });
+    action = S.tree.activeEnd<=Date.now()?btn("Récupérer",{cls:"green",small:true,act:"collectResearch"}):runeFinishButtonGO130("tree");
     note = "Termine ou accélère cette recherche depuis l’Arbre.";
   } else if (!reqOk) {
     action = btn(ic("lock", 13) + "Verrouillé", { cls: "ghost", small: true, dis: true });
@@ -2373,6 +2375,13 @@ const ACT = {
   collectResearch: () => { collectResearch(); toast("Nœud débloqué !", true); },
   accel: ()=>toast("Les anciens accélérateurs sont retirés"),
   runeFinishGO130: (id)=>showRuneFinishGO130(id),
+  rubyFinishPayGO151: ()=>{
+    const p=runeQuotePendingGO130;runeQuotePendingGO130=null;
+    if(!p||!p.ruby)return;
+    const r=completeRubyFinishGO151(p.target,p.ruby,Date.now());
+    if(!r){closeModal();toast("Paiement non effectué : vérifie le coût, le solde ou la sauvegarde.");return;}
+    closeModal();render.__srForgeAction546=true;toast("Terminé · "+r.cost+" rubis",true);render();
+  },
   runePayGO130: (key)=>{
     const p=runeQuotePendingGO130;if(!p||!Object.prototype.hasOwnProperty.call(p.plans,key))return;
     runeQuotePendingGO130=null;
