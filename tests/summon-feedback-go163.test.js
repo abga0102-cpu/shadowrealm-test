@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'..','game-5.js'),'utf8');
+const code=src.slice(src.indexOf('function skillSummonPowerGainGO163'),src.indexOf('function summarizeSkillSummonsGO156'));
+const gain=new Function(code+';return skillSummonPowerGainGO163')();
+test('actual upgrade gains survive concatenated free and paid summons',()=>{const r={dup:true,leveled:true,globalPowerGain:42},fresh={dup:false,globalPowerGain:500},not={dup:true,leveled:false,globalPowerGain:200};const rest=[r];rest.levelUpPowerDelta=42;const concat=[fresh].concat(rest);assert.equal(concat.levelUpPowerDelta,undefined);assert.equal(gain(concat),42);assert.equal(gain([r,r]),84);assert.equal(gain([fresh,not]),0);assert.equal(gain([r,{dup:true,leveled:true,globalPowerGain:-1}]),42);assert.equal(gain([{dup:true,leveled:true,globalPowerGain:Infinity}]),0);assert.equal(gain(null),0);assert.equal(gain([]),0);assert.equal(gain([{dup:true,leveled:true,globalPowerGain:'25'}]),25);assert.equal(gain([null,r]),42);});
