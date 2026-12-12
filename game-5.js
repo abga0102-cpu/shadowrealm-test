@@ -2270,7 +2270,7 @@ const ACT = {
 
   // raids
   mountFilterGO127: (id) => {
-    if(route!=="montures"||!["all","owned","charge","armor","guard"].includes(id))return;
+    if(route!=="montures"||!["all","owned","locked","fusion","training","charge","armor","guard"].includes(id))return;
     mountFilterGO127=id;render();
   },
   mountSummonGO124: () => {
