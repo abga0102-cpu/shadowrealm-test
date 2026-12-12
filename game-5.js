@@ -250,7 +250,7 @@ function scrAscension() {
         (done ? '<div class="dim small mt6">Tu as atteint le palier maximum d\'Ascension.</div>'
         : !heroAscensionReadyGO121(S) ? '<div class="dim small mt6">Vaincs le boss de campagne de l’étage '+fmtInt(plan.floor)+' pour débloquer cette épreuve.</div><div class="mt8">'+meter(100*Math.min(plan.floor,heroCampaignFloorGO120(S))/plan.floor,C.gold,fmtInt(Math.min(plan.floor,heroCampaignFloorGO120(S)))+' / '+fmtInt(plan.floor))+'</div>'
         : '<div class="dim small mt6" style="line-height:1.55">Bats le Gardien, puis ascensionne :<br>' +
-            "· aucun reset de niveau ni d’équipement<br>· +<b>" + gems + "</b> gemmes et +2 runes mythiques<br>" +
+            "· aucun reset de niveau ni d’équipement<br>· +<b>" + gems + "</b> rubis et +2 runes mythiques<br>" +
             "· +2 clés par raid · taux <b>Divin</b> débloqués</div>" +
           '<div class="mt10">' + btn(ic("swords", 15) + "Tenter l'Épreuve", { cls: "purple", act: "startTrial" }) + "</div>") +
       "</div>" +
@@ -280,13 +280,13 @@ function scrBoutique() {
     color + '33,' + color + '0f);border-color:' + color + '80;box-shadow:0 0 11px ' + color + '3d">' + ic(icon, 16) + "</div>";
   return topbar("Boutique", '<span class="pill" data-act="resInfo" data-arg="gems" style="cursor:pointer;color:#FF9BC1;border-color:#FF4D8D">' + ic("gem", 11) + fmt(S.gems) + "</span>") +
     '<div class="pad mt6">' +
-      '<div class="sect" style="margin:0 0 9px">Gemmes</div>' +
+      '<div class="sect" style="margin:0 0 9px">Rubis</div>' +
       '<div class="row gap8">' + GEM_PACKS.map((p, i) =>
         '<div class="card frame flex1 center" style="padding:6px 5px">' + ic("gem", 19) +
         '<div class="bb" style="font-size:15px;margin:3px 0 5px;color:#FF9BC1">' + fmt(p.gems) + "</div>" +
         btn(p.price, { small: true, cls: "green", act: "buyPack" }) + "</div>").join("") + "</div>" +
-      '<div class="mute tiny mt6">Les Gemmes s\'obtiennent aussi via l\'Ascension (1000 / 1500 / 2000).</div>' +
-      '<div class="sect" style="margin:16px 0 9px">Dépenser tes Gemmes</div>' +
+      '<div class="mute tiny mt6">Les Rubis s\'obtiennent aussi via l\'Ascension (1000 / 1500 / 2000).</div>' +
+      '<div class="sect" style="margin:16px 0 9px">Dépenser tes Rubis</div>' +
       GEM_DEALS.map((d) =>
         '<div class="card mt6" style="padding:5px 8px"><div class="between"><div class="row gap10">' + medal(d.icon, d.color) +
         '<div class="b small">' + d.label + "</div></div>" +
@@ -2373,7 +2373,7 @@ const ACT = {
         openModal('<div class="center">' + ic("crown", 44) + "</div>" +
           '<div class="modalT mt6" style="color:var(--goldLit);text-shadow:0 2px 0 #000,0 0 20px #E8B44A99">ASCENSION !</div>' +
           '<div class="dim small center" style="margin-bottom:12px;line-height:1.55">Palier ' + S.ascension +
-          " atteint.<br>+" + ASCENSION_GEMS[Math.max(0, S.ascension - 1)] + " gemmes, +2 runes mythiques, +2 clés par raid.<br>" +
+          " atteint.<br>+" + ASCENSION_GEMS[Math.max(0, S.ascension - 1)] + " rubis, +2 runes mythiques, +2 clés par raid.<br>" +
           "Tes bonus permanents restent.</div>" +
           btn("Continuer", { cls: "green", act: "closeTrial" }), "Palier franchi");
       } else {
@@ -2399,7 +2399,7 @@ const ACT = {
       if (a === "acc60") grantRunesGO130(s,'a60',2);
       if (a === "minerai") s.minerai += 5000;
     });
-    toast(ok ? "Acheté !" : "Gemmes insuffisantes", ok);
+    toast(ok ? "Acheté !" : "Rubis insuffisantes", ok);
   },
 
   // event
