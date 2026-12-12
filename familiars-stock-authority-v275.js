@@ -33,7 +33,8 @@ function install(){
   }
   function stockPanel(stored){
     var summary=storedStockSummary(stored);
-    return '<div class="fam275Stock"><b>Œufs en stock · '+stored.length+'</b>'+
+    var used=eggsHatching(S).length,ready=eggsHatching(S).filter(function(e){return e.hatchEnd<=Date.now();}).length;
+    return '<div class="fam275Stock"><b>Œufs en stock · '+stored.length+'</b><div class="tiny mt4">Éclosions : '+used+'/'+S.eggSlots+(used>=S.eggSlots?' · '+(ready?'Récupère un œuf prêt pour libérer une place.':'Tous les emplacements sont occupés.'):' · Emplacement libre')+'</div>'+
       (summary.length?'<div class="fam275StockCounts">'+summary.map(function(row){
         var info=typeof RARITY!=='undefined'&&Object.prototype.hasOwnProperty.call(RARITY,row.rarity)?RARITY[row.rarity]:null;
         return '<span>'+esc(info?info.label:'Autre')+' <b>×'+row.count+'</b></span>';
