@@ -16,14 +16,14 @@ var BATCHES=[1,3,5,10],MAX_VISIBLE=5,KEEP_LIMIT=30,MAX_TRANSIENT=4,MAX_PENDING=1
 var STACK_START_X=34,STACK_STEP_X=24,STACK_START_Y=4,STACK_STEP_Y=1;
 var kept=[],pendingResults=[],suspendedKept=[],activeTransients=[],timers=new Set();
 var rootNode=null,stackNode=null,transientNode=null,overflowNode=null,toolNode=null,watchTimer=0,impactTimer=0,screenObserver=null,remountRAF=0;
-var RARITY_C={COMMUN:'#9aa7bb',PEU_COMMUN:'#48c77a',RARE:'#4aa3ff',EPIQUE:'#b15cf6',MYTHIQUE:'#ff7a45',ARTEFACT:'#43c98b',LEGENDAIRE:'#f1c75b',INFERNAL:'#e5484d',IMMORTEL:'#d96cff',DIVIN:'#f7b52e'};
+var RARITY_C={COMMUN:'#9aa7bb',PEU_COMMUN:'#48c77a',RARE:'#4aa3ff',EPIQUE:'#b15cf6',HEROIQUE:'#e9a1ff',MYTHIQUE:'#ff7a45',ARTEFACT:'#43c98b',LEGENDAIRE:'#f1c75b',INFERNAL:'#e5484d',IMMORTEL:'#d96cff',DIVIN:'#f7b52e'};
 var SLOT_IMG={weapon:'art/icons/arme.png',arme:'art/icons/arme.png',helmet:'art/icons/casque.png',casque:'art/icons/casque.png',armor:'art/icons/armure.png',armure:'art/icons/armure.png',gloves:'art/icons/gants.png',gants:'art/icons/gants.png',boots:'art/icons/bottes.png',bottes:'art/icons/bottes.png',necklace:'art/icons/accessoire.png',collier:'art/icons/accessoire.png',ring:'art/icons/accessoire.png',anneau:'art/icons/accessoire.png',belt:'art/icons/accessoire.png',ceinture:'art/icons/accessoire.png',accessory:'art/icons/accessoire.png',accessoire:'art/icons/accessoire.png'};
 var SLOT_LABEL={weapon:'Arme',arme:'Arme',helmet:'Casque',casque:'Casque',armor:'Armure',armure:'Armure',gloves:'Gants',gants:'Gants',boots:'Bottes',bottes:'Bottes',necklace:'Collier',collier:'Collier',ring:'Anneau',anneau:'Anneau',belt:'Ceinture',ceinture:'Ceinture',accessory:'Accessoire',accessoire:'Accessoire'};
 
 function batch(){var n=Math.floor(Number(S.forge.autoBatch)||1);return BATCHES.indexOf(n)>=0?n:1;}
 function persistBatch(n){n=Math.floor(Number(n)||1);if(BATCHES.indexOf(n)<0)n=1;S.forge.autoBatch=n;try{if(typeof saveNow==='function')saveNow();}catch(_){}try{if(typeof scheduleRender==='function')scheduleRender();}catch(_){} }
 function norm(v){return String(v==null?'':v).trim().toUpperCase().replace(/[ÉÈÊË]/g,'E').replace(/[ÀÂÄ]/g,'A').replace(/[ÙÛÜ]/g,'U').replace(/[ÎÏ]/g,'I').replace(/[ÔÖ]/g,'O').replace(/[^A-Z_]/g,'_');}
-function col(v){var k=norm(v);if(k==='PEU__COMMUN')k='PEU_COMMUN';return RARITY_C[k]||'#8fa3bf';}
+function col(v){var k=norm(v);if(k==='PEU__COMMUN')k='PEU_COMMUN';return (typeof RARITY!=='undefined'&&RARITY[k]&&RARITY[k].c)||RARITY_C[k]||'#8fa3bf';}
 function img(slot){return SLOT_IMG[String(slot||'').toLowerCase()]||'art/icons/accessoire.png';}
 function label(slot){return SLOT_LABEL[String(slot||'').toLowerCase()]||'Équipement';}
 function fmt2(v){var n=Number(v||0);if(!isFinite(n))return String(v||'');if(Math.abs(n)>=1000000)return(n/1000000).toFixed(n>=10000000?0:1)+'M';if(Math.abs(n)>=1000)return(n/1000).toFixed(n>=10000?0:1)+'K';return Math.round(n).toLocaleString('fr-FR');}
@@ -46,12 +46,29 @@ function scheduleRemount(){if(remountRAF||document.hidden)return;remountRAF=requ
 function startScreenObserver(){if(screenObserver||typeof MutationObserver!=='function')return;var sc=document.getElementById('screen');if(!sc)return;screenObserver=new MutationObserver(scheduleRemount);screenObserver.observe(sc,{childList:true,subtree:true});}
 function impactBatch(count){if(!mountRoot()||!toolNode||reduced)return;toolNode.classList.remove('impact','burst');void toolNode.offsetWidth;if(Number(count||0)>=5)toolNode.classList.add('burst');toolNode.classList.add('impact');if(impactTimer)clearTimeout(impactTimer);impactTimer=setTimeout(function(){impactTimer=0;if(toolNode){toolNode.classList.remove('impact','burst');syncTool();}},390);}
 function layoutStack(newNode){if(!stackNode)return;var total=kept.length,start=Math.max(0,total-MAX_VISIBLE),hidden=start;kept.forEach(function(entry,i){var show=i>=start;entry.node.hidden=!show;if(!show)return;var vi=i-start;entry.node.style.left=(STACK_START_X+vi*STACK_STEP_X)+'px';entry.node.style.top=(STACK_START_Y+vi*STACK_STEP_Y)+'px';entry.node.style.zIndex=String(vi+1);});if(overflowNode){overflowNode.hidden=hidden<=0;overflowNode.textContent=hidden>0?'+'+hidden:'';}if(newNode&&!reduced){newNode.classList.remove('join');void newNode.offsetWidth;newNode.classList.add('join');later(function(){if(newNode)newNode.classList.remove('join');},220);}}
-function stackCard(r){var d=document.createElement('div');d.className='srForgeStackCard273';d.style.setProperty('--r',col(r.rarity));d.title=label(r.slot)+' · '+String(r.rarity||'').replace(/_/g,' ');d.innerHTML='<img src="'+img(r.slot)+'" alt=""><span>'+String(r.rarity||'').replace(/_/g,' ').slice(0,3)+'</span>';return d;}
+/* GO176: use the same equipment artwork as the inventory, even for
+   recycled items whose weapon identity is only present in the roll result. */
+function forgeLootIconGO176(r,size,lookup,renderIcon,fallback){
+ if(!r)return '';
+ try{
+  var item=!r.recycled&&r.id&&lookup?lookup(r.id):null;
+  if(!item||item.slot!==r.slot||item.rarity!==r.rarity)item={slot:r.slot,rarity:r.rarity,weaponType:r.weaponType};
+  var html=renderIcon(r.slot,size,item);
+  if(typeof html==='string'&&html)return html;
+ }catch(_){}
+ return fallback(r.slot,size);
+}
+function lootIcon(r,size){
+ return forgeLootIconGO176(r,size,function(id){return (S.inventory||[]).find(function(it){return it&&it.id===id;})||Object.values(S.equipped||{}).find(function(it){return it&&it.id===id;});},
+  function(slot,n,item){return typeof slotIcon==='function'?slotIcon(slot,n,item):'';},
+  function(slot){return '<img src="'+img(slot)+'" alt="">';});
+}
+function stackCard(r){var d=document.createElement('div');d.className='srForgeStackCard273';d.style.setProperty('--r',col(r.rarity));d.title=label(r.slot)+' · '+String(r.rarity||'').replace(/_/g,' ');d.innerHTML=lootIcon(r,30)+'<span>'+String(r.rarity||'').replace(/_/g,' ').slice(0,3)+'</span>';return d;}
 function addKept(r,animate){if(!r||r.recycled||!mountRoot())return false;var node=stackCard(r);stackNode.appendChild(node);kept.push({data:r,node:node});if(kept.length>KEEP_LIMIT){var old=kept.shift();if(old&&old.node&&old.node.parentNode)old.node.remove();}layoutStack(animate===false?null:node);startWatch();return true;}
 function stashKept(r){if(!r||r.recycled)return;suspendedKept.push(r);if(suspendedKept.length>KEEP_LIMIT)suspendedKept.shift();}
 function restoreSuspended(){if(document.hidden||!reserve()||!suspendedKept.length)return;var arr=suspendedKept.splice(0);arr.forEach(function(r){addKept(r,false);});}
 function compactPending(){while(pendingResults.length>MAX_PENDING){var r=pendingResults.shift();if(r&&!r.recycled)addKept(r,false);}}
-function transientCard(r){var rec=!!r.recycled,d=document.createElement('div');d.className='srForgeTransientCard273 '+(rec?'recycled':'kept');d.style.setProperty('--r',col(r.rarity));var gains=(rec&&r.dust!=null?'<em>+'+fmt2(r.dust)+' poussière</em>':'')+(Number(r.gold)>0?'<em>+'+fmt2(r.gold)+' Or</em>':'');d.innerHTML='<div class="srForgeTransientIcon273"><img src="'+img(r.slot)+'" alt=""></div><div class="srForgeTransientText273"><b>'+label(r.slot)+'</b><small>'+String(r.rarity||'').replace(/_/g,' ')+(r.power!=null?' · '+fmt2(r.power):'')+'</small>'+gains+'</div>';return d;}
+function transientCard(r){var rec=!!r.recycled,d=document.createElement('div');d.className='srForgeTransientCard273 '+(rec?'recycled':'kept');d.style.setProperty('--r',col(r.rarity));var gains=(rec&&r.dust!=null?'<em>+'+fmt2(r.dust)+' poussière</em>':'')+(Number(r.gold)>0?'<em>+'+fmt2(r.gold)+' Or</em>':'');d.innerHTML='<div class="srForgeTransientIcon273">'+lootIcon(r,31)+'</div><div class="srForgeTransientText273"><b>'+label(r.slot)+'</b><small>'+String(r.rarity||'').replace(/_/g,' ')+(r.power!=null?' · '+fmt2(r.power):'')+'</small>'+gains+'</div>';return d;}
 function layoutTransients(){activeTransients.forEach(function(entry,i){entry.node.style.setProperty('--tx',(i*13)+'px');entry.node.style.setProperty('--ty',(i*1.5)+'px');entry.node.style.zIndex=String(20+i);});}
 function removeTransient(entry){var i=activeTransients.indexOf(entry);if(i>=0)activeTransients.splice(i,1);if(entry&&entry.node&&entry.node.parentNode)entry.node.remove();layoutTransients();pumpQueue();if(!needsFastWatch())stopWatch();}
 function startResult(r){if(document.hidden||!mountRoot())return false;var d=transientCard(r),entry={data:r,node:d};activeTransients.push(entry);transientNode.appendChild(d);layoutTransients();requestAnimationFrame(function(){requestAnimationFrame(function(){if(d.isConnected)d.classList.add('enter');});});if(r.recycled){later(function(){if(d.isConnected)d.classList.add('recycleOut');later(function(){removeTransient(entry);},reduced?110:400);},reduced?300:950);}else{later(function(){if(d.isConnected)d.classList.add('merge');later(function(){removeTransient(entry);addKept(r,true);},reduced?90:200);},reduced?160:520);}return true;}

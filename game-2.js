@@ -2365,12 +2365,12 @@ function forgeSummon(n) {
         item.srForgeRecycleGoldV547 = forgeGold;
         if (forgeKeeps(st, rar)) {
           st.inventory.push(item);
-          results.push({ rarity: rar, slot: item.slot, power: item.power, free: k > 0, gold: forgeGold });
+          results.push({ rarity: rar, slot: item.slot, weaponType: item.weaponType, power: item.power, free: k > 0, gold: forgeGold });
         } else {
           const dust = dustValue(st, item);
           st.poussiere += dust;
           st.gold += forgeGold;
-          results.push({ rarity: rar, slot: item.slot, power: item.power, free: k > 0,
+          results.push({ rarity: rar, slot: item.slot, weaponType: item.weaponType, power: item.power, free: k > 0,
             recycled: true, dust: dust, gold: forgeGold });
         }
       }
