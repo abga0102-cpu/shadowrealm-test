@@ -437,13 +437,13 @@ function scrParametres() {
         '</div><div class="divider"></div><div class="between"><span class="dim tiny">Version web · ' + APP_BUILD + '<br>Récompenses : ' + (window.__srFusionRewardsBuild||'ancien affichage') + ' / ' + (window.__srFusionClaimBuild||'ancien paiement') + '</span>' +
           btn("Forcer la mise à jour", { small: true, cls: "blue", act: "freshReload", style: "width:auto;padding:5px 10px" }) +
         "</div></div>") +
-      (SMOKE?fold("testTime", "Outils de test", '<div class="card"><div class="dim small" style="line-height:1.5">' +
+      (timerTestEnabledGO157()?fold("testTime", "Outils de test · simulation", '<div class="card"><div class="dim small" style="line-height:1.5">' +
         'Avance le temps de la partie sans attendre réellement. La Forge, les recherches, les œufs déjà en incubation, ' +
         'l\'Autonomie, les resets quotidiens et le compteur <b>Jour</b> suivent tous le même temps simulé.</div>' +
         '<div class="row gap6 mt10" style="flex-wrap:wrap">' +
           btn(ic("forward", 14) + "Simuler 9 h", { cls: "blue", small: true, act: "simulateTime", arg: "9", style: "width:auto;min-width:130px" }) +
           btn(ic("forward", 14) + "Simuler 1 jour", { cls: "blue", small: true, act: "simulateTime", arg: "24", style: "width:auto;min-width:130px" }) +
-        '</div><div class="mute tiny mt8">9 h s\'additionnent exactement au temps simulé. Le numéro de Jour ne change que lorsqu\'un vrai bloc de 24 h cumulé est franchi.</div></div>'):'') +
+        '</div><div class="mt10"><label for="srTestHoursGO157" class="small b">Durée personnalisée (1–24 h)</label><input id="srTestHoursGO157" type="range" min="1" max="24" value="3" step="1" style="width:100%" oninput="this.nextElementSibling.textContent=this.value+\' h\'"><output>3 h</output></div>'+btn("Simuler la durée choisie",{small:true,cls:"blue",act:"simulateCustomGO157"})+'<div class="mt8">'+btn(researchTimeRemainingGO157(S,Date.now())>0?"Terminer la recherche en cours · "+fmtTime(Math.ceil(researchTimeRemainingGO157(S,Date.now())/1000)):"Aucune recherche en cours",{small:true,cls:"green",act:"simulateResearchGO157",dis:!researchTimeRemainingGO157(S,Date.now())})+'</div><div class="mute tiny mt8">9 h s\'additionnent exactement au temps simulé. Le numéro de Jour ne change que lorsqu\'un vrai bloc de 24 h cumulé est franchi.</div></div>'):'') +
       fold("account", "Compte", '<div class="card"><div class="dim small" style="line-height:1.5">L\'app d\'origine gère un mode invité et ' +
         "« Continuer avec Google » via le backend Emergent, avec migration de progression. " +
         "Cette version est locale et anonyme.</div>" +
@@ -2246,7 +2246,7 @@ const ACT = {
     if (!r.length) { toast("Essence insuffisante"); return; }
     showEggSummonResult(r);
   },
-  startEgg: (a) => { if (startEgg(a)) toast("Œuf placé en éclosion", true); else toast("Aucun emplacement libre"); },
+  startEgg: (a) => { const reason=eggStartReasonGO157(S,a);if(reason){toast(reason);return;}if(startEgg(a))toast("Œuf placé en éclosion",true);else toast("Éclosion indisponible"); },
   collectEgg: (a) => { collectEgg(a); toast("Familier obtenu !", true); },
   fuse: (a) => {
     const r = fusePets(a);
@@ -2418,6 +2418,8 @@ const ACT = {
   recoverSave: () => { if (window.__srSaveRecoveryV341) window.__srSaveRecoveryV341.open(); },
   saveNow: () => { saveNow(); toast("Sauvegardé", true); },
   freshReload: () => forceFreshReload(),
+  simulateCustomGO157: () => { const el=document.getElementById("srTestHoursGO157"); const r=simulateTimeHours(Number(el&&el.value));toast(r.ok?"Simulation +"+r.hours+" h":"Simulation impossible",r.ok);render(); },
+  simulateResearchGO157: () => { const ok=simulateResearchGO157();toast(ok?"Recherche prête à récupérer":"Aucune recherche active ou sauvegarde indisponible",ok);render(); },
   simulateTime: (a) => {
     const r = simulateTimeHours(Number(a));
     toast(r.ok ? ("Simulation +" + (r.hours === 24 ? "1 jour" : r.hours + " h") + " · Jour " + r.day) : "Simulation impossible", r.ok);
