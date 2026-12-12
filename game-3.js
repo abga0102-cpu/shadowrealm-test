@@ -276,20 +276,42 @@ function heroHand(attacking) {
   const n = f.length || HERO_HAND.length - 1;
   return HERO_HAND[1 + Math.min(n - 1, Math.floor(p * n))] || HERO_HAND[0];
 }
+/* GO144: size the original premium axe artwork to its painted bounds and
+   attach the lower grip to the hand, not the centre of its transparent canvas.
+   Keep the old image until the premium asset is available. Visual only. */
+const AXE_GRIP_GO144=Object.freeze({
+ COMMUN:[83,328,340],PEU_COMMUN:[78,328,340],RARE:[93,328,340],
+ EPIQUE:[106,328,340],HEROIQUE:[104,328,340],MYTHIQUE:[110,324,330.88],
+ ARTEFACT:[118,319,318.54],LEGENDAIRE:[114,322,324.58],
+ IMMORTEL:[125,312,300.28],DIVIN:[128,316,310.46]
+});
+function combatWeaponVisualGO144(s,weapon,size){
+ const ranged=RANGED_IDS.includes(weapon),baseH=size*(ranged?0.70:0.64);
+ const item=s&&s.equipped&&s.equipped.arme,art=ASSETS["weapon_"+weapon];
+ const premium=weapon==="hache"&&premiumEquipmentArtGO140("arme",item);
+ const grip=premium&&AXE_GRIP_GO144[item.rarity];
+ if(grip){
+  preloadImg(premium);
+  if(imgReady(premium)){
+   const h=baseH*384/grip[2],w=h*256/384;
+   return {art:premium,h,w,gx:grip[0]/256,gy:grip[1]/384};
+  }
+ }
+ return {art,h:baseH,w:baseH*(WEAPON_ASPECT[weapon]||0.4),gx:0.5,gy:1};
+}
+
 function weaponHTML(weapon, color, attacking, t, size) {
-  const art = ASSETS["weapon_" + weapon];
+  const {art,h,w,gx,gy}=combatWeaponVisualGO144(S,weapon,size);
   const sway = Math.sin(t * 0.0034) * 2.5;
   if (!art) return staffHTML(color, attacking ? 55 : sway, size);
 
   const hand = heroHand(attacking);
   const ranged = RANGED_IDS.includes(weapon);
-  const h = size * (ranged ? 0.70 : 0.64);
-  const w = h * (WEAPON_ASPECT[weapon] || 0.4);
   const rot = hand.rot * (ranged ? 0.45 : 1) + (attacking ? 0 : sway);
   // the grip is the sprite's bottom centre, so plant that on the hand
-  return '<div style="position:absolute;left:' + (hand.x * size - w / 2).toFixed(1) +
-    "px;top:" + (hand.y * size - h).toFixed(1) + "px;width:" + w.toFixed(1) +
-    "px;height:" + h.toFixed(1) + "px;transform-origin:50% 100%;transform:rotate(" + rot.toFixed(1) +
+  return '<div class="srWeapon" style="position:absolute;left:' + (hand.x * size - w * gx).toFixed(1) +
+    "px;top:" + (hand.y * size - h * gy).toFixed(1) + "px;width:" + w.toFixed(1) +
+    "px;height:" + h.toFixed(1) + "px;transform-origin:"+(gx*100).toFixed(2)+"% "+(gy*100).toFixed(2)+"%;transform:rotate(" + rot.toFixed(1) +
     'deg)"><img src="' + art + '" style="width:100%;height:100%;object-fit:contain;display:block;' +
     "filter:drop-shadow(0 0 5px " + color + '99)"></div>';
 }
