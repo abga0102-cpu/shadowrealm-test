@@ -137,13 +137,12 @@
   }
 
   weaponHTML=function(weapon,color,attacking,t,size){
-    const art=ASSETS["weapon_"+weapon];
+    const {art,h,w,gx,gy}=combatWeaponVisualGO144(S,weapon,size);
     const left=attacking&&typeof combat!=="undefined"&&combat?Number(combat.heroAttacking||0):0;
     const p=attackP(left),ranged=RANGED_IDS.includes(weapon);
     const hand=attacking&&ranged?rangedHand(weapon,p):handForP(p);
     const walkSway=!attacking&&heroState.moving?Math.sin(heroState.phase*Math.PI*2)*1.6:Math.sin(t*0.0034)*1.0;
     if(!art)return staffHTML(color,attacking?45:walkSway,size);
-    const h=size*(ranged?0.70:0.64),w=h*(WEAPON_ASPECT[weapon]||0.4);
     let rot=Number(hand.rot||0),tx=0,ty=0,sx=1,sy=1;
     if(attacking){
       if(weapon==="arc"){
@@ -160,7 +159,7 @@
         rot=hand.rot+(q<0.43?-extra*(1-q/0.43):extra*strike*0.16);tx=strike*size*0.022;
       }
     }else rot=hand.rot*(ranged?0.45:1)+walkSway;
-    return '<div class="srWeapon" style="position:absolute;z-index:6;left:'+(hand.x*size-w/2+tx).toFixed(1)+'px;top:'+(hand.y*size-h+ty).toFixed(1)+'px;width:'+w.toFixed(1)+'px;height:'+h.toFixed(1)+'px;transform-origin:50% 100%;transform:rotate('+rot.toFixed(1)+'deg) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')"><img src="'+art+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px '+color+'99)"></div>';
+    return '<div class="srWeapon" style="position:absolute;z-index:6;left:'+(hand.x*size-w*gx+tx).toFixed(1)+'px;top:'+(hand.y*size-h*gy+ty).toFixed(1)+'px;width:'+w.toFixed(1)+'px;height:'+h.toFixed(1)+'px;transform-origin:'+(gx*100).toFixed(2)+'% '+(gy*100).toFixed(2)+'%;transform:rotate('+rot.toFixed(1)+'deg) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')"><img src="'+art+'" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px '+color+'99)"></div>';
   };
 
   if(typeof slashHTML==="function")slashHTML=function(attacking,size){
