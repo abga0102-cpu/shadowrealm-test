@@ -1049,9 +1049,9 @@ const RESOURCE_INFO = {
   gold:      { icon: "gold", c: "#F5C542", label: "Or", get: (s) => s.gold,
     desc: "Sert uniquement à payer les améliorations de Forge, le seul puits d'Or du jeu.",
     from: ["Étages — petite source régulière", "Raid Or — source principale", "Récolte automatique"] },
-  gems:      { icon: "gem", c: "#FF4D8D", label: "Gemmes", get: (s) => s.gems,
+  gems:      { icon: "gem", c: "#FF4D8D", label: "Rubis", get: (s) => s.gems,
     desc: "Monnaie premium : offres de la Boutique et emplacements d'Œuf supplémentaires.",
-    from: ["Boutique", "Paliers d'Ascension", "Événements"] },
+    from: ["Accomplissements : 1 rubis par récompense gratuite réclamée", "Paliers d’Ascension", "Bonus Premium concernés"] },
   minerai:   { icon: "minerai", c: "#4A90D9", label: "Minerai", get: (s) => s.minerai,
     desc: "Sert à forger de l'équipement.",
     from: ["Raid Minerai", "Récolte automatique"] },
@@ -1216,6 +1216,7 @@ function fmtRate(v) {
   if (v >= 100) return fmt(Math.round(v));
   return (Math.round(v * 10) / 10).toString().replace(".", ",");
 }
+function harvestHoursLabelGO147(hours){return Number(hours).toLocaleString("fr-FR",{maximumFractionDigits:2});}
 function harvestModalHTML() {
   const h = S.harvest, cap = harvestCapSeconds(S), eff = harvestEfficiency(S);
   const rates = harvestRates(S);
@@ -1233,14 +1234,14 @@ function harvestModalHTML() {
   return '<div class="between tiny b" style="margin-bottom:5px">' +
       '<span class="mute">Temps accumulé</span>' +
       '<span style="color:' + (full ? "var(--goldLit)" : "var(--textDim)") + '">' +
-        fmtDur(Math.floor(h.secs)) + " / " + afkCapHours(S) + "h</span></div>" +
+        fmtDur(Math.floor(h.secs)) + " / " + harvestHoursLabelGO147(afkCapHours(S)) + " h</span></div>" +
     '<div style="margin-bottom:10px">' + meter(pct, full ? C.gold : C.blue,
       full ? "Réserve pleine" : Math.round(pct) + "%") + "</div>" +
 
     '<div class="row gap6" style="margin-bottom:12px">' +
       '<div class="card flex1 center" style="padding:8px 6px">' +
         '<div class="mute tiny b">AUTONOMIE</div>' +
-        '<div class="bb" style="font-size:15px;color:var(--blueLit)">' + afkCapHours(S) + "h</div>" +
+        '<div class="bb" style="font-size:15px;color:var(--blueLit)">' + harvestHoursLabelGO147(afkCapHours(S)) + " h</div>" +
         '<div class="mute tiny">durée max de stockage</div></div>' +
       '<div class="card flex1 center" style="padding:8px 6px">' +
         '<div class="mute tiny b">EFFICACITÉ</div>' +
