@@ -300,6 +300,8 @@
     ".srEquipV410Enabled.srWalkPseudo169 .srEquipLegLeft{clip-path:polygon(0 var(--sr-split-top),var(--sr-left-end) var(--sr-split-top),var(--sr-left-end) 100%,0 100%);transform:var(--sr-flip) translate(var(--sr-lx),var(--sr-ly)) rotate(var(--sr-lr))}",
     ".srEquipV410Enabled.srWalkPseudo169 .srEquipLegRight{clip-path:polygon(var(--sr-right-start) var(--sr-split-top),100% var(--sr-split-top),100% 100%,var(--sr-right-start) 100%);transform:var(--sr-flip) translate(var(--sr-rx),var(--sr-ry)) rotate(var(--sr-rr))}",
     ".srEquipV410Enabled.srWalkPseudo169::before,.srEquipV410Enabled.srWalkPseudo169::after{content:none!important;display:none!important}",
+    /* Coarse-pointer devices use the full sprites; avoid forcing a GPU layer for every equipment image. */
+    "@media (pointer:coarse){.unit>img,.srEquipV410Enabled .srEquipLayer,.srEquipV410Enabled .srEquipLegHalf{will-change:auto!important}}",
     "@media (prefers-reduced-motion:reduce){.unit>img,.srWalkPseudo169::before,.srWalkPseudo169::after{will-change:auto}}"
   ].join("\n");
   document.head.appendChild(style);

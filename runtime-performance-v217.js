@@ -35,16 +35,19 @@ window.setInterval=function(fn,delay){
    remains independent; only visual DOM rebuilding is capped. */
 if(typeof window.drawArena==='function'){
   var inheritedDrawArena=window.drawArena;
-  var lastArenaDraw=0;
+  var lastArenaDraw=-Infinity,lastArenaNode=null,lastVisualCombat=null;
   var MOBILE_FRAME_MS=32; // ~31 FPS, enough for combat readability without 60 DOM rebuilds/s.
   window.drawArena=function(){
     try{
-      if(document.hidden)return;
-      if(typeof arenaEl==='undefined'||!arenaEl||!arenaEl.isConnected)return;
+      if(document.hidden||typeof arenaEl==='undefined'||!arenaEl||!arenaEl.isConnected){
+        lastArenaNode=null;lastVisualCombat=null;lastArenaDraw=-Infinity;return;
+      }
       if(MOBILE){
         var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
-        if(now-lastArenaDraw<MOBILE_FRAME_MS)return;
-        lastArenaDraw=now;
+        var currentCombat=typeof combat!=='undefined'?combat:null;
+        // Never delay the first paint after an arena or combat replacement.
+        if(lastArenaNode===arenaEl&&lastVisualCombat===currentCombat&&now-lastArenaDraw<MOBILE_FRAME_MS)return;
+        lastArenaNode=arenaEl;lastVisualCombat=currentCombat;lastArenaDraw=now;
       }
     }catch(_){}
     return inheritedDrawArena.apply(this,arguments);
