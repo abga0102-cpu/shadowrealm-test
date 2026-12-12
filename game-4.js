@@ -1009,6 +1009,20 @@ function scrCompetences() {
 }
 
 /* ---------------- FAMILIERS ---------------- */
+/* GO193: one collection pass per rarity, without altering pet identity or tie order. */
+function petCollectionGroupsGO193(pets){
+ const groups=Object.create(null);
+ for(const p of pets){if(!groups[p.rarity])groups[p.rarity]=[];groups[p.rarity].push(p);}
+ return groups;
+}
+function petGroupSummaryGO193(list,elementOf){
+ let best=null;const counts=Object.create(null);
+ for(const p of list){
+  if(!best||(p.level||0)>(best.level||0))best=p;
+  const id=elementOf(p).id;counts[id]=(counts[id]||0)+1;
+ }
+ return {best,counts};
+}
 function scrFamiliers() {
   const rates = getRates("pet", S.petMastery.level, S.ascension, starsOf(S, "pet"));
   const mreq = masteryReq(S.petMastery.level);
@@ -1040,8 +1054,7 @@ function scrFamiliers() {
       "</div></div>";
   }
 
-  const byRar = {};
-  S.pets.forEach((p) => { byRar[p.rarity] = (byRar[p.rarity] || []).concat([p]); });
+  const byRar = petCollectionGroupsGO193(S.pets);
 
   const ORANGE = "#FF7A3D";
   return topbar("Familiers", '<div class="row gap4"><span class="pill" data-act="resInfo" data-arg="essence" style="cursor:pointer;color:#FFC29B;border-color:' + ORANGE + '">' + ic("essence", 11) + fmt(S.essence) + '</span><span class="pill" data-act="resInfo" data-arg="apples" style="cursor:pointer;color:#A9E06F;border-color:#6FA83C">🍎 ' + fmt(S.apples || 0) + "</span></div>") +
@@ -1144,7 +1157,7 @@ function scrFamiliers() {
         const need = petFuseNeed(r);
         const isTop = PET_RARITY_ORDER.indexOf(r) >= PET_RARITY_ORDER.length - 1;
         const canFuse = need > 0 && list.length >= need;
-        const best = list.slice().sort((a, b) => (b.level || 0) - (a.level || 0))[0];
+        const group=petGroupSummaryGO193(list,petElement),best=group.best;
         const activeHere = list.some((p) => p.id === S.activePetId);
         return '<div class="itemRow" style="border-left-color:' + rc + ';flex-wrap:wrap">' +
           '<div class="imini" style="width:32px;height:32px;border-color:' + rc + '80;box-shadow:0 0 10px ' +
@@ -1159,7 +1172,7 @@ function scrFamiliers() {
             " · niv. " + (best.level || 0) + "/" + petMaxLevel(r) + "</div>" : "") +
           '<div class="row gap4 mt6" style="flex-wrap:wrap">' +
             PET_ELEMENTS.map((el) => {
-              const cnt = list.filter((p) => petElement(p).id === el.id).length;
+              const cnt = group.counts[el.id]||0;
               return cnt ? '<span class="tag" style="color:' + el.c + ";border-color:" + el.c +
                 '66">' + ic(el.icon, 9) + el.label + " ×" + cnt + "</span>" : "";
             }).join("") + "</div>" +
