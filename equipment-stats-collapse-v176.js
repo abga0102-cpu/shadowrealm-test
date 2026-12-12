@@ -19,6 +19,10 @@ window.__srEquipmentDisplayV450={
  freshHasSuffix:false,
  canonicalRenderer:true
 };
+/* GO187: native-like keyboard activation for the visual disclosure. */
+function statsActivationGO187(e){
+ return e.type==='click'||(e.type==='keydown'&&!e.repeat&&(e.key==='Enter'||e.key===' '));
+}
 function apply(){
   if(typeof route!=='undefined'&&route!=='equipement'&&route!=='personnage'&&route!=='inventaire')return;
   var root=document.getElementById('screen');if(!root)return;
@@ -26,13 +30,15 @@ function apply(){
   var title=sections.find(function(el){return textOf(el).indexOf('statistiques de combat')!==-1;});
   if(!title||title.getAttribute('data-stats-v176')==='1')return;
   var card=title.nextElementSibling;if(!card||!card.classList.contains('card'))return;
-  title.setAttribute('data-stats-v176','1');title.style.cursor='pointer';title.style.display='flex';title.style.alignItems='center';title.style.justifyContent='space-between';title.style.gap='8px';
-  var action=document.createElement('span');action.className='pill';action.style.cursor='pointer';action.style.flex='0 0 auto';action.style.color='var(--cyanLit,#8FEFF4)';action.style.borderColor='var(--cyan,#3FCFD6)';title.appendChild(action);
+  title.setAttribute('data-stats-v176','1');title.setAttribute('role','button');title.tabIndex=0;title.style.cursor='pointer';title.style.display='flex';title.style.alignItems='center';title.style.justifyContent='space-between';title.style.gap='8px';
+  var action=document.createElement('span');action.className='pill';action.style.cursor='pointer';action.style.flex='0 0 auto';action.style.color='var(--cyanLit,#8FEFF4)';action.style.borderColor='var(--cyan,#3FCFD6)';action.setAttribute('aria-hidden','true');title.appendChild(action);
   function sync(open){card.style.display=open?'':'none';action.textContent=open?'Masquer ▲':'Afficher ▼';title.setAttribute('aria-expanded',open?'true':'false');}
   var nativeMore=card.querySelector('.equipStatsMore');
   if(nativeMore&&typeof equipmentUiStateV439!=='undefined') nativeMore.open=!!equipmentUiStateV439.statsMoreOpen;
   sync(pref());
-  title.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var open=card.style.display==='none';setPref(open);sync(open);});
+  function toggle(e){if(!statsActivationGO187(e))return;e.preventDefault();e.stopPropagation();var open=card.style.display==='none';setPref(open);sync(open);}
+  title.addEventListener('click',toggle);
+  title.addEventListener('keydown',toggle);
 }
 var scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(function(){scheduled=false;apply();});}
 new MutationObserver(schedule).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
