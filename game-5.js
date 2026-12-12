@@ -2251,7 +2251,7 @@ const ACT = {
   pickInventoryRarityGO190: () => { if(route==='equipement')showInventoryRarityGO190(); },
   setInventoryRarityGO190: (a) => { if(route!=='equipement'||!validInventoryRarityGO190(a,EQUIP_RARITY_ORDER))return; if(a!==equipRarityFilterGO190){equipRarityFilterGO190=a;recycleSelectedIds.clear();}closeModal();render(); },
   selectVisibleRecycle: () => { if(!recycleSelectMode)return; const list=visibleInventoryGO190(S.inventory,invFilter,route==='equipement'?equipRarityFilterGO190:'ALL'); list.forEach(x=>recycleSelectedIds.add(x.id)); render(); },
-  askRecycleSelected: () => askRecycleIds(Array.from(recycleSelectedIds),'Recycler la sélection'),
+  askRecycleSelected: () => { if(!recycleSelectMode)return; askRecycleIds(selectedRecycleItems().map(it=>it.id),'Recycler la sélection'); },
   doRecycleSelected: (a) => { const ids=String(a||'').split(',').filter(Boolean); const r=recycleItemsByIds(ids); recycleSelectedIds.clear(); recycleSelectMode=false; recycleSlots.clear(); closeModal(); toast(r.n?r.n+' objet'+(r.n>1?'s':'')+' recyclé'+(r.n>1?'s':'')+' · +'+fmt(r.dust)+' poussière':'Rien à recycler',!!r.n); render(); },
   recycleSlotsPicker: () => { recycleSlots.clear(); showRecycleSlotsPicker(); },
   toggleRecycleSlot: (a) => { recycleSlots.has(a)?recycleSlots.delete(a):recycleSlots.add(a); showRecycleSlotsPicker(); },
