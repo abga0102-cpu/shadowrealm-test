@@ -2758,10 +2758,20 @@ function summonEgg(n) {
   });
   return results;
 }
+function eggCollectReasonGO165(s,id,now){
+ const egg=eggByActionIdGO157(s,id);
+ if(!egg)return "Œuf introuvable ou identifiant en double";
+ if(!eggIsHatching(egg))return "Cet œuf n’est pas encore en éclosion";
+ if(!Number.isFinite(Number(egg.hatchEnd)))return "Durée d’éclosion invalide";
+ if(now<Number(egg.hatchEnd))return "Éclosion encore en cours";
+ return null;
+}
 function collectEgg(id) {
+  if(eggCollectReasonGO165(S,id,Date.now()))return false;
+  let collected=false;
   update((s) => {
     const egg = eggByActionIdGO157(s,id);
-    if (!egg || !eggIsHatching(egg) || Date.now() < egg.hatchEnd) return;
+    if (!egg || eggCollectReasonGO165(s,id,Date.now())) return;
     s.eggs = s.eggs.filter((e) => e !== egg);
     const pet = { id: rid(), rarity: egg.rarity, level: 0, applesInvested: 0,
       species: egg.species || randSpecies(), element: egg.element || randElement(),
@@ -2769,8 +2779,10 @@ function collectEgg(id) {
     s.pets.push(pet);
     if (!s.activePetId) s.activePetId = pet.id;
     s.eventProgress.hatch = (s.eventProgress.hatch || 0) + 1;
+    collected=true;
     // slot is now free; stored eggs remain waiting for a manual choice
   });
+  return collected;
 }
 /* Fusion is instant. The most advanced familiar is the core: its level,
    species and element survive. Only the required extra copies are consumed,
