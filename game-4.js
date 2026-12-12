@@ -897,6 +897,19 @@ function skillBuildWorkshopHTMLGO115(){
 }
 
 function skillModeLabelGO155(auto){return auto?'Mode automatique : les compétences disponibles se déclenchent seules.':'Mode manuel : touche une compétence disponible dans la barre de combat pour la lancer.';}
+function skillCollectionOrderGO158(defs,state){
+ const slots=Array.isArray(state.skillSlots)?state.skillSlots:[];
+ const owned=state.skills||{};
+ const rank=d=>owned[d.id]?(slots.includes(d.id)?0:1):2;
+ return defs.slice().sort((a,b)=>rank(a)-rank(b)||RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity));
+}
+function skillCollectionProgressGO158(sk){
+ if(!sk)return null;
+ const level=Number(sk.level)||1;
+ if(level>=RULES.SKILL_MAX_LEVEL)return {max:true,count:0,need:0,pct:100};
+ const need=skillDupesNeeded(level),count=Math.max(0,Number(sk.count)||0);
+ return {max:false,count,need,pct:need>0?Math.min(100,100*count/need):0};
+}
 function scrCompetences() {
   const rates = getRates("skill", S.skillMastery.level, S.ascension, starsOf(S, "skill"));
   const mreq = masteryReq(S.skillMastery.level);
@@ -949,17 +962,20 @@ function scrCompetences() {
           (k === "ALL" ? "Tout" : SKILL_CATS[k].label) +
           '<b style="opacity:.6;font-weight:700"> ' + have + "/" + inCat.length + "</b></span>";
       }).join("") + "</div>" +
-      '<div class="skGrid mt6">' + SKILL_DEFS
-        .filter((d) => skillFilter === "ALL" || d.cat === skillFilter)
+      '<div class="skGrid srSkillCollectionGO158 mt6">' + skillCollectionOrderGO158(SKILL_DEFS
+        .filter((d) => skillFilter === "ALL" || d.cat === skillFilter),S)
         .map((def) => {
           const sk = S.skills[def.id];
           const rc = RARITY[def.rarity].c;
           const equipped = sk && S.skillSlots.includes(def.id);
+          const progress=skillCollectionProgressGO158(sk);
           return '<div class="skTile' + (sk ? "" : " locked") + '" data-act="skillCard" data-arg="' + def.id +
             '" title="' + esc(def.name) + " · " + RARITY[def.rarity].label + '" style="border-color:' + rc + (sk ? ";box-shadow:inset 0 1px 0 #ffffff1a,0 0 9px " + rc + "44" : "") + '">' +
             (equipped ? '<div class="skEq"></div>' : "") +
             '<div style="color:' + def.color + '">' + ic(def.icon, 20) + "</div>" +
             '<div class="skNm" style="color:' + (sk ? "var(--text)" : "var(--textMute)") + '">' + def.name + "</div>" +
+            '<small class="srSkillRarityGO158" style="color:'+rc+'">'+esc(RARITY[def.rarity].label)+'</small>'+
+            (progress?'<div class="srSkillProgressGO158"><i style="width:'+progress.pct+'%;background:'+rc+'"></i></div><small class="srSkillCountGO158">'+(progress.max?'MAX':progress.count+'/'+progress.need)+'</small>':'<small class="srSkillCountGO158">À découvrir</small>')+
             (sk ? '<span class="skLv">' + sk.level + "</span>" : "") +
             "</div>";
         }).join("") + "</div>" +
