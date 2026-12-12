@@ -578,6 +578,21 @@ function patchArenaNodeGO141(old,fresh){
   for(const attr of Array.from(old.attributes))if(!fresh.hasAttribute(attr.name))old.removeAttribute(attr.name);
   for(const attr of Array.from(fresh.attributes))if(old.getAttribute(attr.name)!==attr.value)old.setAttribute(attr.name,attr.value);
 }
+/* GO145: patch simple permanent combat decorations in place; effects with
+   variable structures retain their existing render path. */
+function stableDecorationGO145(live,fresh){
+  const cls=fresh.getAttribute("class");
+  if(!["ushadow","aura","hpMini","hpMini foe","foeTag"].includes(cls))return fresh;
+  const old=Array.from(live.children).find(n=>n.tagName===fresh.tagName&&n.getAttribute("class")===cls);
+  if(!old)return fresh;
+  if(cls==="hpMini"||cls==="hpMini foe"){
+    if(old.children.length!==1||fresh.children.length!==1||old.children[0].tagName!=="I"||fresh.children[0].tagName!=="I")return fresh;
+    patchArenaNodeGO141(old.children[0],fresh.children[0]);
+  }else if(old.children.length||fresh.children.length)return fresh;
+  else if(old.textContent!==fresh.textContent)old.textContent=fresh.textContent;
+  patchArenaNodeGO141(old,fresh);
+  return old;
+}
 function reconcileArenaGO141(layer,html){
   const template=document.createElement("template");template.innerHTML=html;
   const old=Array.from(layer.children),fighters=new Map(old.filter(n=>n.hasAttribute("data-fighter-go141")).map(n=>[n.getAttribute("data-fighter-go141"),n]));
@@ -597,7 +612,7 @@ function reconcileArenaGO141(layer,html){
     const existingWeapon=live.querySelector(":scope > .srWeapon"),freshWeapon=fresh.querySelector(":scope > .srWeapon");
     const weaponImg=existingWeapon&&existingWeapon.querySelector("img"),nextWeaponImg=freshWeapon&&freshWeapon.querySelector("img");
     const keepWeapon=weaponImg&&nextWeaponImg&&weaponImg.getAttribute("src")===nextWeaponImg.getAttribute("src");
-    const children=Array.from(fresh.children).map(n=>n===target?image:keepWeapon&&n===freshWeapon?existingWeapon:n);
+    const children=Array.from(fresh.children).map(n=>n===target?image:keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
     if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
     const keep=new Set(children);
     for(const n of Array.from(live.children))if(!keep.has(n))n.remove();
