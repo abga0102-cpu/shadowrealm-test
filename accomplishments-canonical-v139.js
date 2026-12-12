@@ -82,7 +82,7 @@ var ITEMS={
 };
 var PREMIUM_TEXT={
  fusion50:'10 000 Or',fusion150:'20 000 Or',fusion250:'30 000 Or',fusion350:'40 000 Or',fusion500:'60 000 Or',fusion1000:'120 000 Or',fusion1500:'200 000 Or',
- fusion2500:'1 Gemme',fusion5000:'1 Gemme',fusion7500:'2 Gemmes',fusion10000:'2 Gemmes',fusion12500:'3 Gemmes',fusion15000:'3 Gemmes',fusion17500:'5 Gemmes',
+ fusion2500:'1 rubis',fusion5000:'1 rubis',fusion7500:'2 rubis',fusion10000:'2 rubis',fusion12500:'3 rubis',fusion15000:'3 rubis',fusion17500:'5 rubis',
  raid10:'2 500 Or',raid20:'10 Pièces Communes',raid50:'5 Pièces Rares + 250 Essences',raid150:'250 000 Or + 250 Étincelles + 250 Essences + 10 Pièces Rares',
  floor25:'100 Essences',floor50:'750 Minerais + 2 500 Or',floor75:'200 Étincelles + 10 Pièces Communes',floor100:'200 Étincelles + 200 Essences + 10 Pièces Communes',floor150:'250 Étincelles + 250 Essences + 5 Pièces Rares',floor200:'300 Étincelles + 300 Essences + 5 Pièces Rares',floor250:'350 Étincelles + 350 Essences + 3 Pièces Épiques',floor300:'400 Étincelles + 400 Essences + 4 Pièces Épiques',floor350:'500 Étincelles + 500 Essences + 3 Pièces Mythiques',floor400:'750 Étincelles + 750 Essences + 5 Pièces Mythiques'
 };
@@ -193,7 +193,7 @@ function installStyles(){
 }
 
 function freeAction(x,done){if(claimed(x[0]))return '<span class="achState done">Récupéré</span>';if(!done)return '<span class="achState">En cours</span>';if(x[4]==='choice')return '<div style="display:grid;gap:4px"><button class="btn sm" data-ach="'+x[0]+'" data-ach-choice="eclat">+500 Étincelles</button><button class="btn sm" data-ach="'+x[0]+'" data-ach-choice="essence">+500 Essences</button></div>';return '<button class="btn sm" data-ach="'+x[0]+'" data-primary="true">Récupérer</button>';}
-function premiumAction(cat,x,done){if(cat==='Forge')return '<span class="achState locked">Or uniquement</span>';if(!premiumOwned())return '<span class="achState locked">Premium</span>';if(premiumClaimed(x[0]))return '<span class="achState done">Récupéré</span>';if(!done)return '<span class="achState">En cours</span>';return '<button class="btn sm" data-ach-premium="'+x[0]+'" data-primary="true">Récupérer</button>';}
+function premiumAction(cat,x,done){if(cat==='Forge')return '<span class="achState locked">Sans bonus Premium</span>';if(!premiumOwned())return '<span class="achState locked">Premium</span>';if(premiumClaimed(x[0]))return '<span class="achState done">Récupéré</span>';if(!done)return '<span class="achState">En cours</span>';return '<button class="btn sm" data-ach-premium="'+x[0]+'" data-primary="true">Récupérer</button>';}
 function rewardState(cat,x){var done=itemDone(cat,x);return claimableFor(cat,x,done)?'claimable':fullyClaimedFor(cat,x,done)?'claimed':done?'done':'progress';}
 function filterMatch(cat,x){return activeRewardFilter==='all'||rewardState(cat,x)===activeRewardFilter;}
 function row(cat,x){
@@ -202,7 +202,7 @@ function row(cat,x){
  var cls='achPassRow achRow'+(done?'Done466':'Progress466')+(claimable?' achRowClaimable466':'')+(allClaimed?' achRowClaimed466':'');
  return '<div class="'+cls+'" data-ach-id="'+escText(x[0])+'" data-ach-state="'+(claimable?'claimable':allClaimed?'claimed':done?'done':'progress')+'"'+(cat==='Etages'?' data-ach-floors-v138="1" data-ach-floors-v137-safe="1"':'')+'>'+
   '<div class="achObjective"><div class="achObjectiveHead466"><span class="achObjectiveMark466" aria-hidden="true">'+(done?'✓':'◆')+'</span><div class="achObjectiveCopy466"><b>'+escText(x[2])+'</b><small>'+escText(p.label)+'</small></div></div><div class="achObjectiveProgress466" aria-hidden="true"><i style="width:'+p.pct+'%"></i></div></div>'+
-  '<div class="achReward"><div class="achRewardText">'+escText(x[3])+'</div>'+freeAction(x,done)+'</div>'+
+  '<div class="achReward"><div class="achRewardText">'+escText(x[3]+' + 1 rubis')+'</div>'+freeAction(x,done)+'</div>'+
   '<div class="achReward premium"><div class="achRewardText">'+escText(premiumText)+'</div>'+premiumAction(cat,x,done)+'</div></div>';
 }
 function laneHead(){return '<div class="achLaneHead"><span>Objectif</span><span>Gratuit</span><span>Premium</span></div>';}
@@ -219,7 +219,7 @@ function titleSection(){
 }
 function hero(){
  var p=allProgress(),pct=Math.max(0,Math.min(100,Math.round(p.done/Math.max(1,p.total)*100))),premium=premiumOwned();
- return '<div class="achPassHero" data-ach-overview-v135="1"><div class="achPassTop"><div><div class="achPassKicker">PROGRESSION</div><div class="achPassTitle">Pass Progression</div><div class="achPassSub">Progresse dans les étages et complète des défis pour récupérer tes récompenses.</div></div><button type="button" class="achPassPrice" data-ach-premium-info="1">'+(premium?'Premium actif':'Premium · 9,99 €')+'<small>'+(premium?'Bonus débloqués':'Récompenses bonus')+'</small></button></div>'+
+ return '<div class="achPassHero" data-ach-overview-v135="1"><div class="achPassTop"><div><div class="achPassKicker">PROGRESSION</div><div class="achPassTitle">Pass Progression</div><div class="achPassSub">Chaque nouvel accomplissement réclamé rapporte 1 rubis, en plus de sa récompense habituelle.</div></div><button type="button" class="achPassPrice" data-ach-premium-info="1">'+(premium?'Premium actif':'Premium · 9,99 €')+'<small>'+(premium?'Bonus débloqués':'Récompenses bonus')+'</small></button></div>'+
  '<div class="achPassMeter"><i style="width:'+pct+'%"></i></div><div class="achPassMeta"><span>'+p.done+' / '+p.total+' accomplissements</span><span>'+pct+'%</span></div>'+
  '<div class="achHeroStats466"><div class="achHeroStat466"><span>Terminés</span><b>'+p.done+'/'+p.total+'</b></div><div class="achHeroStat466 '+(p.claimable?'claimable':'')+'"><span>À réclamer</span><b>'+p.claimable+'</b></div></div></div>';
 }
@@ -272,7 +272,7 @@ function installProgressEntry(){
 function reconcileFusionLabels512(){
  try{
   var root=document.querySelector('.srAch139');if(!root)return;
-  [['fusion1000','5 000 Minéraux'],['fusion1500','10 000 Minéraux']].forEach(function(pair){
+  [['fusion1000','5 000 Minéraux + 1 rubis'],['fusion1500','10 000 Minéraux + 1 rubis']].forEach(function(pair){
    var row=root.querySelector('[data-ach-id="'+pair[0]+'"]');
    if(!row)return;
    var free=row.querySelector('.achReward:not(.premium) .achRewardText');
