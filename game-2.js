@@ -2918,7 +2918,8 @@ function rubyFinishQuoteGO151(s,target,now){
  const timer=rubyTimerGO151(s,target);
  if(!timer||!Number.isSafeInteger(now)||now<1)return null;
  const end=timer.owner[timer.key];
- if(!Number.isSafeInteger(end)||end<=now)return null;
+ // Hatch and research speed multipliers can produce fractional millisecond deadlines.
+ if(!Number.isFinite(end)||end>Number.MAX_SAFE_INTEGER||end<=now)return null;
  const cost=Math.ceil((end-now)/RUBY_FINISH_MS_GO151);
  return {end,identity:timer.identity,cost,affordable:Number.isSafeInteger(s.gems)&&s.gems>=cost};
 }
