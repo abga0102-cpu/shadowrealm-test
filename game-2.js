@@ -45,6 +45,8 @@ async function checkForFreshBuild(force) {
 function persistBeforeReloadGO160(){
  if(SMOKE||saveLoadGuardV430.blocked)return false;
  try{
+  // Pay pending campaign rewards before the persistence check.
+  if(typeof flushRewards==="function")flushRewards();
   if(saveNow()!==true)return false;
   const raw=localStorage.getItem(SAVE_KEY);
   return typeof raw==="string"&&raw===JSON.stringify(S);
@@ -100,7 +102,7 @@ function hasLocalRecoveryV430() {
   // Any nonempty recovery bytes are evidence of an existing profile, even if
   // a damaged slot needs manual inspection. Never let it become a new game.
   const protectedKeys = new Set([SAVE_RESCUE_KEY, "shadowreach.save.best.v433",
-    "shadowreach.save.preimport.v207", "shadowreach.save.preimport.go138"]);
+    "shadowreach.save.preimport.v207", "shadowreach.save.preimport.go138", "shadowreach.save.pretest.go157"]);
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i) || "";
     if (protectedKeys.has(key) || key.indexOf(SAVE_BACKUP_PREFIX) === 0 || key.indexOf("shadowreach.save.preimport.go139") === 0) {
