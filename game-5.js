@@ -1894,6 +1894,13 @@ function showEggSummonResult(results) {
 }
 
 /* GO156: group duplicate summons for display only; never change inventory. */
+/* GO163: the starter's free roll is concatenated with paid rolls, which
+   drops the custom array property. Read actual upgrade results instead. */
+function skillSummonPowerGainGO163(results){
+ if(!Array.isArray(results))return 0;
+ const gains=results.filter(r=>r&&r.dup&&r.leveled).map(r=>Number(r.globalPowerGain));
+ return gains.reduce((sum,g)=>sum+(Number.isFinite(g)&&g>0?g:0),0);
+}
 function summarizeSkillSummonsGO156(results){
  const rows=new Map();
  for(const r of results||[]){
@@ -1917,7 +1924,7 @@ function showSkillResult(res) {
   const def=SKILL_BY_ID[r.id],rar=RARITY[r.rarity],col=rar?rar.c:"#aeb9ce",cat=def?SKILL_CATS[def.cat]:null;
   const type=r.upgrades?"upgrade":r.isNew?"new":"duplicate";
   const progress=r.need>0?'<div class="srSummonProgressGO156" role="progressbar" aria-label="Doublons" aria-valuenow="'+r.count+'" aria-valuemax="'+r.need+'" aria-valuemin="0"><i style="width:'+Math.min(100,Math.max(0,100*r.count/r.need))+'%"></i></div><small>'+r.count+' / '+r.need+' doublons</small>':r.need===0?'<small>Niveau maximum</small>':'';
-  return '<article class="resItem srSummonCardGO156" data-summon-kind="'+type+'" style="--rc:'+col+';--delay:'+Math.min(i*65,390)+'ms"><div class="srSummonIconGO156">'+ic(def?def.icon:"sparkle",30)+'</div><div class="srSummonBodyGO156"><div class="srSummonNameGO156">'+esc(def?def.name:r.id)+' <span>×'+r.rolls+'</span></div><small>'+esc(rar?rar.label:r.rarity||"")+(cat?' · '+esc(cat.label):'')+'</small><div class="srSummonLevelGO156">'+(r.upgrades?'Niv. '+r.firstLevel+' → '+r.lastLevel:r.isNew?'Nouvelle compétence · Niv. 1':'Niv. '+r.lastLevel)+'</div>'+progress+(r.power>0?'<small class="srSummonGainGO156">+'+fmt(r.power)+' puissance globale</small>':'')+'</div><span class="srSummonBadgeGO156">'+(r.upgrades?'+'+r.upgrades+' NIV.':r.isNew?'NOUVEAU':'DOUBLON')+'</span></article>';
+  return '<article class="resItem srSummonCardGO156" data-summon-kind="'+type+'" data-summon-rarity="'+esc(r.rarity||"")+'" style="--rc:'+col+';--delay:'+Math.min(i*65,390)+'ms"><div class="srSummonIconGO156">'+ic(def?def.icon:"sparkle",30)+'</div><div class="srSummonBodyGO156"><div class="srSummonNameGO156">'+esc(def?def.name:r.id)+' <span>×'+r.rolls+'</span></div><small>'+esc(rar?rar.label:r.rarity||"")+(cat?' · '+esc(cat.label):'')+'</small><div class="srSummonLevelGO156">'+(r.upgrades?'Niv. '+r.firstLevel+' → '+r.lastLevel:r.isNew?'Nouvelle compétence · Niv. 1':'Niv. '+r.lastLevel)+'</div>'+progress+(r.power>0?'<small class="srSummonGainGO156">+'+fmt(r.power)+' puissance globale</small>':'')+'</div><span class="srSummonBadgeGO156">'+(r.upgrades?'+'+r.upgrades+' NIV.':r.isNew?'NOUVEAU':'DOUBLON')+'</span></article>';
  };
  openModal('<section class="srSummonGO156"><div class="center">'+ic("sparkle",32)+'</div><div class="modalT">INVOCATION</div><div class="srSummonSummaryGO156"><b>'+res.length+' obtenue'+(res.length>1?'s':'')+'</b><b>'+news+' nouvelle'+(news>1?'s':'')+'</b><b>'+ups+' niveau'+(ups>1?'x':'')+' gagné'+(ups>1?'s':'')+'</b></div>'+(totalPower>0?'<div class="srSummonTotalGO156">+'+fmt(totalPower)+' puissance globale</div>':'')+'<div class="resGrid srSummonListGO156">'+rows.map(card).join("")+'</div>'+btn("Continuer",{cls:"purple",act:"closeModal"})+'</section>',"Résultat d’invocation");
 }
@@ -2239,9 +2246,8 @@ const ACT = {
     const r = summonSkill(parseInt(a, 10));
     if (!r.length) { toast("Éclats insuffisants"); return; }
     showSkillResult(r);
-    if (Number(r.levelUpPowerDelta) > 0) {
-      queuePowerDelta(Number(r.levelUpPowerDelta));
-    }
+    const gain=skillSummonPowerGainGO163(r);
+    if(gain>0)queuePowerDelta(gain);
   },
   skillSlot: (a) => showSkillSlotPicker(parseInt(a, 10)),
   setSkill: (a, b) => {
