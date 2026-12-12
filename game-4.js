@@ -1162,8 +1162,16 @@ function mountStableOverviewGO127(){
   return '<div class="row gap6 mt6">'+(m?mountPortraitGO127(m,42):'')+'<div class="flex1"><b class="small">'+labels[role]+'</b><div class="tiny mute">'+(m?esc(m.name)+' · '+esc(mountEffectLabelGO122(m)):"Aucune monture acquise")+'</div></div></div>';
  }).join("")+'</div>';
 }
+function mountMatchesFilterGO144(s,def,filter){
+ const m=mountInfoGO122(s,def.id);
+ if(!m)return false;
+ return filter==="all"||(filter==="owned"&&m.owned)||(filter==="locked"&&!m.owned)||
+   (filter==="fusion"&&m.owned&&m.copies>=MOUNT_FUSION_COST_GO124&&m.stars<MOUNT_STAR_CAP_GO124)||
+   (filter==="training"&&m.owned&&m.next!==null)||m.role===filter;
+}
+
 function mountFiltersHTMLGO127(){
- const filters=[["all","Toutes"],["owned","Acquises"],["charge","Attaque"],["armor","Défense"],["guard","Tactique"]];
+ const filters=[["all","Toutes"],["owned","Acquises"],["locked","À débloquer"],["fusion","Fusion disponible"],["training","À maîtriser"],["charge","Attaque"],["armor","Défense"],["guard","Tactique"]];
  return '<div class="row gap4 mt8" style="flex-wrap:wrap" role="group" aria-label="Filtrer les montures">'+filters.map(([id,label])=>btn(label,{small:true,cls:mountFilterGO127===id?"blue":"ghost",act:"mountFilterGO127",arg:id})).join("")+'</div>';
 }
 
@@ -1171,7 +1179,7 @@ function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const summary=mountCollectionSummaryGO143(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
- const rows=MOUNTS_GO122.filter(def=>mountFilterGO127==='all'||(mountFilterGO127==='owned'?mountOwnedGO122(S,def.id):def.role===mountFilterGO127)).map(def=>{
+ const rows=MOUNTS_GO122.filter(def=>mountMatchesFilterGO144(S,def,mountFilterGO127)).map(def=>{
   const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
   return '<div class="card frame mt8" style="padding:10px"><div class="row gap8">'+mountPortraitGO127(m)+'<div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
