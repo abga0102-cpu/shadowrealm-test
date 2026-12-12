@@ -1916,6 +1916,16 @@ function summarizeSkillSummonsGO156(results){
  }
  return [...rows.values()].sort((a,b)=>Number(b.upgrades>0)-Number(a.upgrades>0)||Number(b.isNew)-Number(a.isNew)||RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity));
 }
+/* GO171: presentation-only, using the final result counts and existing level rule. */
+function skillSummonProgressGO171(row,dupesNeeded,maxLevel){
+ const level=Math.max(1,Math.floor(Number(row.lastLevel)||1));
+ if(row.need===0||level>=maxLevel)return {max:true,count:0,need:0,pct:100};
+ const fallback=row.need==null?dupesNeeded(level):row.need;
+ const need=Number(fallback);
+ if(!Number.isFinite(need)||need<=0)return null;
+ const raw=Number(row.count),count=Number.isFinite(raw)?Math.min(need,Math.max(0,Math.floor(raw))):0;
+ return {max:false,count,need,pct:100*count/need};
+}
 function showSkillResult(res) {
  const rows=summarizeSkillSummonsGO156(res);
  if(!rows.length)return;
@@ -1923,8 +1933,10 @@ function showSkillResult(res) {
  const card=(r,i)=>{
   const def=SKILL_BY_ID[r.id],rar=RARITY[r.rarity],col=rar?rar.c:"#aeb9ce",cat=def?SKILL_CATS[def.cat]:null;
   const type=r.upgrades?"upgrade":r.isNew?"new":"duplicate";
-  const progress=r.need>0?'<div class="srSummonProgressGO156" role="progressbar" aria-label="Doublons" aria-valuenow="'+r.count+'" aria-valuemax="'+r.need+'" aria-valuemin="0"><i style="width:'+Math.min(100,Math.max(0,100*r.count/r.need))+'%"></i></div><small>'+r.count+' / '+r.need+' doublons</small>':r.need===0?'<small>Niveau maximum</small>':'';
-  return '<article class="resItem srSummonCardGO156" data-summon-kind="'+type+'" data-summon-rarity="'+esc(r.rarity||"")+'" style="--rc:'+col+';--delay:'+Math.min(i*65,390)+'ms"><div class="srSummonIconGO156">'+ic(def?def.icon:"sparkle",30)+'</div><div class="srSummonBodyGO156"><div class="srSummonNameGO156">'+esc(def?def.name:r.id)+' <span>×'+r.rolls+'</span></div><small>'+esc(rar?rar.label:r.rarity||"")+(cat?' · '+esc(cat.label):'')+'</small><div class="srSummonLevelGO156">'+(r.upgrades?'Niv. '+r.firstLevel+' → '+r.lastLevel:r.isNew?'Nouvelle compétence · Niv. 1':'Niv. '+r.lastLevel)+'</div>'+progress+(r.power>0?'<small class="srSummonGainGO156">+'+fmt(r.power)+' puissance globale</small>':'')+'</div><span class="srSummonBadgeGO156">'+(r.upgrades?'+'+r.upgrades+' NIV.':r.isNew?'NOUVEAU':'DOUBLON')+'</span></article>';
+  const state=skillSummonProgressGO171(r,skillDupesNeeded,RULES.SKILL_MAX_LEVEL);
+  const progress=!state?'':state.max?'<small class="srSummonMaxGO171">Niveau maximum</small>':'<div class="srSummonProgressGO156" role="progressbar" aria-label="Doublons" aria-valuenow="'+state.count+'" aria-valuemax="'+state.need+'" aria-valuemin="0"><i style="width:'+state.pct+'%"></i></div><small>'+state.count+' / '+state.need+' doublons</small>';
+  const levels=r.upgrades?'<span class="srSummonOldGO171">Niv. '+r.firstLevel+'</span><span aria-hidden="true" class="srSummonArrowGO171">→</span><strong class="srSummonNewGO171">Niv. '+r.lastLevel+'</strong>':r.isNew?'Nouvelle compétence · Niv. 1':'Niv. '+r.lastLevel;
+  return '<article class="resItem srSummonCardGO156" data-summon-kind="'+type+'" data-summon-rarity="'+esc(r.rarity||"")+'" style="--rc:'+col+';--delay:'+Math.min(i*65,390)+'ms"><div class="srSummonIconGO156">'+ic(def?def.icon:"sparkle",30)+'</div><div class="srSummonBodyGO156"><div class="srSummonNameGO156">'+esc(def?def.name:r.id)+' <span>×'+r.rolls+'</span></div><small>'+esc(rar?rar.label:r.rarity||"")+(cat?' · '+esc(cat.label):'')+'</small><div class="srSummonLevelGO156">'+levels+'</div>'+progress+(r.power>0?'<small class="srSummonGainGO156">+'+fmt(r.power)+' puissance globale</small>':'')+'</div><span class="srSummonBadgeGO156">'+(r.upgrades?'+'+r.upgrades+' NIV.':r.isNew?'NOUVEAU':'DOUBLON')+'</span></article>';
  };
  openModal('<section class="srSummonGO156"><div class="center">'+ic("sparkle",32)+'</div><div class="modalT">INVOCATION</div><div class="srSummonSummaryGO156"><b>'+res.length+' obtenue'+(res.length>1?'s':'')+'</b><b>'+news+' nouvelle'+(news>1?'s':'')+'</b><b>'+ups+' niveau'+(ups>1?'x':'')+' gagné'+(ups>1?'s':'')+'</b></div>'+(totalPower>0?'<div class="srSummonTotalGO156">+'+fmt(totalPower)+' puissance globale</div>':'')+'<div class="resGrid srSummonListGO156">'+rows.map(card).join("")+'</div>'+btn("Continuer",{cls:"purple",act:"closeModal"})+'</section>',"Résultat d’invocation");
 }

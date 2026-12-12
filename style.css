@@ -1093,3 +1093,15 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srSummonCardGO156[data-summon-kind="upgrade"] .srSummonBadgeGO156{animation:srSkillUpgradeGO163 .55s ease-out both}
 @keyframes srSkillUpgradeGO163{0%{transform:scale(.8);opacity:.5}45%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.srSummonCardGO156[data-summon-kind="upgrade"] .srSummonBadgeGO156{animation:none}}
+
+/* GO171: one short reward animation, no delay or layout jump. */
+.srSummonCardGO156 .srSummonLevelGO156{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.srSummonOldGO171{color:#c3d0c8;font-size:11px}
+.srSummonArrowGO171{color:#adf59b;font-weight:900}
+.srSummonNewGO171{color:#efffe6;border:1px solid #8fc97d;border-radius:6px;padding:2px 6px;background:#28543b;animation:srSkillLevelGO171 .52s ease-out both;animation-delay:var(--delay)}
+.srSummonProgressGO156 i{transform-origin:left center;animation:srSkillFillGO171 .42s ease-out both;animation-delay:var(--delay)}
+.srSummonCardGO156[data-summon-kind="new"] .srSummonIconGO156{animation:srSkillLevelGO171 .52s ease-out both;animation-delay:var(--delay)}
+.srSummonBodyGO156 .srSummonMaxGO171{color:#ffe7a0;font-weight:800}
+@keyframes srSkillLevelGO171{0%{transform:scale(.88);opacity:.65}55%{transform:scale(1.09);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes srSkillFillGO171{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.srSummonNewGO171,.srSummonProgressGO156 i,.srSummonCardGO156[data-summon-kind="new"] .srSummonIconGO156{animation:none!important}}
