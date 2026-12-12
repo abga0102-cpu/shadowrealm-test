@@ -1872,6 +1872,17 @@ function showHatchedPetGO173(p){
  const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
  openModal('<section class="srHatchRevealGO173" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p><p class="mute small">Familier ajouté à ta collection.</p>'+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Éclosion réussie");
 }
+/* GO174: show only the familiar created by the existing fusion operation. */
+function petFusionRevealGO174(before,pets,result,source,order){
+ if(!result||!result.ok)return null;
+ const rank=order.indexOf(source),p=newCollectedPetGO173(before,pets);
+ return rank>=0&&rank+1<order.length&&p&&p.rarity===order[rank+1]?p:null;
+}
+function showFusedPetGO174(p,source,refund){
+ const rarity=RARITY[p.rarity],previous=RARITY[source],species=petSpecies(p),element=petElement(p);
+ const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
+ openModal('<section class="srHatchRevealGO173 srFusionRevealGO174" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srFusionRarityGO174"><span>'+esc(previous?previous.label:source)+'</span><span aria-hidden="true">→</span><strong class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</strong></div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p>'+(refund>0?'<p class="mute small">+'+fmt(refund)+' 🍎 remboursées</p>':'')+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Fusion réussie");
+}
 function showEggSummonResult(results) {
   if (!results || !results.length) return;
   ensureEggRevealStyleV397();
@@ -2299,9 +2310,12 @@ const ACT = {
     if(pet)showHatchedPetGO173(pet);else toast("Familier obtenu !",true);
   },
   fuse: (a) => {
+    const before=new Set((S.pets||[]).map(p=>p.id));
     const r = fusePets(a);
-    if (r.ok) toast("Fusion réussie !" + (r.refund ? " · +" + fmt(r.refund) + " 🍎 remboursées" : ""), true);
-    else toast(petFuseNeed(a) + " Familiers de rareté " + RARITY[a].label + " requis");
+    if (r.ok) {
+      const pet=petFusionRevealGO174(before,S.pets,r,a,PET_RARITY_ORDER);
+      if(pet)showFusedPetGO174(pet,a,r.refund);else toast("Fusion réussie !" + (r.refund ? " · +" + fmt(r.refund) + " 🍎 remboursées" : ""), true);
+    } else toast(petFuseNeed(a) + " Familiers de rareté " + RARITY[a].label + " requis");
   },
   setPet: (a) => { setActivePet(a); toast("Familier actif", true); },
   upgradePet: (a) => {
