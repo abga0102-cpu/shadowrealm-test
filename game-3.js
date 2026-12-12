@@ -651,6 +651,40 @@ function reconcileArenaGO141(layer,html){
 }
 
 /* ---- the per-frame arena draw ---- */
+/* GO182: only paint banner transitions; boss celebration is visual-only and plays once. */
+const arenaBossCelebratedGO182 = new WeakSet();
+const arenaBannerAnimationsGO182 = new WeakMap();
+function paintArenaBannerGO182(b,c,flash,colors){
+  const flashing=!!(c&&flash&&c.status!=="lost");
+  const won=!!(c&&c.status==="won"&&!flashing);
+  const lost=!!(c&&c.status==="lost");
+  const text=flashing?"ÉTAGE "+fmtInt(flash.floor):won?"VICTOIRE":lost?"VAINCU":"";
+  const cancel=()=>{
+    const old=arenaBannerAnimationsGO182.get(b);
+    if(old){old.cancel();arenaBannerAnimationsGO182.delete(b);}
+  };
+  if(!text){
+    if(b.className!=="hide"){cancel();b.className="hide";}
+    return;
+  }
+  if(b.className==="hide"||b.textContent!==text){
+    cancel();
+    b.textContent=text;
+    b.style.color=lost?colors.red:colors.gold;
+    b.className="";
+  }
+  const boss=won&&(c.boss||(c.enemies||[]).some(e=>e.boss));
+  if(!boss||arenaBossCelebratedGO182.has(c))return;
+  arenaBossCelebratedGO182.add(c);
+  if((typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)||typeof b.animate!=="function")return;
+  cancel();
+  // Opacity only: no extra DOM nodes, layout, particles, timers or progression changes.
+  try{
+    const animation=b.animate([{opacity:0.35},{opacity:1}],{duration:280,easing:"ease-out"});
+    arenaBannerAnimationsGO182.set(b,animation);
+  }catch(_){/* The readable static banner is the fallback. */}
+}
+
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -679,7 +713,7 @@ function drawArena() {
     if (arenaNodes.layer.style.transform !== tf) arenaNodes.layer.style.transform = tf;
   }
 
-  if (!c) { arenaNodes.layer.innerHTML = ""; return; }
+  if (!c) { if(arenaNodes.layer.innerHTML)arenaNodes.layer.innerHTML = ""; paintArenaBannerGO182(arenaNodes.banner,null,null,C); return; }
 
   // ---- header: title, floor-block track, status pills (sheet §4) ----
   const label = c.ctx === "campaign" ? "Étage " + fmtInt(c.floor)
@@ -857,19 +891,9 @@ function drawArena() {
   reconcileArenaGO141(arenaNodes.layer,html);
 
   // victory / defeat banner
-  const b = arenaNodes.banner;
   const flashing = floorFlash && Date.now() < floorFlash.until;
   if (!flashing && floorFlash) floorFlash = null;
-  if (flashing && c.status !== "lost") {
-    b.className = ""; b.style.color = C.gold;
-    b.textContent = "ÉTAGE " + fmtInt(floorFlash.floor);
-  } else if (c.status === "won") {
-    b.className = ""; b.textContent = "VICTOIRE"; b.style.color = C.gold;
-  } else if (c.status === "lost") {
-    b.className = ""; b.textContent = "VAINCU"; b.style.color = C.red;
-  } else if (b.className !== "hide") {
-    b.className = "hide";
-  }
+  paintArenaBannerGO182(arenaNodes.banner,c,flashing?floorFlash:null,C);
 }
 
 /* Skill cooldown rings and the active-effect chips have to move every frame,
