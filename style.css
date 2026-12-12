@@ -1074,3 +1074,16 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srSummonBodyGO156{min-width:0}.srSummonNameGO156{font-weight:900;color:var(--rc);font-size:12px;overflow-wrap:anywhere}.srSummonNameGO156 span{color:#d8e2f5;font-size:10px}.srSummonBodyGO156 small{display:block;color:#cad3e2;font-size:10px;line-height:1.35}.srSummonLevelGO156{font-weight:800;font-size:12px;color:#fff;margin:3px 0}.srSummonCardGO156[data-summon-kind=upgrade] .srSummonLevelGO156,.srSummonBodyGO156 .srSummonGainGO156{color:#adf59b}.srSummonBadgeGO156{font-size:9px;font-weight:900;color:#d7e3f7;white-space:nowrap}.srSummonCardGO156[data-summon-kind=upgrade] .srSummonBadgeGO156{color:#adf59b}.srSummonProgressGO156{height:5px;border-radius:5px;background:#0c1323;overflow:hidden}.srSummonProgressGO156 i{display:block;height:100%;background:var(--rc);border-radius:5px}
 @keyframes srSummonEnterGO156{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes srSummonGainGO156{0%{transform:scale(.94);filter:brightness(.9)}45%{transform:scale(1.09);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.srSummonGO156 *{animation:none!important}}
+
+/* GO158: readable collection, preserving icons and all existing actions. */
+.skGrid.srSkillCollectionGO158{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.skGrid.srSkillCollectionGO158 .skTile{height:auto;min-height:94px;padding:8px 4px;box-sizing:border-box;gap:3px}
+.srSkillCollectionGO158 .skTile .skNm{display:block;font-size:10px;font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.srSkillCollectionGO158 .skTile.locked{opacity:.63;filter:none}
+.srSkillRarityGO158,.srSkillCountGO158{font-size:9px;line-height:1.1;text-align:center}
+.srSkillCountGO158{color:var(--textDim)}
+.srSkillProgressGO158{height:4px;width:86%;background:#080e1a;border-radius:5px;overflow:hidden}
+.srSkillProgressGO158 i{display:block;height:100%;border-radius:5px}
+.srSummonProgressGO156 i{transform-origin:left center;animation:srSkillFillGO158 .55s ease-out both}
+@keyframes srSkillFillGO158{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.srSummonProgressGO156 i{animation:none}}
