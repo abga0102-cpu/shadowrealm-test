@@ -1176,12 +1176,17 @@ function mountFiltersHTMLGO127(){
  return '<div class="row gap4 mt8" style="flex-wrap:wrap" role="group" aria-label="Filtrer les montures">'+filters.map(([id,label])=>btn(label+" ("+MOUNTS_GO122.filter(def=>mountMatchesFilterGO144(S,def,id)).length+")",{small:true,cls:mountFilterGO127===id?"blue":"ghost",act:"mountFilterGO127",arg:id})).join("")+'</div>';
 }
 
+/* GO154: active mount first, then actionable owned mounts, then locked by floor. */
+function mountDisplayOrderGO154(items,activeId){
+ const priority=m=>m.id===activeId&&m.owned?0:m.owned&&m.copies>=MOUNT_FUSION_COST_GO124&&m.stars<MOUNT_STAR_CAP_GO124?1:m.owned?2:3;
+ return items.slice().sort((a,b)=>priority(a)-priority(b)||a.floor-b.floor);
+}
 function scrMountsGO122(){
  const forge=mountForgeStateGO124(S),pool=mountSummonPoolGO124(S);
  const summary=mountCollectionSummaryGO143(S);
  const state=mountStateGO122(S),active=mountSnapshotGO122(S),busy=!!(combat&&combat.ctx!=="campaign");
- const rows=MOUNTS_GO122.filter(def=>mountMatchesFilterGO144(S,def,mountFilterGO127)).map(def=>{
-  const m=mountInfoGO122(S,def.id),on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
+ const rows=mountDisplayOrderGO154(MOUNTS_GO122.filter(def=>mountMatchesFilterGO144(S,def,mountFilterGO127)).map(def=>mountInfoGO122(S,def.id)),state.active).map(m=>{
+  const on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
   return '<div class="card frame mt8" style="padding:10px"><div class="row gap8">'+mountPortraitGO127(m)+'<div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
   '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div><div class="tiny mt4"><b>'+esc(MOUNT_ACTIVES_GO126[m.role].name)+'</b> · '+esc(MOUNT_ACTIVES_GO126[m.role].desc)+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
