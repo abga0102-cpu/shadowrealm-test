@@ -1130,3 +1130,9 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srMountArtGO175 img{max-width:100%;height:auto;filter:drop-shadow(0 5px 8px #0009)}
 .srMountEvolutionGO175 .srHatchRarityGO173{font-size:23px;letter-spacing:2px}
 @media(prefers-reduced-motion:reduce){.srMountArtGO175{animation:none!important}}
+
+/* GO178: larger actual item artwork in the inventory, without changing its sorting or actions. */
+[data-equip-inventory-id] .srInventoryArtGO178{box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at center,#32405c,#101827 75%);display:flex;align-items:center;justify-content:center}
+[data-equip-inventory-id] .srInventoryArtGO178 img{max-width:100%;max-height:100%;object-fit:contain}
+[data-equip-inventory-id]>.flex1{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){[data-equip-inventory-id] .srInventoryArtGO178{width:36px!important;height:36px!important;flex-basis:36px!important}}

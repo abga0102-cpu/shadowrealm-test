@@ -1187,10 +1187,10 @@ function equippedWeaponIconGO143(s,weapon){
   const item=s&&s.equipped&&s.equipped.arme;
   return item?(premiumEquipmentArtGO140('arme',item)||ASSETS['weapon_'+(item.weaponType||weapon)]):null;
 }
-function slotIcon(slot, size, item) {
+function slotIcon(slot, size, item, lazy=false) {
   const a = premiumEquipmentArtGO140(slot,item) || (slot === "arme" && item && item.weaponType && ASSETS["weapon_" + item.weaponType])
     || ASSETS["icon_" + slot];
-  return a ? '<img src="' + a + '" style="width:' + size + "px;height:" + size +
+  return a ? '<img src="' + a + '" alt=""'+(lazy?' loading="lazy" decoding="async"':'')+' width="'+size+'" height="'+size+'" style="width:' + size + "px;height:" + size +
     'px;object-fit:contain;vertical-align:middle;display:inline-block">' : ic(SLOT_ICON[slot] || "sword", size);
 }
 /* Which stat each piece is built around -- section 14, verbatim. makeItem
