@@ -39,9 +39,7 @@
       btn('Éclore',{small:true,cls:'green',act:'startEgg',arg:e.id,dis:full,style:'padding:4px 6px;font-size:9px'})+'</div>';
   }
   function accelRow(e){
-    var items=(typeof ACCEL_DEFS!=='undefined'?ACCEL_DEFS:[]).filter(function(a){return(S.accels&&S.accels[a.key]||0)>0;});
-    return '<div class="fam240Accel"><span style="color:'+RARITY[e.rarity].c+'">'+RARITY[e.rarity].label+' · '+fmtTime(Math.max(0,(e.hatchEnd-Date.now())/1000))+'</span><div>'+
-      (items.length?items.map(function(a){return '<button class="fam240Pill" data-act="accel" data-arg="'+a.key+'" data-arg2="egg:'+e.id+'">'+ic('bolt',9)+a.label+' ×'+S.accels[a.key]+'</button>';}).join(''):'<small class="mute">Aucun accélérateur</small>')+'</div></div>';
+    return '<div class="fam240Accel"><span style="color:'+RARITY[e.rarity].c+'">'+RARITY[e.rarity].label+' · '+fmtTime(Math.max(0,(e.hatchEnd-Date.now())/1000))+'</span><div>'+runeFinishButtonGO130("egg:"+e.id)+'</div></div>';
   }
 
   function renderV240(){
@@ -73,7 +71,7 @@
 
     var activeH=hatching.filter(function(e){return e.hatchEnd>now;});
     var fusionR=PET_RARITY_ORDER.slice(0,-1);
-    var utility='<div class="fam240Scroll"><div class="fam240Panel"><div class="fam240MiniHead">Accélérateurs</div>'+
+    var utility='<div class="fam240Scroll"><div class="fam240Panel"><div class="fam240MiniHead">Fin immédiate · Rubis</div>'+
       (activeH.length?activeH.map(accelRow).join(''):'<div class="fam240Empty compact">Aucune éclosion active.</div>')+
       '<div class="fam240MiniHead mt10">Fusion</div><div class="fam240Fusion">'+fusionR.map(function(r){var list=pets.filter(function(p){return p.rarity===r;}),need=petFuseNeed(r),can=list.length>=need;return '<div><span style="color:'+RARITY[r].c+'">'+RARITY[r].label+' '+list.length+'/'+need+'</span>'+btn('Fusion',{small:true,cls:can?'purple':'dark',act:'fuse',arg:r,dis:!can,style:'width:auto;padding:4px 8px;font-size:9px'})+'</div>';}).join('')+'</div></div><div class="fam240BottomSpace"></div></div>';
 
