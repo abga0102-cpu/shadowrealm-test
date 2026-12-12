@@ -896,6 +896,7 @@ function skillBuildWorkshopHTMLGO115(){
     Object.keys(SKILL_BUILD_GO115).map(mode=>btn(SKILL_BUILD_GO115[mode].title,{small:true,cls:"blue",act:"showSkillBuildGO115",arg:mode})).join('')+'</div></section>';
 }
 
+function skillModeLabelGO155(auto){return auto?'Mode automatique : les compétences disponibles se déclenchent seules.':'Mode manuel : touche une compétence disponible dans la barre de combat pour la lancer.';}
 function scrCompetences() {
   const rates = getRates("skill", S.skillMastery.level, S.ascension, starsOf(S, "skill"));
   const mreq = masteryReq(S.skillMastery.level);
@@ -910,7 +911,7 @@ function scrCompetences() {
   const openSlots = skillSlotCount(S);
   for (let i = 0; i < openSlots; i++) {
     const sid = S.skillSlots[i];
-    const def = sid ? SKILL_DEFS.find((x) => x.id === sid) : null;
+    const def = sid && S.skills[sid] ? SKILL_DEFS.find((x) => x.id === sid) : null;
     slots += '<div class="slot" data-act="skillSlot" data-arg="' + i + '">' + (def
       ? '<div class="skfx" style="background:linear-gradient(' + shade(def.color, 26) + "," + shade(def.color, -34) + ')">' +
         ic(def.icon, 24) + '</div><span class="lv">' + S.skills[sid].level + "</span>"
@@ -938,7 +939,7 @@ function scrCompetences() {
         "</div>" +
       '<div class="sect" style="margin:16px 0 9px">Emplacements actifs</div>' +
       '<div class="row gap6">' + slots + "</div>" +
-      '<div class="mute tiny mt4">Les compétences équipées se déclenchent seules dès que leur recharge est finie.</div>' +
+      '<div class="mute tiny mt4">' + skillModeLabelGO155(S.autoSkills) + '</div>' +
       skillBuildWorkshopHTMLGO115() + '<div class="sect">Collection (' + owned.length + "/" + SKILL_DEFS.length + ")</div>" +
       // one tab per category, plus Tout; the count tells you what is left to find
       '<div class="seg">' + ["ALL"].concat(Object.keys(SKILL_CATS)).map((k) => {
