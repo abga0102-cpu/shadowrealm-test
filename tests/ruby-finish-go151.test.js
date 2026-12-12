@@ -28,3 +28,10 @@ test('native forge/tree and all three familiar renderer layers expose payment, n
  assert.ok(read('game-4.js').includes('Terminer · '));assert.ok(read('game-5.js').includes('act:"rubyFinishPayGO151"'));assert.ok(read('game-5.js').includes('):runeFinishButtonGO130("tree")'));
  for(const f of ['familiars-noscr-v234.js','familiars-scroll-layout-v240.js','familiars-tabs-merge-v241.js']){const c=read(f);assert.ok(c.includes('runeFinishButtonGO130("egg:"+e.id)'));assert.ok(!c.includes('Aucun accélérateur'));assert.ok(read('familiars-noscr-v231.js').includes(f+'?v=2026.12.12.go151-ruby-finish'));}
 });
+test('fractional deadlines from hatch speed discounts can be completed without rounding away time',()=>{
+ for(const target of targets)for(const ms of [0.25,3600000.25,7200000.75]){
+  const s=make(ms),a=api(s),q=a.quote(s,target,now),cost=Math.ceil(ms/3600000);
+  assert.equal(q.cost,cost);assert.deepEqual(a.complete(target,q,now),{cost});assert.equal(s.gems,100-cost);assert.equal(a.complete(target,q,now),null);
+ }
+ for(const end of [Infinity,NaN,Number.MAX_SAFE_INTEGER+1,'3600000']){const s=make(3600000);s.eggs[0].hatchEnd=end;assert.equal(api(s).quote(s,{type:'egg',id:'a'},now),null);}
+});
