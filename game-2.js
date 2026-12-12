@@ -2900,6 +2900,52 @@ function completeRunesGO130(target,expectedEnd,payment,now){
  return settled;
 }
 
+/* GO151: rubies finish an entire running timer. Provisional rate:
+   one Ruby per started hour of actual remaining time. No leaf stock or
+   rune reconciliation is needed for this independent payment method. */
+const RUBY_FINISH_MS_GO151=3600000;
+function rubyTimerGO151(s,target){
+ if(!s||!target)return null;
+ if(target.type==="forge"&&s.forge)return {owner:s.forge,key:"upgradeEnd",identity:"forge:"+s.forge.level};
+ if(target.type==="tree"&&s.tree&&s.tree.active)return {owner:s.tree,key:"activeEnd",identity:"tree:"+s.tree.active+":"+s.tree.activeLevel};
+ if(target.type==="egg"&&typeof target.id==="string"&&Array.isArray(s.eggs)){
+  const matches=s.eggs.filter(e=>e&&e.id===target.id);
+  if(matches.length===1)return {owner:matches[0],key:"hatchEnd",identity:"egg:"+target.id};
+ }
+ return null;
+}
+function rubyFinishQuoteGO151(s,target,now){
+ const timer=rubyTimerGO151(s,target);
+ if(!timer||!Number.isSafeInteger(now)||now<1)return null;
+ const end=timer.owner[timer.key];
+ if(!Number.isSafeInteger(end)||end<=now)return null;
+ const cost=Math.ceil((end-now)/RUBY_FINISH_MS_GO151);
+ return {end,identity:timer.identity,cost,affordable:Number.isSafeInteger(s.gems)&&s.gems>=cost};
+}
+function applyRubyFinishGO151(s,target,expected,now){
+ const q=rubyFinishQuoteGO151(s,target,now);
+ if(!q||!expected||q.end!==expected.end||q.identity!==expected.identity||q.cost!==expected.cost||!q.affordable)return null;
+ const timer=rubyTimerGO151(s,target);
+ s.gems-=q.cost;timer.owner[timer.key]=now;
+ return {cost:q.cost};
+}
+function rubyFinishTargetGO151(id){
+ return id==="forge"||id==="tree"?{type:id}:typeof id==="string"&&id.startsWith("egg:")?{type:"egg",id:id.slice(4)}:null;
+}
+function completeRubyFinishGO151(target,expected,now){
+ if(saveLoadGuardV430.blocked)return null;
+ const timer=rubyTimerGO151(S,target),q=rubyFinishQuoteGO151(S,target,now);
+ if(!timer||!q||!expected||q.end!==expected.end||q.identity!==expected.identity||q.cost!==expected.cost||!q.affordable)return null;
+ const balance=S.gems,end=timer.owner[timer.key],lastSeen=S.lastSeen;
+ let result=null;
+ update(s=>{result=applyRubyFinishGO151(s,target,expected,now);});
+ if(!result)return null;
+ if(!SMOKE&&saveNow()!==true){
+  S.gems=balance;timer.owner[timer.key]=end;S.lastSeen=lastSeen;dirty=true;refreshDerived();scheduleRender();return null;
+ }
+ return result;
+}
+
 function useAccelerator(target,key){return false;} // retired legacy spend path
 
 /* Rebirth is retired. Compatibility stubs prevent old routes or imported
