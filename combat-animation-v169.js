@@ -85,17 +85,21 @@
   function heroEquipV410(unit){
     try{return !!(unit&&isHeroUnit(unit)&&typeof window!=="undefined"&&window.__srEquipV410Enabled);}catch(_){return false;}
   }
+  /* GO184: avoid rewriting stable sprite layering and clear prior gait before the first paint. */
+  function setPoseStyleGO184(node,key,value){
+    if(node&&node.style[key]!==value)node.style[key]=value;
+  }
+  function resetVisualGaitGO184(state,enemies){
+    Object.assign(state,{init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false});
+    enemies.clear();
+  }
   function disableLegs(unit,img){
-    unit.classList.remove("srWalkPseudo169");
+    if(unit.classList.contains("srWalkPseudo169"))unit.classList.remove("srWalkPseudo169");
     if(img){
-      img.style.clipPath="";
-      if(heroEquipV410(unit)){
-        img.style.zIndex="4";
-        img.style.position="absolute";
-      }else{
-        img.style.zIndex="";
-        img.style.position="";
-      }
+      setPoseStyleGO184(img,"clipPath","");
+      const equipped=heroEquipV410(unit);
+      setPoseStyleGO184(img,"zIndex",equipped?"4":"");
+      setPoseStyleGO184(img,"position",equipped?"absolute":"");
     }
   }
   function footCycle(phase,offset,step,lift){
@@ -178,16 +182,16 @@
   };
 
   drawArena=function(){
+    const c=typeof combat!=="undefined"?combat:null;
+    if(visualCombatGO164!==c){
+      visualCombatGO164=c;resetVisualGaitGO184(heroState,enemyState);
+    }
     baseDraw169();
     try{
-      const c=typeof combat!=="undefined"?combat:null;
       if(!c||!arenaEl||!arenaNodes||!arenaNodes.layer)return;
       const scale=(arenaEl.clientWidth||360)/AW;
       const units=Array.from(arenaNodes.layer.querySelectorAll(":scope > .unit"));
       if(!units.length)return;
-      if(visualCombatGO164!==c){
-        visualCombatGO164=c;heroState.init=false;enemyState.clear();
-      }
       const fighters=fighterNodesGO164(units);
       const hero=fighters.get("hero");
       if(isHeroUnit(hero)){
@@ -256,8 +260,8 @@
             img.style.transform="translateY("+y.toFixed(2)+"px) rotate("+lean.toFixed(2)+"deg) scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
           }
         }
-        const weapon=hero.querySelector(":scope > .srWeapon");if(weapon)weapon.style.zIndex="6";
-        const hp=hero.querySelector(":scope > .hpMini");if(hp)hp.style.zIndex="8";
+        const weapon=hero.querySelector(":scope > .srWeapon");setPoseStyleGO184(weapon,"zIndex","6");
+        const hp=hero.querySelector(":scope > .hpMini");setPoseStyleGO184(hp,"zIndex","8");
       }
 
       const rendered=c.enemies.filter(e=>e.alive||e.hitFlash>0);
@@ -274,7 +278,7 @@
         if(active&&gait.moving){
           const p=bodyPose(gait.phase,profile);unit.style.transform="translate(0px,0px)";
           img.style.transform="scaleX(-1) translateY("+p.lift.toFixed(2)+"px) rotate("+p.lean.toFixed(2)+"deg) scaleY("+p.squash.toFixed(4)+")";
-          const morph=profileForEnemy(e,img);if(morph)articulate(unit,img,gait.phase,size,1,true,morph);else disableLegs(unit,img);
+          if(window.__srRuntimePerf217&&window.__srRuntimePerf217.mobile)disableLegs(unit,img);else{const morph=profileForEnemy(e,img);if(morph)articulate(unit,img,gait.phase,size,1,true,morph);else disableLegs(unit,img);}
           const shadow=unit.querySelector(":scope > .ushadow");if(shadow){const b=e.boss?0.985:0.972,r=e.boss?0.015:0.028;shadow.style.transform="scaleX("+(b+p.contact*r).toFixed(3)+")";shadow.style.opacity=(0.52+p.contact*0.09).toFixed(3);}
         }else disableLegs(unit,img);
       });
