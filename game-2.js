@@ -1833,7 +1833,9 @@ function tick() {
         // keep a few concurrent effects so a multi-skill burst reads properly,
         // but cap the list so a fast build cannot flood the arena
         c.skillFxs.push({ id: def.id, color: def.color, fx: fxKind,
-          life: vfxDur(fxKind), max: vfxDur(fxKind) });
+          life: vfxDur(fxKind), max: vfxDur(fxKind),
+          // Visual metadata only. The damage scheduler retains its original target.
+          monoTargetGO172: def.type === "MONO" && target ? {id:target.id,x:target.x,boss:!!target.boss} : null });
         if (c.skillFxs.length > 4) c.skillFxs.shift();
         if (def.mult > 0) {
           const sdmg = Math.floor((window.__srV284SkillDamage ? window.__srV284SkillDamage(def, S.skills[sid].level) : skillDamageMult(dv.damage * skillMult(def), S.skills[sid].level))

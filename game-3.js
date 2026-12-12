@@ -429,6 +429,14 @@ function sparkHTML(life, max, size, col) {
     ";background:" + col + ";-webkit-mask:" + m + ";mask:" + m + '"></div>';
 }
 
+/* GO172: keep single-target effects attached to the enemy actually selected
+   at cast time, including the final impact after that enemy dies. */
+function skillVfxTargetsGO172(c,fx){
+ const foes=c.enemies||[],selected=fx.monoTargetGO172;
+ if(!selected)return foes.filter(e=>e.alive);
+ const found=foes.find(e=>e.id===selected.id);
+ return [found||selected];
+}
 function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   const kind = fx.fx || "impact";
   const dur = fx.max || vfxDur(kind);
@@ -442,7 +450,7 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   // flat groundY - 30, which put every effect low and to the right of whatever
   // it was supposed to be hitting.
   const hx = P.hero * scale;
-  const foes = c.enemies.filter((e) => e.alive);
+  const foes = skillVfxTargetsGO172(c, fx);
   const fxs = foes.map((e) => (P.en[e.id] != null ? P.en[e.id] : e.x) * scale);
   const cx = fxs.length ? fxs.reduce((a, b) => a + b, 0) / fxs.length : hx + 120;
   const foeSize = foes.some((e) => e.boss) ? (uni || CHAR) * 1.45 : (uni || CHAR);
@@ -452,7 +460,10 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
 
   if (kind === "impact") {
     // one burst per target, punching outward from nothing
-    fxs.forEach((x) => { const d = (30 + p * 86) * S; h += vfxLayer("impact", x, midY, d, d, col, fade); });
+    fxs.forEach((x) => {
+      const execution=fx.id==="execution",d=(execution?42+p*112:30+p*86)*S;
+      h += vfxLayer("impact", x, midY, d, d, col, fade,execution?"rotate("+((p*22).toFixed(0))+"deg)":undefined);
+    });
   } else if (kind === "pierce") {
     // a lance driven from the hero out through the furthest target
     const far = Math.max.apply(null, fxs.concat([hx + 60 * S]));
