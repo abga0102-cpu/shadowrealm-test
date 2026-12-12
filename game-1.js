@@ -2302,7 +2302,7 @@ const ACCEL_DEFS = [
   { key: "a60", mins: 60, label: "1 h" },
 ];
 
-const ASCENSION_GEMS = [1000, 1500, 2000];
+const ASCENSION_GEMS = [100, 200, 300];
 const ASCENSION_NAMES = ["Ascension I", "Ascension II", "Ascension III"];
 
 const GEM_PACKS = [
