@@ -3065,7 +3065,8 @@ function resetGame() {
    the same path, so timers, Autonomy and the displayed "Jour" cannot drift. */
 /* GO157: private, explicit test-preview opt-in; regular play remains unchanged. */
 function timerTestEnabledGO157(){
- return SMOKE||(window.__srTimerTestPreviewGO157===true&&(location.hostname==="shadowreach-test-mobile-ccercle.vercel.app"||new URLSearchParams(location.search).get("testTimers")==="1"));
+ const pagesTest=location.hostname==="abga0102-cpu.github.io"&&(location.pathname==="/shadowrealm-test/"||location.pathname==="/shadowrealm-test"||location.pathname==="/shadowrealm-test/index.html");
+ return SMOKE||(window.__srTimerTestPreviewGO157===true&&(location.hostname==="shadowreach-test-mobile-ccercle.vercel.app"||pagesTest||new URLSearchParams(location.search).get("testTimers")==="1"));
 }
 function prepareTimerTestGO157(){
  if(!timerTestEnabledGO157()||saveLoadGuardV430.blocked)return false;
