@@ -1877,48 +1877,33 @@ function showEggSummonResult(results) {
     results.length > 1 ? "Invocation d’Œufs" : "Œuf obtenu");
 }
 
-function showSkillResult(res) {
-  const best = res.reduce((a, b) =>
-    RARITY_ORDER.indexOf(b.rarity) > RARITY_ORDER.indexOf(a.rarity) ? b : a, res[0]);
-  const bc = RARITY[best.rarity].c;
-  const card = (r) => {
-    const def = SKILL_BY_ID[r.id];
-    const col = RARITY[r.rarity].c;
-    const cat = def ? SKILL_CATS[def.cat] : null;
-    const levelInfo = r.dup
-      ? (r.leveled
-          ? '<div class="tiny bb" style="color:var(--greenLit)">Niv. ' + r.beforeLevel + ' → ' + r.afterLevel + '</div>' +
-            '<div class="tiny b" style="color:var(--goldLit)">+20 % puissance</div>' +
-            (r.globalPowerGain > 0 ? '<div class="tiny b" style="color:#8FEFF4">+' + fmt(r.globalPowerGain) + ' puissance globale</div>' : '')
-          : '<div class="tiny b" style="color:var(--textMute)">' +
-            (r.need ? r.count + ' / ' + r.need + ' vers Niv. ' + (r.afterLevel + 1) : 'Niveau maximum') + '</div>')
-      : '<div class="tiny b" style="color:var(--greenLit)">Niv. 1</div>';
-    return '<div class="resItem rf" style="width:76px;border-color:' + col + ";--rc:" + col + '">' +
-      '<span style="position:relative;z-index:1">' + ic(def ? def.icon : "sparkle", 18) + "</span>" +
-      '<div class="tiny bb" style="color:' + col + ';line-height:1.1">' + esc(def ? def.name : r.id) + "</div>" +
-      (cat ? '<span class="tag" style="color:' + cat.c + ";border-color:" + cat.c + '66">' + cat.label + "</span>" : "") +
-      '<div class="tiny b" style="color:' + (r.dup ? "var(--textMute)" : "var(--greenLit)") + '">' +
-        (r.dup ? "Doublon" : "Nouveau") + "</div>" + levelInfo + "</div>";
-  };
-  const news = res.filter((r) => !r.dup).length;
-  const levelUps = res.filter((r) => r.leveled);
-  const totalPowerGain = levelUps.reduce((sum, r) => sum + Math.max(0, Number(r.globalPowerGain) || 0), 0);
-  let summary;
-  if (levelUps.length) {
-    summary = levelUps.length + " montée" + (levelUps.length > 1 ? "s" : "") + " de niveau · +20 % puissance par niveau" +
-      (totalPowerGain > 0 ? " · +" + fmt(totalPowerGain) + " puissance globale" : "");
-    if (news) summary = news + " nouvelle" + (news > 1 ? "s" : "") + " · " + summary;
-  } else if (news) {
-    summary = news + " nouvelle" + (news > 1 ? "s" : "") + " compétence" + (news > 1 ? "s" : "");
-  } else {
-    summary = "Doublons — progression vers le prochain niveau";
+/* GO156: group duplicate summons for display only; never change inventory. */
+function summarizeSkillSummonsGO156(results){
+ const rows=new Map();
+ for(const r of results||[]){
+  if(!r||typeof r.id!=="string")continue;
+  let row=rows.get(r.id);
+  if(!row){row={id:r.id,rarity:r.rarity,rolls:0,isNew:false,firstLevel:r.dup?r.beforeLevel:1,lastLevel:r.dup?r.afterLevel:1,upgrades:0,power:0,count:0,need:null};rows.set(r.id,row);}
+  row.rolls++;
+  if(!r.dup){row.isNew=true;row.lastLevel=1;}
+  else {
+   row.lastLevel=r.afterLevel;row.count=r.count;row.need=r.need;
+   if(r.leveled){row.upgrades+=Math.max(0,r.afterLevel-r.beforeLevel);row.power+=Math.max(0,Number(r.globalPowerGain)||0);}
   }
-  openModal('<div class="center" style="margin-bottom:6px">' + ic("sparkle", 32) + "</div>" +
-    '<div class="modalT" style="color:' + bc + ';text-shadow:0 2px 0 #000,0 0 18px ' + bc + '80">' +
-      res.length + " INVOCATION" + (res.length > 1 ? "S" : "") + "</div>" +
-    '<div class="resGrid">' + res.slice(0, 12).map(card).join("") + "</div>" +
-    '<div class="dim small center" style="margin-bottom:10px">' + summary + "</div>" +
-    btn("Continuer", { cls: "purple", act: "closeModal" }), "Résultat d’invocation");
+ }
+ return [...rows.values()].sort((a,b)=>Number(b.upgrades>0)-Number(a.upgrades>0)||Number(b.isNew)-Number(a.isNew)||RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity));
+}
+function showSkillResult(res) {
+ const rows=summarizeSkillSummonsGO156(res);
+ if(!rows.length)return;
+ const news=rows.filter(r=>r.isNew).length,ups=rows.reduce((n,r)=>n+r.upgrades,0),totalPower=rows.reduce((n,r)=>n+r.power,0);
+ const card=(r,i)=>{
+  const def=SKILL_BY_ID[r.id],rar=RARITY[r.rarity],col=rar?rar.c:"#aeb9ce",cat=def?SKILL_CATS[def.cat]:null;
+  const type=r.upgrades?"upgrade":r.isNew?"new":"duplicate";
+  const progress=r.need>0?'<div class="srSummonProgressGO156" role="progressbar" aria-label="Doublons" aria-valuenow="'+r.count+'" aria-valuemax="'+r.need+'" aria-valuemin="0"><i style="width:'+Math.min(100,Math.max(0,100*r.count/r.need))+'%"></i></div><small>'+r.count+' / '+r.need+' doublons</small>':r.need===0?'<small>Niveau maximum</small>':'';
+  return '<article class="resItem srSummonCardGO156" data-summon-kind="'+type+'" style="--rc:'+col+';--delay:'+Math.min(i*65,390)+'ms"><div class="srSummonIconGO156">'+ic(def?def.icon:"sparkle",30)+'</div><div class="srSummonBodyGO156"><div class="srSummonNameGO156">'+esc(def?def.name:r.id)+' <span>×'+r.rolls+'</span></div><small>'+esc(rar?rar.label:r.rarity||"")+(cat?' · '+esc(cat.label):'')+'</small><div class="srSummonLevelGO156">'+(r.upgrades?'Niv. '+r.firstLevel+' → '+r.lastLevel:r.isNew?'Nouvelle compétence · Niv. 1':'Niv. '+r.lastLevel)+'</div>'+progress+(r.power>0?'<small class="srSummonGainGO156">+'+fmt(r.power)+' puissance globale</small>':'')+'</div><span class="srSummonBadgeGO156">'+(r.upgrades?'+'+r.upgrades+' NIV.':r.isNew?'NOUVEAU':'DOUBLON')+'</span></article>';
+ };
+ openModal('<section class="srSummonGO156"><div class="center">'+ic("sparkle",32)+'</div><div class="modalT">INVOCATION</div><div class="srSummonSummaryGO156"><b>'+res.length+' obtenue'+(res.length>1?'s':'')+'</b><b>'+news+' nouvelle'+(news>1?'s':'')+'</b><b>'+ups+' niveau'+(ups>1?'x':'')+' gagné'+(ups>1?'s':'')+'</b></div>'+(totalPower>0?'<div class="srSummonTotalGO156">+'+fmt(totalPower)+' puissance globale</div>':'')+'<div class="resGrid srSummonListGO156">'+rows.map(card).join("")+'</div>'+btn("Continuer",{cls:"purple",act:"closeModal"})+'</section>',"Résultat d’invocation");
 }
 function skillPowerTransitionText(pv) {
   if (!pv) return "";
