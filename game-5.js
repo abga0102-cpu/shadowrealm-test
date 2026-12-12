@@ -2269,7 +2269,7 @@ const ACT = {
     showEggSummonResult(r);
   },
   startEgg: (a) => { const reason=eggStartReasonGO157(S,a);if(reason){toast(reason);return;}if(startEgg(a))toast("Œuf placé en éclosion",true);else toast("Éclosion indisponible"); },
-  collectEgg: (a) => { collectEgg(a); toast("Familier obtenu !", true); },
+  collectEgg: (a) => { const reason=eggCollectReasonGO165(S,a,Date.now());if(reason){toast(reason,false);return;}if(collectEgg(a))toast("Familier obtenu !",true);else toast("Éclosion indisponible",false); },
   fuse: (a) => {
     const r = fusePets(a);
     if (r.ok) toast("Fusion réussie !" + (r.refund ? " · +" + fmt(r.refund) + " 🍎 remboursées" : ""), true);
