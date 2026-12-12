@@ -2695,12 +2695,24 @@ function equipSkill(slotIdx, skillId) {
 function eggIsHatching(e) { return !!e && e.hatchEnd > 0; }
 function eggsHatching(s) { return s.eggs.filter(eggIsHatching); }
 function eggsStored(s) { return s.eggs.filter((e) => !eggIsHatching(e)); }
+function eggByActionIdGO157(s,id){
+ if(id===null||id===undefined||!Array.isArray(s.eggs))return null;
+ const matches=s.eggs.filter(e=>e&&e.id!=null&&String(e.id)===String(id));
+ return matches.length===1?matches[0]:null;
+}
+function eggStartReasonGO157(s,id){
+ const e=eggByActionIdGO157(s,id);
+ if(!e)return "Œuf introuvable ou identifiant en double";
+ if(eggIsHatching(e))return "Cet œuf est déjà en éclosion";
+ if(eggsHatching(s).length>=s.eggSlots)return "Tous les emplacements sont occupés";
+ const secs=EGG_TIMERS[e.rarity]/hatchSpeedFor(s,e.rarity);
+ return Number.isFinite(secs)&&secs>0?null:"Durée d’éclosion invalide";
+}
 function startEgg(id) {
   let ok = false;
   update((s) => {
-    if (eggsHatching(s).length >= s.eggSlots) return;
-    const e = s.eggs.find((x) => x.id === id);
-    if (!e || eggIsHatching(e)) return;
+    if (eggStartReasonGO157(s,id)) return;
+    const e = eggByActionIdGO157(s,id);
     const secs = EGG_TIMERS[e.rarity] / hatchSpeedFor(s, e.rarity);
     e.hatchEnd = Date.now() + secs * 1000;
     ok = true;
@@ -2735,9 +2747,9 @@ function summonEgg(n) {
 }
 function collectEgg(id) {
   update((s) => {
-    const egg = s.eggs.find((e) => e.id === id);
+    const egg = eggByActionIdGO157(s,id);
     if (!egg || !eggIsHatching(egg) || Date.now() < egg.hatchEnd) return;
-    s.eggs = s.eggs.filter((e) => e.id !== id);
+    s.eggs = s.eggs.filter((e) => e !== egg);
     const pet = { id: rid(), rarity: egg.rarity, level: 0, applesInvested: 0,
       species: egg.species || randSpecies(), element: egg.element || randElement(),
       name: ("Familier " + (PET_RARITY_ORDER.indexOf(egg.rarity) >= 3 ? "Élite" : "")).trim() };
@@ -3026,10 +3038,36 @@ function resetGame() {
 
 /* V504 · Exact test-time simulation. The 9 h button and the 1 day button use
    the same path, so timers, Autonomy and the displayed "Jour" cannot drift. */
+/* GO157: private, explicit test-preview opt-in; regular play remains unchanged. */
+function timerTestEnabledGO157(){
+ return SMOKE||(window.__srTimerTestPreviewGO157===true&&new URLSearchParams(location.search).get("testTimers")==="1");
+}
+function prepareTimerTestGO157(){
+ if(!timerTestEnabledGO157()||saveLoadGuardV430.blocked)return false;
+ if(SMOKE)return true;
+ try{
+  const key="shadowreach.save.pretest.go157";
+  if(localStorage.getItem(key)===null){const raw=JSON.stringify(S);localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)return false;}
+  return true;
+ }catch(_){return false;}
+}
+function researchTimeRemainingGO157(s,now){
+ const end=s&&s.tree&&s.tree.active?s.tree.activeEnd:0;
+ return Number.isFinite(end)&&end>now?end-now:0;
+}
+function simulateResearchGO157(){
+ if(!prepareTimerTestGO157())return false;
+ const now=Date.now(),remaining=researchTimeRemainingGO157(S,now);
+ if(!remaining)return false;
+ const previous=S.tree.activeEnd,lastSeen=S.lastSeen;
+ S.tree.activeEnd=now;dirty=true;
+ if(!SMOKE&&saveNow()!==true){S.tree.activeEnd=previous;S.lastSeen=lastSeen;dirty=true;return false;}
+ scheduleRender();return true;
+}
 function simulateTimeHours(hours) {
-  if(!SMOKE)return {ok:false,hours:0}; // no free timer skip in playable rune preview
+  if(!timerTestEnabledGO157()||saveLoadGuardV430.blocked)return {ok:false,hours:0};
   const h = Math.max(0, Math.min(24, Number(hours) || 0));
-  if (!(h > 0)) return { ok: false, hours: 0 };
+  if (!(h > 0)||!prepareTimerTestGO157()) return { ok: false, hours: 0 };
   const ms = h * 60 * 60 * 1000;
   const now = Date.now();
 
