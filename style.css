@@ -1087,3 +1087,9 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srSummonProgressGO156 i{transform-origin:left center;animation:srSkillFillGO158 .55s ease-out both}
 @keyframes srSkillFillGO158{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.srSummonProgressGO156 i{animation:none}}
+
+/* GO163: rare rewards get a short, rarity-colored highlight without delaying play. */
+.srSummonCardGO156:is([data-summon-rarity="MYTHIQUE"],[data-summon-rarity="ARTEFACT"],[data-summon-rarity="LEGENDAIRE"],[data-summon-rarity="DIVIN"]) .srSummonIconGO156{box-shadow:0 0 12px var(--rc);border:1px solid var(--rc)}
+.srSummonCardGO156[data-summon-kind="upgrade"] .srSummonBadgeGO156{animation:srSkillUpgradeGO163 .55s ease-out both}
+@keyframes srSkillUpgradeGO163{0%{transform:scale(.8);opacity:.5}45%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.srSummonCardGO156[data-summon-kind="upgrade"] .srSummonBadgeGO156{animation:none}}
