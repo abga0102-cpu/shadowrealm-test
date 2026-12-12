@@ -25,7 +25,19 @@ function powerPreview(it){var b=buildPreview(it);return {before:b.before.power,a
 function powerDelta(it){return powerPreview(it).delta;}
 function powerPct(pv){var b=Math.max(1,Math.abs(Number(pv&&pv.before)||0));return (Number(pv&&pv.delta)||0)/b*100;}
 function affixMap(it){var o={};((it&&it.affixes)||[]).forEach(function(a){o[a.key]=(o[a.key]||0)+Number(a.value||0);});return o;}
-function tradeoffHtml(it,cur){if(!cur)return '';var n=affixMap(it),o=affixMap(cur),keys={};Object.keys(n).concat(Object.keys(o)).forEach(function(k){keys[k]=1;});var gains=[],losses=[];Object.keys(keys).forEach(function(k){var d=(n[k]||0)-(o[k]||0);if(Math.abs(d)<.05)return;var def=(typeof AFFIX_BY_KEY!=='undefined'&&AFFIX_BY_KEY[k])||{},label=def.label||k;var better=def.negative?d<0:d>0;var txt=esc2(label)+' '+(d>0?'+':'')+(Math.round(d*10)/10)+'%';(better?gains:losses).push(txt);});var row=function(title,list,col){return list.length?'<div style="margin-top:4px"><div style="font-size:7px;font-weight:900;color:'+col+'">'+title+'</div><div style="font-size:8px;color:#c9d4e6;line-height:1.35">'+list.slice(0,3).map(esc2).join(' · ')+'</div></div>':'';};return row('CE QUE TU GAGNES',gains,'#6ee7a0')+row('CE QUE TU PERDS',losses,'#ff7474');}
+/* GO188: show all meaningful affix differences, safely escaped once. */
+function affixTradeoffsGO188(next,previous,defs){
+ var gains=[],losses=[],keys=new Set(Object.keys(next).concat(Object.keys(previous)));
+ keys.forEach(function(k){
+  var d=(next[k]||0)-(previous[k]||0);if(!Number.isFinite(d)||Math.abs(d)<.05)return;
+  var def=Object.hasOwn(defs,k)?defs[k]:{},label=def.label||k;
+  var better=def.negative?d<0:d>0;
+  var txt=String(label)+' '+(d>0?'+':'')+(Math.round(d*10)/10)+'%';
+  (better?gains:losses).push(txt);
+ });
+ return {gains:gains,losses:losses};
+}
+function tradeoffHtml(it,cur){if(!cur)return '';var diff=affixTradeoffsGO188(affixMap(it),affixMap(cur),typeof AFFIX_BY_KEY!=='undefined'&&AFFIX_BY_KEY||{});var row=function(title,list,col){return list.length?'<div style="margin-top:5px"><div style="font-size:9px;font-weight:900;color:'+col+'">'+title+'</div><div style="display:flex;flex-wrap:wrap;gap:3px 7px;font-size:10px;color:#c9d4e6;line-height:1.4">'+list.map(function(txt){return '<span style="overflow-wrap:anywhere">'+esc2(txt)+'</span>';}).join('')+'</div></div>':'';};return row('CE QUE TU GAGNES',diff.gains,'#6ee7a0')+row('CE QUE TU PERDS',diff.losses,'#ff7474');}
 function score(it){if(!it)return -Infinity;var p=powerDelta(it),r=0;try{r=typeof equipRank==='function'?equipRank(it.rarity):0;}catch(_){}return p*100000+r*1000+primary(it);}
 function fmt2(v){return typeof fmt==='function'?fmt(v):String(v);}
 function signed(v){v=Math.round(Number(v)||0);return(v>0?'+':'')+fmt2(v);}
