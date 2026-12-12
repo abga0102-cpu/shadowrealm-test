@@ -1883,6 +1883,16 @@ function showFusedPetGO174(p,source,refund){
  const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
  openModal('<section class="srHatchRevealGO173 srFusionRevealGO174" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srFusionRarityGO174"><span>'+esc(previous?previous.label:source)+'</span><span aria-hidden="true">→</span><strong class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</strong></div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p>'+(refund>0?'<p class="mute small">+'+fmt(refund)+' 🍎 remboursées</p>':'')+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Fusion réussie");
 }
+/* GO175: evolution feedback uses the actual before/after mount values. */
+function mountEvolutionRevealGO175(before,after,ok){
+ if(!ok||!before||!after||before.id!==after.id||!after.owned||after.stars!==before.stars+1||!Number.isFinite(before.bonus)||!Number.isFinite(after.bonus))return null;
+ return {id:after.id,from:before.stars,to:after.stars,delta:after.bonus-before.bonus,remaining:after.copies};
+}
+function showMountEvolutionGO175(m,result){
+ const rarity=RARITY[m.rarity],color=rarity?rarity.c:"#FFC29B";
+ const stars=n=>Array.from({length:3},(_,i)=>i<n?"★":"☆").join("");
+ openModal('<section class="srHatchRevealGO173 srMountEvolutionGO175" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div><div class="srMountArtGO175">'+mountPortraitGO127(m,152)+'</div></div><h3>'+esc(m.name)+'</h3><div class="srFusionRarityGO174"><span>'+stars(result.from)+'</span><span aria-hidden="true">→</span><strong class="srHatchRarityGO173">'+stars(result.to)+'</strong></div><p>Bonus en duel : +'+fmt(result.delta)+' points</p><p class="mute small">Doublons restants : '+result.remaining+'</p>'+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Monture évoluée");
+}
 function showEggSummonResult(results) {
   if (!results || !results.length) return;
   ensureEggRevealStyleV397();
@@ -2352,7 +2362,8 @@ const ACT = {
   mountFuseGO124: (id) => {
     if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;
     const m=mountInfoGO122(S,id);if(!m||m.copies<3||m.stars>=3)return;
-    let ok=false;update(st=>{ok=mountFuseGO124(st,id);});if(ok)toast("Étoile de monture +1",true);
+    let ok=false;update(st=>{ok=mountFuseGO124(st,id);});
+    if(ok){const after=mountInfoGO122(S,id),reveal=mountEvolutionRevealGO175(m,after,ok);if(reveal)showMountEvolutionGO175(after,reveal);else toast("Étoile de monture +1",true);}
   },
   mountEquipGO122: (id) => {
     if(route!=="montures"||(combat&&combat.ctx!=="campaign"))return;

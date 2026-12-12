@@ -1124,3 +1124,9 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srFusionRevealGO174 .srHatchRingGO173{animation:srFusionRingGO174 .65s ease-out both}
 @keyframes srFusionRingGO174{0%{transform:scale(.62);opacity:.2}55%{transform:scale(1.05);opacity:.4}100%{transform:scale(1.1);opacity:.28}}
 @media(prefers-reduced-motion:reduce){.srFusionRevealGO174 .srHatchRingGO173{animation:none!important}}
+
+/* GO175: short mount evolution reveal, no forced wait or stat changes. */
+.srMountArtGO175{position:relative;display:grid;place-items:center;animation:srHatchPetGO173 .58s cubic-bezier(.15,.7,.25,1) both}
+.srMountArtGO175 img{max-width:100%;height:auto;filter:drop-shadow(0 5px 8px #0009)}
+.srMountEvolutionGO175 .srHatchRarityGO173{font-size:23px;letter-spacing:2px}
+@media(prefers-reduced-motion:reduce){.srMountArtGO175{animation:none!important}}
