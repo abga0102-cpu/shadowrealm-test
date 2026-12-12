@@ -457,6 +457,19 @@ function askRecycleBatch() {
 }
 /* ---------------- INVENTAIRE ---------------- */
 let invFilter = "ALL";
+/* GO190: display rarity is independent from the destructive recycle rarity picker. */
+let equipRarityFilterGO190="ALL";
+function visibleInventoryGO190(items,slot,rarity){
+ return items.filter(it=>(slot==="ALL"||it.slot===slot)&&(rarity==="ALL"||it.rarity===rarity));
+}
+function validInventoryRarityGO190(value,order){return value==="ALL"||order.includes(value);}
+function showInventoryRarityGO190(){
+ const counts=Object.create(null);
+ visibleInventoryGO190(S.inventory,invFilter,"ALL").forEach(it=>{counts[it.rarity]=(counts[it.rarity]||0)+1;});
+ const rows=["ALL"].concat(EQUIP_RARITY_ORDER).map(r=>btn((r==="ALL"?"Toutes les raretés":RARITY[r].label)+" ("+fmt(r==="ALL"?Object.values(counts).reduce((a,b)=>a+b,0):counts[r]||0)+")",{small:true,cls:equipRarityFilterGO190===r?"blue":"ghost",act:"setInventoryRarityGO190",arg:r,style:"width:100%;margin-bottom:5px;min-height:44px"})).join("");
+ openModal('<div class="notice mt6">Filtre d’affichage uniquement. Le recyclage par catégorie reste indépendant.</div>'+rows+btn("Fermer",{small:true,cls:"ghost",act:"closeModal"}),"Filtrer les équipements");
+}
+
 let equipInventorySort = "rarity";
 let equipPreviewSet = {};
 let skillFilter = "ALL";
@@ -683,7 +696,7 @@ function scrEquipement() {
     ["Recharge compétences","-"+D.skillCdCut.toFixed(1)+"%","-"+d2.skillCdCut.toFixed(1)+"%","#B15CF6","skillcd"],
     ["Arme",WEAPON_TYPES[D.weapon].name,WEAPON_TYPES[d2.weapon].name,"#EDE9F5","weapon"]
   ];
-  const list = invFilter === "ALL" ? S.inventory : S.inventory.filter((i)=>i.slot===invFilter);
+  const list = visibleInventoryGO190(S.inventory,invFilter,equipRarityFilterGO190);
   const sorted = sortInventoryGO189(list,equipInventorySort,equipRank);
   const counts = Object.create(null);
   S.inventory.forEach(it=>{counts[it.slot]=(counts[it.slot]||0)+1;});
@@ -744,9 +757,10 @@ function scrEquipement() {
     '<div class="sect" style="margin:10px 0 6px">Statistiques de combat</div><div class="card frame" style="padding:6px 8px"><div class="row" style="flex-wrap:wrap">'+stats.slice(0,8).map(x=>statCell(...x)).join('')+'</div>' +
     '<details class="equipStatsMore"'+(hasPreview && stats.slice(8).some(x=>String(x[1])!==String(x[2]))?' open':'')+'><summary>Voir toutes les statistiques</summary><div class="row" style="flex-wrap:wrap">'+stats.slice(8).map(x=>statCell(...x)).join('')+'</div></details></div></div>' +
     '<div class="sect" style="margin:14px 0 8px">Équipements stockés · <span data-equip-visible-count="'+sorted.length+'">'+fmt(sorted.length)+' / '+fmt(S.inventory.length)+'</span></div><div class="seg equipFilterScroll" data-equip-filter-scroll="1">'+filters.map((f)=>{const count=f==='ALL'?S.inventory.length:(counts[f]||0);return '<span class="'+(invFilter===f?'on':'')+'" data-act="invFilter" data-arg="'+f+'" data-equip-count="'+count+'">'+(f==='ALL'?'Tout':SLOT_LABEL[f])+' ('+fmt(count)+')</span>';}).join('')+'</div>' +
+    '<div class="row gap6 mt6">'+btn('Afficher : '+(equipRarityFilterGO190==="ALL"?"Toutes les raretés":RARITY[equipRarityFilterGO190].label),{small:true,cls:equipRarityFilterGO190==="ALL"?"ghost":"blue",act:"pickInventoryRarityGO190"})+'</div>' +
     '<div class="row gap6 mt6" role="group" aria-label="Tri des équipements stockés" data-equip-sort="'+equipInventorySort+'">'+btn('Rareté',{small:true,cls:equipInventorySort==='rarity'?'blue':'ghost',act:'equipInventorySort',arg:'rarity'})+btn('Puissance',{small:true,cls:equipInventorySort==='power'?'blue':'ghost',act:'equipInventorySort',arg:'power'})+'</div>' +
     '<div class="row gap6 mt6">'+btn(recycleSelectMode?'Annuler sélection':'Sélection manuelle',{small:true,cls:recycleSelectMode?'blue':'ghost',act:'toggleRecycleSelect'})+btn('Recycler catégories',{small:true,cls:'dark',act:'recycleSlotsPicker'})+'</div>' +
-    (recycleSelectMode ? '<div class="row gap6 mt6">'+btn('Tout sélectionner'+(invFilter==='ALL'?'':' · '+SLOT_LABEL[invFilter]),{small:true,cls:'ghost',act:'selectVisibleRecycle',dis:!sorted.length})+btn(ic('trash',11)+' Recycler '+recycleSelectedIds.size+' · +'+fmt(selectedRecycleItems().reduce((a,x)=>a+recycleValue(x),0))+' Poussière',{small:true,cls:'red',act:'askRecycleSelected',dis:!recycleSelectedIds.size})+'</div>' : '') +
+    (recycleSelectMode ? '<div class="row gap6 mt6">'+btn('Sélectionner les '+sorted.length+' visibles',{small:true,cls:'ghost',act:'selectVisibleRecycle',dis:!sorted.length})+btn(ic('trash',11)+' Recycler '+recycleSelectedIds.size+' · +'+fmt(selectedRecycleItems().reduce((a,x)=>a+recycleValue(x),0))+' Poussière',{small:true,cls:'red',act:'askRecycleSelected',dis:!recycleSelectedIds.size})+'</div>' : '') +
     (sorted.length===0 ? '<div class="notice center mt8">Aucun objet disponible.</div>' : sorted.map((it)=>'<div class="itemRow" data-equip-inventory-id="'+esc(it.id)+'" '+(recycleSelectMode?'data-act="toggleRecycleItem" data-arg="'+it.id+'" ':'')+'style="border-left-color:'+RARITY[it.rarity].c+(recycleSelectedIds.has(it.id)?';box-shadow:inset 0 0 0 2px #B15CF6':'')+'"><div class="imini srInventoryArtGO178" style="width:42px;height:42px;flex:0 0 42px;border-color:'+RARITY[it.rarity].c+'80">'+slotIcon(it.slot,36,it,true)+'</div><div class="flex1"><div class="b small">'+esc(equipmentDisplayName(it))+'</div><div class="mute tiny">'+(MASTERY_STAT[it.slot]==='dmg'?ic('sword',9)+'+'+fmtEquipStat(it.damage):ic('heart',9)+'+'+fmtEquipStat(it.hp))+(it.weaponType?' · '+esc(WEAPON_TYPES[it.weaponType]?.name||it.weaponType):'')+'</div>'+(it.affixes&&it.affixes.length?'<div class="equipAffixes">'+it.affixes.slice(0,3).map((a)=>'<span class="tag" style="color:'+affixColor(a)+';border-color:'+affixColor(a)+'66">'+affixText(a)+'</span>').join('')+'</div>':'')+'</div>'+rtag(it.rarity)+(recycleSelectMode?'<span class="pill" style="color:'+(recycleSelectedIds.has(it.id)?'var(--greenLit)':'var(--textMute)')+';border-color:'+(recycleSelectedIds.has(it.id)?'#3FB950':'var(--line)')+'">'+(recycleSelectedIds.has(it.id)?'Choisi':'Choisir')+'</span>':'<div class="col gap4">'+btn(previewBySlot[it.slot]&&previewBySlot[it.slot].id===it.id?"Testé":"Tester",{small:true,cls:"blue",act:"previewEquip",arg:it.id,style:"padding:5px 8px;font-size:10.5px"})+btn("Équiper",{small:true,cls:"green",act:"equip",arg:it.id,style:"padding:5px 8px;font-size:10.5px"})+btn(ic("cycle",10)+recycleValue(it),{small:true,cls:"dark",act:"recycle",arg:it.id,style:"padding:5px 8px;font-size:10.5px"})+'</div>')+'</div>').join('')) +
     (hasPreview ? '<div class="equipPreviewSpacer"></div>' : '<div style="height:8px"></div>') + '</div>' + testDock;
 }
