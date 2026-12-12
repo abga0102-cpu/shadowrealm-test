@@ -591,9 +591,19 @@ function patchArenaNodeGO141(old,fresh){
 }
 /* GO145: patch simple permanent combat decorations in place; effects with
    variable structures retain their existing render path. */
+/* GO180: retain identical equipped sprite layers across animation frames.
+   A changed loadout still replaces the layer, so old equipment cannot linger. */
+function stableEquipmentLayerGO180(live,fresh){
+  const cls=fresh.getAttribute("class");
+  if(!["srEquipPoseWrap srEquipBackWrap","srEquipLegWrap","srEquipPoseWrap srEquipFrontWrap"].includes(cls))return fresh;
+  const old=Array.from(live.children).find(n=>n.tagName===fresh.tagName&&n.getAttribute("class")===cls);
+  if(!old||typeof fresh.innerHTML!=="string"||old.innerHTML!==fresh.innerHTML)return fresh;
+  patchArenaNodeGO141(old,fresh);
+  return old;
+}
 function stableDecorationGO145(live,fresh){
   const cls=fresh.getAttribute("class");
-  if(!["ushadow","aura","hpMini","hpMini foe","foeTag"].includes(cls))return fresh;
+  if(!["ushadow","aura","hpMini","hpMini foe","foeTag"].includes(cls))return stableEquipmentLayerGO180(live,fresh);
   const old=Array.from(live.children).find(n=>n.tagName===fresh.tagName&&n.getAttribute("class")===cls);
   if(!old)return fresh;
   if(cls==="hpMini"||cls==="hpMini foe"){
