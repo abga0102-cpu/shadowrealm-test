@@ -12,9 +12,7 @@
   var base=SCREENS.familiers;
 
   function accelRow(e){
-    var items=(typeof ACCEL_DEFS!=='undefined'?ACCEL_DEFS:[]).filter(function(a){return(S.accels&&S.accels[a.key]||0)>0;});
-    return '<div class="fam240Accel"><span style="color:'+RARITY[e.rarity].c+'">'+RARITY[e.rarity].label+' · '+fmtTime(Math.max(0,(e.hatchEnd-Date.now())/1000))+'</span><div>'+
-      (items.length?items.map(function(a){return '<button class="fam240Pill" data-act="accel" data-arg="'+a.key+'" data-arg2="egg:'+e.id+'">'+ic('bolt',9)+a.label+' ×'+S.accels[a.key]+'</button>';}).join(''):'<small class="mute">Aucun accélérateur</small>')+'</div></div>';
+    return '<div class="fam240Accel"><span style="color:'+RARITY[e.rarity].c+'">'+RARITY[e.rarity].label+' · '+fmtTime(Math.max(0,(e.hatchEnd-Date.now())/1000))+'</span><div>'+runeFinishButtonGO130("egg:"+e.id)+'</div></div>';
   }
 
   function fusionBlock(){
@@ -30,7 +28,7 @@
 
   function acceleratorBlock(){
     var active=eggsHatching(S).filter(function(e){return e.hatchEnd>Date.now();});
-    return '<section class="fam241Integrated"><div class="fam240MiniHead">Accélérateurs</div>'+
+    return '<section class="fam241Integrated"><div class="fam240MiniHead">Fin immédiate · Rubis</div>'+
       (active.length?active.map(accelRow).join(''):'<div class="fam240Empty compact">Aucune éclosion active.</div>')+'</section>';
   }
 
