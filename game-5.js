@@ -275,6 +275,25 @@ const GEM_DEALS = [
   { id: "acc60",   label: "2 runes légendaires",     cost: 500, icon: "clock",   color: C.purple },
   { id: "minerai", label: "Sac de 5000 Minerai",     cost: 300, icon: "minerai", color: C.blue },
 ];
+/* GO149: validate the purchase before spending any rubies. No price changes. */
+function rubyDealStatusGO149(s,id){
+ const d=GEM_DEALS.find(x=>x.id===id);
+ if(!d)return {ok:false,reason:"Offre inconnue"};
+ if(id==="key"&&s.universalKeys>=RULES.UNIVERSAL_KEY_CAP)return {ok:false,reason:"Stock de clés universelles plein"};
+ if(!Number.isFinite(s.gems)||s.gems<d.cost)return {ok:false,reason:"Rubis insuffisants"};
+ return {ok:true,cost:d.cost};
+}
+function applyRubyDealGO149(s,id){
+ const status=rubyDealStatusGO149(s,id);if(!status.ok)return status;
+ if(id==="key")s.universalKeys=Math.min(RULES.UNIVERSAL_KEY_CAP,(Number(s.universalKeys)||0)+1);
+ else if(id==="acc15")grantRunesGO130(s,'a15',5);
+ else if(id==="acc60")grantRunesGO130(s,'a60',2);
+ else if(id==="minerai")s.minerai+=5000;
+ else return {ok:false,reason:"Offre inconnue"};
+ s.gems-=status.cost;
+ return status;
+}
+
 function scrBoutique() {
   const medal = (icon, color) => '<div class="imini" style="width:27px;height:27px;background:linear-gradient(180deg,' +
     color + '33,' + color + '0f);border-color:' + color + '80;box-shadow:0 0 11px ' + color + '3d">' + ic(icon, 16) + "</div>";
@@ -284,13 +303,13 @@ function scrBoutique() {
       '<div class="row gap8">' + GEM_PACKS.map((p, i) =>
         '<div class="card frame flex1 center" style="padding:6px 5px">' + ic("gem", 19) +
         '<div class="bb" style="font-size:15px;margin:3px 0 5px;color:#FF9BC1">' + fmt(p.gems) + "</div>" +
-        btn(p.price, { small: true, cls: "green", act: "buyPack" }) + "</div>").join("") + "</div>" +
+        btn(p.price, { small: true, cls: "dark", act: "buyPack", dis: true }) + "</div>").join("") + "</div>" +
       '<div class="mute tiny mt6">1 rubis par nouvel accomplissement gratuit réclamé. Ascensions : '+ASCENSION_GEMS.join(' / ')+' rubis. Les achats en argent réel ne sont pas encore disponibles.</div>' +
       '<div class="sect" style="margin:16px 0 9px">Dépenser tes Rubis</div>' +
       GEM_DEALS.map((d) =>
         '<div class="card mt6" style="padding:5px 8px"><div class="between"><div class="row gap10">' + medal(d.icon, d.color) +
-        '<div class="b small">' + d.label + "</div></div>" +
-        btn(ic("gem", 12) + d.cost, { small: true, cls: "purple", act: "buyDeal", arg: d.id, dis: S.gems < d.cost, style: "width:auto;padding:5px 10px" }) +
+        '<div><div class="b small">' + d.label + '</div><div class="mute tiny">' + (rubyDealStatusGO149(S,d.id).ok ? 'Solde après achat : '+fmt(S.gems-d.cost)+' rubis' : rubyDealStatusGO149(S,d.id).reason) + "</div></div></div>" +
+        btn(ic("gem", 12) + d.cost, { small: true, cls: "purple", act: "buyDeal", arg: d.id, dis: !rubyDealStatusGO149(S,d.id).ok, style: "width:auto;padding:5px 10px" }) +
         "</div></div>").join("") +
       '<div class="card mt6" style="padding:5px 8px"><div class="between"><div class="row gap10">' + medal("egg", C.gold) +
         '<div><div class="b small">+1 Slot d\'Œuf</div><div class="mute tiny">' +
@@ -2392,14 +2411,10 @@ const ACT = {
   // shop
   buyPack: () => toast("Paiement bientôt disponible"),
   buyDeal: (a) => {
-    const d = GEM_DEALS.find((x) => x.id === a);
-    const ok = spendGems(d.cost, (s) => {
-      if (a === "key") s.universalKeys = Math.min(RULES.UNIVERSAL_KEY_CAP, s.universalKeys + 1);
-      if (a === "acc15") grantRunesGO130(s,'a15',5);
-      if (a === "acc60") grantRunesGO130(s,'a60',2);
-      if (a === "minerai") s.minerai += 5000;
-    });
-    toast(ok ? "Acheté !" : "Rubis insuffisantes", ok);
+    if(saveLoadGuardV430.blocked){toast("Sauvegarde protégée : achat bloqué");return;}
+    const status=rubyDealStatusGO149(S,a);if(!status.ok){toast(status.reason);return;}
+    let result;update(s=>{result=applyRubyDealGO149(s,a);});
+    toast(result.ok?"Acheté !":result.reason,result.ok);
   },
 
   // event
