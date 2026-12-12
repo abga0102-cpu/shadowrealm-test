@@ -426,7 +426,7 @@ function sparkHTML(life, max, size, col) {
   const p = Math.max(0, Math.min(1, 1 - life / max));
   const d = size * (0.5 + p * 0.5);
   const m = "url(" + ASSETS.vfx_spark + ") center/contain no-repeat";
-  return '<div class="slash" style="left:' + (size * 0.5 - d / 2).toFixed(1) +
+  return '<div class="slash" data-impact-go183="1" style="left:' + (size * 0.5 - d / 2).toFixed(1) +
     "px;top:" + (size * 0.46 - d / 2).toFixed(1) + "px;width:" + d.toFixed(1) +
     "px;height:" + d.toFixed(1) + "px;opacity:" + (1 - p).toFixed(3) +
     ";background:" + col + ";-webkit-mask:" + m + ";mask:" + m + '"></div>';
@@ -605,6 +605,10 @@ function stableEquipmentLayerGO180(live,fresh){
   return old;
 }
 function stableDecorationGO145(live,fresh){
+  if(fresh.hasAttribute("data-impact-go183")){
+    const old=Array.from(live.children).find(n=>n.hasAttribute("data-impact-go183"));
+    return patchArenaEffectGO183(old,fresh);
+  }
   const cls=fresh.getAttribute("class");
   if(!["ushadow","aura","hpMini","hpMini foe","foeTag"].includes(cls))return stableEquipmentLayerGO180(live,fresh);
   const old=Array.from(live.children).find(n=>n.tagName===fresh.tagName&&n.getAttribute("class")===cls);
@@ -617,10 +621,36 @@ function stableDecorationGO145(live,fresh){
   patchArenaNodeGO141(old,fresh);
   return old;
 }
+/* GO183: retain keyed floating damage and impact nodes while their styles change. */
+function arenaFloatAgeGO183(born,now){
+  const age=(now-born)/900;
+  return Number.isFinite(age)&&age<1?Math.max(0,age):null;
+}
+function arenaFloatKeyGO183(f){
+  return f.id==null?null:String(f.id)+":"+String(f.born);
+}
+function patchArenaEffectGO183(live,fresh){
+  if(!live||live.tagName!==fresh.tagName)return fresh;
+  const old=Array.from(live.children),next=Array.from(fresh.children);
+  if(old.length!==next.length||old.some((n,i)=>n.tagName!==next[i].tagName||n.getAttribute("class")!==next[i].getAttribute("class")||n.children.length||next[i].children.length))return fresh;
+  patchArenaNodeGO141(live,fresh);
+  for(let i=0;i<old.length;i++){
+    patchArenaNodeGO141(old[i],next[i]);
+    if(old[i].textContent!==next[i].textContent)old[i].textContent=next[i].textContent;
+  }
+  return live;
+}
+
 function reconcileArenaGO141(layer,html){
   const template=document.createElement("template");template.innerHTML=html;
   const old=Array.from(layer.children),fighters=new Map(old.filter(n=>n.hasAttribute("data-fighter-go141")).map(n=>[n.getAttribute("data-fighter-go141"),n]));
+  const floats=new Map(old.filter(n=>n.hasAttribute("data-float-go183")).map(n=>[n.getAttribute("data-float-go183"),n]));
   const next=Array.from(template.content.children).map(fresh=>{
+    if(fresh.hasAttribute("data-float-go183")){
+      const key=fresh.getAttribute("data-float-go183"),live=floats.get(key);
+      floats.delete(key);
+      return patchArenaEffectGO183(live,fresh);
+    }
     const key=fresh.getAttribute("data-fighter-go141"),live=key&&fighters.get(key);
     if(!live)return fresh;
     const image=live.querySelector(":scope > img"),target=fresh.querySelector(":scope > img");
@@ -876,12 +906,14 @@ function drawArena() {
   // ---- damage floats ----
   const now = Date.now();
   c.floats.forEach((f) => {
-    const age = (now - f.born) / 900;
+    const age = arenaFloatAgeGO183(f.born,now);
+    if(age===null)return;
+    const floatKey=arenaFloatKeyGO183(f);
     // CRITIQUE! / BLOCK! / ESQUIVE! headers over the number, per the sheet
     const lbl = f.text || (f.blocked ? "BLOCK !" : f.dodged ? "DODGE !" : f.crit ? "CRITIQUE !" : "");
     const lblCol = f.text ? f.color : f.blocked ? "#FF5A5F" : f.dodged ? "#4AA8FF" : "#FFC83D";
     const val = f.text || f.blocked || f.dodged ? "" : (f.heal ? "+" : "-") + fmt(f.val);
-    html += '<div class="float" style="left:' + (f.x * scale - 34) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
+    html += '<div class="float"'+(floatKey===null?'':' data-float-go183="'+esc(floatKey)+'"')+' style="left:' + (f.x * scale - 34) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
       'width:80px;opacity:' + (1 - age) + ';transform:scale(' + (f.crit ? 1.16 : 1) + ')">' +
       (lbl ? '<span class="fLbl" style="color:' + lblCol + '">' + lbl + "</span>" : "") +
       (val ? '<span class="fVal" style="color:' + (f.heal ? "#57E07A" : f.color) +
