@@ -18,6 +18,27 @@ function install(){
 
   var base=SCREENS.familiers;
   function rank(r){return typeof PET_RARITY_ORDER!=='undefined'?PET_RARITY_ORDER.indexOf(r):-1;}
+  function storedStockSummary(stored){
+    var counts=new Map();
+    stored.forEach(function(e){if(e&&typeof e.rarity==='string')counts.set(e.rarity,(counts.get(e.rarity)||0)+1);});
+    return Array.from(counts,function(pair){return {rarity:pair[0],count:pair[1]};}).sort(function(a,b){return rank(b.rarity)-rank(a.rarity);});
+  }
+  function storedCardPairs(cards,stored){
+    var byId=new Map(),duplicates=new Set();
+    stored.forEach(function(e){if(!e||e.id==null)return;var id=String(e.id);if(byId.has(id))duplicates.add(id);else byId.set(id,e);});
+    return cards.map(function(node,i){
+      var button=node.querySelector('[data-act="startEgg"]'),id=button&&button.getAttribute('data-arg');
+      return {node:node,egg:id!=null&&!duplicates.has(id)?byId.get(id):null,i:i};
+    }).sort(function(a,b){return rank(b.egg&&b.egg.rarity)-rank(a.egg&&a.egg.rarity)||a.i-b.i;});
+  }
+  function stockPanel(stored){
+    var summary=storedStockSummary(stored);
+    return '<div class="fam275Stock"><b>Œufs en stock · '+stored.length+'</b>'+
+      (summary.length?'<div class="fam275StockCounts">'+summary.map(function(row){
+        var info=typeof RARITY!=='undefined'&&Object.prototype.hasOwnProperty.call(RARITY,row.rarity)?RARITY[row.rarity]:null;
+        return '<span>'+esc(info?info.label:'Autre')+' <b>×'+row.count+'</b></span>';
+      }).join('')+'</div>':'')+'</div>';
+  }
   function summonPanel(){
     var cost=Number(typeof PET_SUMMON_COST!=='undefined'?PET_SUMMON_COST:0)||0;
     return '<section class="fam275Summon">'+
@@ -44,14 +65,12 @@ function install(){
         if(grid){
           var stored=typeof eggsStored==='function'?eggsStored(S):[];
           var cards=Array.prototype.slice.call(grid.querySelectorAll(':scope > .fam240Stored'));
-          var pairs=cards.map(function(node,i){return{node:node,egg:stored[i]||null,i:i};});
-          pairs.sort(function(a,b){
-            var d=rank(b.egg&&b.egg.rarity)-rank(a.egg&&a.egg.rarity);
-            return d||a.i-b.i;
-          });
+          var pairs=storedCardPairs(cards,stored);
           pairs.forEach(function(p){grid.appendChild(p.node);});
           var holder=document.createElement('div');holder.innerHTML=summonPanel();
           if(holder.firstElementChild)scroll.insertBefore(holder.firstElementChild,grid);
+          var stockHolder=document.createElement('div');stockHolder.innerHTML=stockPanel(stored);
+          if(stockHolder.firstElementChild)scroll.insertBefore(stockHolder.firstElementChild,grid);
         }
       }else if(tab==='progress'){
         var summonBtns=scroll.querySelectorAll('[data-act="summonEgg"]');
@@ -70,6 +89,7 @@ function install(){
     var st=document.createElement('style');st.id='famStockAuthorityV275Style';st.textContent=`
 .fam275Summon{margin:2px 0 8px;padding:8px;border:1px solid rgba(232,180,74,.34);border-radius:10px;background:linear-gradient(145deg,#18170f,#101827)}
 .fam275SummonHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.fam275SummonHead b{font:900 10px var(--fd);color:var(--goldLit)}.fam275SummonHead span{font-size:8px;color:#ffc29b;font-weight:800}
+.fam275Stock{margin:0 0 8px;padding:7px 8px;border:1px solid rgba(232,180,74,.22);border-radius:8px;font-size:10px;color:var(--text)}.fam275StockCounts{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px}.fam275StockCounts span{font-size:9px;color:var(--textDim);white-space:nowrap}.fam275StockCounts b{color:var(--goldLit)}
 `;
     document.head.appendChild(st);
   }
