@@ -11,6 +11,10 @@
   const baseDraw169=drawArena;
   const heroState={init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false};
   const enemyState=new Map();
+  let visualCombatGO164=null;
+  function fighterNodesGO164(units){
+    return new Map(units.map(unit=>[unit.getAttribute("data-fighter-go141"),unit]).filter(pair=>pair[0]));
+  }
   const PROFILES={
     hero:{upperBottom:40,splitTop:58,leftEnd:53,rightStart:47,step:0.040,lift:0.017},
     goblin:{upperBottom:43,splitTop:60,leftEnd:55,rightStart:45,step:0.036,lift:0.015},
@@ -181,10 +185,12 @@
       const scale=(arenaEl.clientWidth||360)/AW;
       const units=Array.from(arenaNodes.layer.querySelectorAll(":scope > .unit"));
       if(!units.length)return;
-      let ui=0;
-      const hero=units[0];
+      if(visualCombatGO164!==c){
+        visualCombatGO164=c;heroState.init=false;enemyState.clear();
+      }
+      const fighters=fighterNodesGO164(units);
+      const hero=fighters.get("hero");
       if(isHeroUnit(hero)){
-        ui=1;
         const img=hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
         const logical=Number(c.heroX||0),strideWorld=Math.max(5.8,size*0.155)/Math.max(0.01,scale);
         const active=!(c.heroAttacking>0)&&!(c.heroHit>0)&&!(c.heroStun>0);
@@ -256,7 +262,7 @@
 
       const rendered=c.enemies.filter(e=>e.alive||e.hitFlash>0);
       rendered.forEach(e=>{
-        const unit=units[ui++];if(!unit)return;
+        const unit=fighters.get("enemy-"+String(e.id));if(!unit)return;
         const img=unit.querySelector(":scope > img");if(!img)return;
         const size=parseFloat(unit.style.width)||64,profile=e.boss?"boss":(e.small?"small":"normal");
         let st=enemyState.get(e.id);if(!st){st={init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false};enemyState.set(e.id,st);}
