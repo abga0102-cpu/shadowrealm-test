@@ -183,6 +183,13 @@ function arenaHTML() {
     '<div id="banner" class="hide"></div>';
 }
 
+/* GO181: reset visual positions when combat changes, including in an arena that stays mounted. */
+function syncArenaCombatGO181(previous,next,positions,heroStart){
+  if(previous===next)return previous;
+  positions.hero=next?next.heroX:heroStart;
+  positions.en={};
+  return next;
+}
 function mountArena(el) {
   arenaEl = el;
   el.innerHTML = arenaHTML();
@@ -198,11 +205,7 @@ function mountArena(el) {
   // ARENA_STABILITY_V36: a UI re-render must not reset fighter smoothing mid-combat.
   // Reset positions only when the actual combat instance changes. This removes
   // the occasional visible jump caused by remounting the arena for unrelated UI updates.
-  if (arenaCombatRef !== combat) {
-    P.hero = combat ? combat.heroX : HERO_START;
-    P.en = {};
-    arenaCombatRef = combat;
-  }
+  arenaCombatRef=syncArenaCombatGO181(arenaCombatRef,combat,P,HERO_START);
   lastTrack = lastSub = lastDecor = "";   // fresh nodes, so force the next write
   arenaNodes.bg.style.backgroundImage = 'url("' + bgFor(combat && combat.bg) + '")';
 }
@@ -651,6 +654,7 @@ function reconcileArenaGO141(layer,html){
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
+  arenaCombatRef=syncArenaCombatGO181(arenaCombatRef,c,P,HERO_START);
   arenaT += 16;
   const t = arenaT;
   const w = arenaEl.clientWidth || 360;
@@ -692,7 +696,7 @@ function drawArena() {
   const total = c.enemies.length + c.pending;
   let sub;
   if (c.ctx === "campaign") {
-    sub = '<span class="fPill">' + ic("swords", 10) + "Vague " + c.step + "/" + RULES.STEPS_PER_FLOOR + "</span>" +
+    sub = '<span class="fPill">' + ic("swords", 10) + "Vague " + c.step + "/" + campaignWaveCount(c.floor) + "</span>" +
       '<span class="fPill">Ennemis ' + (total - alive) + "/" + total + "</span>" +
       (c.boss ? '<span class="fPill boss">' + ic("skull", 10) + "BOSS</span>"
         : c.elite ? '<span class="fPill elite">' + ic("crown", 10) + "ÉLITE</span>" : "");
