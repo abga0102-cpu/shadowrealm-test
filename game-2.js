@@ -31,7 +31,7 @@ async function checkForFreshBuild(force) {
     if (!res.ok) return false;
     const remote = remoteBuildFromHTML(await res.text());
     if (remote && remote !== APP_BUILD) {
-      saveNow();
+      if(!persistBeforeReloadGO160())return false;
       location.replace(cacheBustedGameURL(remote));
       return true;
     }
@@ -41,9 +41,22 @@ async function checkForFreshBuild(force) {
   } finally { freshnessCheckBusy = false; }
   return false;
 }
+/* GO160: never reload a playable profile if the latest save cannot be verified. */
+function persistBeforeReloadGO160(){
+ if(SMOKE||saveLoadGuardV430.blocked)return false;
+ try{
+  if(saveNow()!==true)return false;
+  const raw=localStorage.getItem(SAVE_KEY);
+  return typeof raw==="string"&&raw===JSON.stringify(S);
+ }catch(_){return false;}
+}
 function forceFreshReload() {
-  saveNow();
+  if(!persistBeforeReloadGO160()){
+    if(typeof toast==="function")toast("Mise à jour annulée : sauvegarde non vérifiée. Exporte ta partie avant de réessayer.",false);
+    return false;
+  }
   location.replace(cacheBustedGameURL(Date.now().toString()));
+  return true;
 }
 
 
