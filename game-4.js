@@ -484,10 +484,17 @@ function askRecycleIds(ids,title) {
   const dust=hit.reduce((a,x)=>a+recycleValue(x),0);
   openModal('<div class="center">'+ic('trash',30)+'</div><div class="modalT center mt6">'+hit.length+' OBJET'+(hit.length>1?'S':'')+'</div><div class="dim small center mt6">Tu récupères <b style="color:var(--purpleLit)">'+fmt(dust)+'</b> poussière.<br>L’équipement porté ne sera jamais touché.</div><div class="mute tiny center mt6">Action irréversible.</div><div class="row gap6 mt8">'+btn('Annuler',{cls:'ghost',small:true,act:'closeModal'})+btn(ic('trash',12)+' Recycler',{cls:'red',small:true,act:'doRecycleSelected',arg:ids.join(',')})+'</div>',title);
 }
+/* GO189: rank each rarity once per inventory render, preserving order and selection. */
+function sortInventoryGO189(list,mode,rank,legacyPower=false){
+ const ranks=new Map();
+ function rarity(it){if(!ranks.has(it.rarity))ranks.set(it.rarity,rank(it.rarity));return ranks.get(it.rarity);}
+ const byRarity=(a,b)=>rarity(b)-rarity(a);
+ const byPower=legacyPower?(a,b)=>b.power-a.power:(a,b)=>(Number(b.power)||0)-(Number(a.power)||0);
+ return list.slice().sort(mode==="power"?(a,b)=>byPower(a,b)||byRarity(a,b):(a,b)=>byRarity(a,b)||byPower(a,b));
+}
 function scrInventaire() {
   const list = invFilter === "ALL" ? S.inventory : S.inventory.filter((i) => i.slot === invFilter);
-  const sorted = list.slice().sort((a, b) =>
-    (equipRank(b.rarity) - equipRank(a.rarity)) || (b.power - a.power));
+  const sorted = sortInventoryGO189(list,"rarity",equipRank,true);
   const res = [
     { icon: "gold", label: "Or", v: S.gold, c: C.gold },
     { icon: "minerai", label: "Minerai", v: S.minerai, c: C.blue },
@@ -677,9 +684,7 @@ function scrEquipement() {
     ["Arme",WEAPON_TYPES[D.weapon].name,WEAPON_TYPES[d2.weapon].name,"#EDE9F5","weapon"]
   ];
   const list = invFilter === "ALL" ? S.inventory : S.inventory.filter((i)=>i.slot===invFilter);
-  const byRarity = (a,b) => equipRank(b.rarity)-equipRank(a.rarity);
-  const byPower = (a,b) => (Number(b.power)||0)-(Number(a.power)||0);
-  const sorted = list.slice().sort(equipInventorySort === "power" ? (a,b)=>byPower(a,b)||byRarity(a,b) : (a,b)=>byRarity(a,b)||byPower(a,b));
+  const sorted = sortInventoryGO189(list,equipInventorySort,equipRank);
   const counts = Object.create(null);
   S.inventory.forEach(it=>{counts[it.slot]=(counts[it.slot]||0)+1;});
   const filters=["ALL"].concat(SLOTS);
