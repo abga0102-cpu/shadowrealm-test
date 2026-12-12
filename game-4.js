@@ -493,7 +493,7 @@ function scrInventaire() {
     { icon: "poussiere", label: "Poussière", v: S.poussiere, c: "#B15CF6" },
     { icon: "eclat", label: "Éclat", v: S.eclat, c: "#9B5CF6" },
     { icon: "essence", label: "Essence", v: S.essence, c: "#FF7A3D" },
-    { icon: "gem", label: "Gemmes", v: S.gems, c: "#FF4D8D" },
+    { icon: "gem", label: "Rubis", v: S.gems, c: "#FF4D8D" },
     { icon: "chart", label: "PE", v: S.pe || 0, c: "#3FCFD6" },
   ];
   const filters = ["ALL"].concat(SLOTS);
@@ -1087,7 +1087,7 @@ function scrFamiliers() {
           { cls: "purple", small: true, act: "buyEggSlot",
             dis: !heroFeatureUnlockedGO120(S,"eggSlot") || S.gems < 300, style: "padding:4px 9px;font-size:10.5px" }) + "</div>" : "") +
       (S.eggSlotGemBought && S.eggSlots < RULES.EGG_SLOT_MAX
-        ? '<div class="mute tiny center mt6">Emplacement Gemmes acheté · les suivants se débloquent dans l’Arbre.</div>' : "") +
+        ? '<div class="mute tiny center mt6">Emplacement Rubis acheté · les suivants se débloquent dans l’Arbre.</div>' : "") +
       '<div class="sect" style="margin:16px 0 9px">Collection (' + S.pets.length + ")</div>" +
       '<div class="mute tiny" style="margin-bottom:2px;line-height:1.35">Fusion : ' +
         PET_RARITY_ORDER.slice(0, -1).map((r, i) => petFuseNeed(r) + " " + RARITY[r].label +
