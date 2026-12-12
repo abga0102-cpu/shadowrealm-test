@@ -1430,6 +1430,20 @@ function reconcileHomeGO141(sc,html,refreshForge){
   return true;
 }
 
+/* GO161: retain the direct arena slot during same-screen combat refreshes.
+   Never preserve a slot when the route or combat instance changed. */
+function reconcileDirectArenaGO161(sc,html,arena){
+ if(!arena)return false;
+ const slot=Array.from(sc.children).find(n=>n.id==="arenaSlot");
+ if(!slot||arena.parentNode!==slot)return false;
+ const template=document.createElement("template");template.innerHTML=html;
+ const fresh=Array.from(template.content.children);
+ const at=fresh.findIndex(n=>n.id==="arenaSlot");
+ if(at<0||fresh.filter(n=>n.id==="arenaSlot").length!==1)return false;
+ for(const n of Array.from(sc.children))if(n!==slot)n.remove();
+ fresh.forEach((n,i)=>{if(i<at)sc.insertBefore(n,slot);else if(i>at)sc.appendChild(n);});
+ return true;
+}
 function render() {
   if (typeof route !== "undefined" && route === "sanctuaire") route = "defis";
   // Only defer while interacting: the next gameplay/timer render refreshes UI.
@@ -1466,7 +1480,9 @@ function render() {
   render.__srForgeAction546=false;
   const nextHTML=fn();
   const retainedHome=route==='accueil'&&reconcileHomeGO141(sc,nextHTML,srForgeRefresh546);
-  if(!retainedHome)sc.innerHTML=nextHTML;
+  const retainedDirect=!retainedHome&&route!=='accueil'&&render.__srRouteGO161===route&&render.__srCombatGO161===combat&&!!combat&&reconcileDirectArenaGO161(sc,nextHTML,arenaEl);
+  if(!retainedHome&&!retainedDirect)sc.innerHTML=nextHTML;
+  render.__srRouteGO161=route;render.__srCombatGO161=combat;
   if(srForgeLive546 && !srForgeRefresh546){
     const freshForge=sc.querySelector('#homeForge');
     if(freshForge){
