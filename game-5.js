@@ -1862,6 +1862,16 @@ function ensureEggRevealStyleV397() {
   ].join("");
   document.head.appendChild(st);
 }
+/* GO173: reveal the actual collected pet, never roll or grant a second pet. */
+function newCollectedPetGO173(before,pets){
+ const added=(pets||[]).filter(p=>p&&p.id!=null&&!before.has(p.id));
+ return added.length===1?added[0]:null;
+}
+function showHatchedPetGO173(p){
+ const rarity=RARITY[p.rarity],species=petSpecies(p),element=petElement(p);
+ const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
+ openModal('<section class="srHatchRevealGO173" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p><p class="mute small">Familier ajouté à ta collection.</p>'+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Éclosion réussie");
+}
 function showEggSummonResult(results) {
   if (!results || !results.length) return;
   ensureEggRevealStyleV397();
@@ -2281,7 +2291,13 @@ const ACT = {
     showEggSummonResult(r);
   },
   startEgg: (a) => { const reason=eggStartReasonGO157(S,a);if(reason){toast(reason);return;}if(startEgg(a))toast("Œuf placé en éclosion",true);else toast("Éclosion indisponible"); },
-  collectEgg: (a) => { const reason=eggCollectReasonGO165(S,a,Date.now());if(reason){toast(reason,false);return;}if(collectEgg(a))toast("Familier obtenu !",true);else toast("Éclosion indisponible",false); },
+  collectEgg: (a) => {
+    const reason=eggCollectReasonGO165(S,a,Date.now());if(reason){toast(reason,false);return;}
+    const before=new Set((S.pets||[]).map(p=>p.id));
+    if(!collectEgg(a)){toast("Éclosion indisponible",false);return;}
+    const pet=newCollectedPetGO173(before,S.pets);
+    if(pet)showHatchedPetGO173(pet);else toast("Familier obtenu !",true);
+  },
   fuse: (a) => {
     const r = fusePets(a);
     if (r.ok) toast("Fusion réussie !" + (r.refund ? " · +" + fmt(r.refund) + " 🍎 remboursées" : ""), true);

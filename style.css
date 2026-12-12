@@ -1105,3 +1105,14 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 @keyframes srSkillLevelGO171{0%{transform:scale(.88);opacity:.65}55%{transform:scale(1.09);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes srSkillFillGO171{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.srSummonNewGO171,.srSummonProgressGO156 i,.srSummonCardGO156[data-summon-kind="new"] .srSummonIconGO156{animation:none!important}}
+
+/* GO173: actual hatching reward, lightweight animation without delayed interaction. */
+.srHatchRevealGO173{text-align:center;padding:6px;min-width:0}
+.srHatchStageGO173{position:relative;display:grid;place-items:center;isolation:isolate;width:min(180px,75vw);height:150px;margin:0 auto 10px}
+.srHatchRingGO173{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid var(--hatchColor);box-shadow:0 0 24px var(--hatchColor);background:radial-gradient(circle,var(--hatchColor),transparent 65%);opacity:.28;animation:srHatchRingGO173 .7s ease-out both}
+.srHatchArtGO173{position:relative;width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 5px 8px #0009);animation:srHatchPetGO173 .58s cubic-bezier(.15,.7,.25,1) both}
+.srHatchRevealGO173 h3{margin:4px 0;font-size:19px;color:#fff}
+.srHatchRarityGO173{font-size:15px;font-weight:900;color:var(--hatchColor);text-shadow:0 0 9px var(--hatchColor)}
+@keyframes srHatchPetGO173{0%{transform:translateY(12px) scale(.72);opacity:.3}65%{transform:translateY(-4px) scale(1.05);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes srHatchRingGO173{from{transform:scale(.6);opacity:.1}to{transform:scale(1.1);opacity:.28}}
+@media(prefers-reduced-motion:reduce){.srHatchRingGO173,.srHatchArtGO173{animation:none!important}}
