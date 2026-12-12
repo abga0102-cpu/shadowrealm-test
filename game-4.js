@@ -4,7 +4,8 @@ function runeStockHTMLGO130(){
  return api.RUNES.map(r=>'<span class="pill">'+esc(r.label)+' × '+fmt(v.runesGO129[r.id])+'</span>').join(" ");
 }
 function runeFinishButtonGO130(target){
- return btn("Terminer avec des runes",{small:true,cls:"purple",act:"runeFinishGO130",arg:target});
+ const q=rubyFinishQuoteGO151(S,rubyFinishTargetGO151(target),Date.now());
+ return q?btn(ic("gem",12)+" Terminer · "+q.cost+" rubis",{small:true,cls:"purple",act:"runeFinishGO130",arg:target}):"";
 }
 
 /* =========================================================================
