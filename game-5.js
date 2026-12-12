@@ -285,7 +285,7 @@ function scrBoutique() {
         '<div class="card frame flex1 center" style="padding:6px 5px">' + ic("gem", 19) +
         '<div class="bb" style="font-size:15px;margin:3px 0 5px;color:#FF9BC1">' + fmt(p.gems) + "</div>" +
         btn(p.price, { small: true, cls: "green", act: "buyPack" }) + "</div>").join("") + "</div>" +
-      '<div class="mute tiny mt6">Les Rubis s\'obtiennent aussi via l\'Ascension (1000 / 1500 / 2000).</div>' +
+      '<div class="mute tiny mt6">1 rubis par nouvel accomplissement gratuit réclamé. Ascensions : '+ASCENSION_GEMS.join(' / ')+' rubis. Les achats en argent réel ne sont pas encore disponibles.</div>' +
       '<div class="sect" style="margin:16px 0 9px">Dépenser tes Rubis</div>' +
       GEM_DEALS.map((d) =>
         '<div class="card mt6" style="padding:5px 8px"><div class="between"><div class="row gap10">' + medal(d.icon, d.color) +
