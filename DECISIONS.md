@@ -1,3 +1,9 @@
+## GO247 — 13 décembre 2026
+
+GO246 exact livré après 87 tests verts et preuve de disponibilité amont. Deux routes permanentes seulement; conserver origine, protection, trois onglets, économie et sauvegarde. Aucun frais engagé manuellement.
+
+---
+
 ## GO246 — 13 décembre 2026
 
 GO245 refus de publication après échec navigateur. GO246 marge de 18px choisie pour la lisibilité et les mouvements; conserver seuils géométrie et trois onglets, aucun changement simulation, économie ni stockage.

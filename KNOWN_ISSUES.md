@@ -1,3 +1,9 @@
+## GO247 — 13 décembre 2026
+
+GO245 géométrie et fixture corrigées et vérifiées en CI GO246; rendu physique et profil non contrôlés. Pas de GET mobile authentifié possible avec accès courant. 404 transitoires Pages résolus automatiquement avant promotion. GO247 Djordan : main 6e1e733b82061911fd59d9f86478096835e7ae5d, chatgpt/live-test 093a13b37a5f2162966efb0751b82c4cf1656f96 inchangés. Render dep-dcf53ll6e07s73bk19ug confirmé live au SHA b90a0f049c54385866af1ad029fdad09ddeb8f22 (GO240). Tentative réelle curl HEAD /jeux/mots?mode=campaign DNS code 6, conteneur Node 22.16.0 sans checkout local. Aucun nouveau code, CI ou déploiement, 24 E2E non exécutés; Penaltys intacts. Pas de CI privée potentiellement facturable ni transfert de code privé vers dépôt public. URL https://djordan-interactive-preview.onrender.com.
+
+---
+
 ## GO246 — 13 décembre 2026
 
 GO246 : candidat GO245 f04fb04, CI 49091410058/job 151008555083 : 53/53 unitaires, 32/34 navigateurs, échec Chromium sur comparaison à 375px (panneau top 406.21875, héros bottom 428.296875, ennemi bottom 428.3087), WebKit locator détaché pendant mesure parent. GO246 commit df184dfc469ae1576c7ff1938e1f9db3a881eed2 sur feature/forge-master-no-inventory-go208, main 52c0b2cff643ef4920c16bd9caac4d92b606316f inchangé. forge-lab-game-3.js conserve calcul de sol GO245 et borne supplémentaire à partir du bord réel de la comparaison et origine de couche, marge 18px; portée forge Home par screen.fixed/dock239. Pas de changement simulation/économie/sauvegarde. WebKit mesure synchrone DOM avec retour not-ready si détaché, mêmes seuils; diagnostics étendus (arena/stage/layer/inline). Trois fichiers JS parsés via Function, 5 assertions sur fonction de borne réussies, pas de test navigateur local. CI nouvelle 49091866771 en cours, ne pas annoncer correction visuelle confirmée.

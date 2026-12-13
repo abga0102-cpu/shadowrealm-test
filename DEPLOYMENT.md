@@ -1,3 +1,10 @@
+## GO247 — 13 décembre 2026
+
+GO247 : candidat GO246 df184dfc469ae1576c7ff1938e1f9db3a881eed2, CI 49091866771/job 151009981630 succès, logs 53/53 unitaires + 34/34 navigateurs Chromium/WebKit, dont les deux cas géométriques auparavant rouges. Aucun nouveau changement du code métier, main 52c0b2cff643ef4920c16bd9caac4d92b606316f. Publication snapshot immuable 493 blobs exacts, arbre 1bbb5b4ef0b1412e674f26e03244f41e6cf1ffed, branche chatgpt/live-test commit 4850d70fc5cbafc0554f30be65ed4aa97370335e, 3381 blobs préexistants intacts, cinq fichiers runtime modifiés par rapport à GO243. Pages run 49092892051 : build, deploy et report tous success. QA publique isolée 2dca748899f05583b738bab69689e1c5d734f876, run 49092905691/job 151013257248 success : deux 404 transitoires avant disponibilité puis 20/20 HTTP 200, octets/MIME exacts, sauvegarde/reprise incluses.
+GO247 livraison GO246 : deux seules règles 7e4c840c-c679-4add-a989-c5d8a03d606b et 8506c5e0-9c16-4ec9-b792-d31b1f520417 mises à jour, diff vérifié sur 7 règles, version Vercel 51266b1a-8a20-46f2-bbac-1f1139869ceb promue et confirmée live, aucun staging restant. Origine https://shadowreach-test-mobile-ccercle.vercel.app, protection, host exact, méthodes GET/HEAD et cache no-store conservés; retour précédent b827e642-1ba7-4c69-b24d-2ae8b6c728cb préservé. Aucun GET final authentifié sur mobile, ni validation du profil réel; pas de lien de contournement ni build Vercel manuel. Ouvrir normalement l'application et vérifier version 246, profil, équipements, progression; ne pas autoriser actualisation forcée inconditionnelle. Dernier numéro confirmé 232, numéro actuel inconnu.
+
+---
+
 ## GO246 — 13 décembre 2026
 
 GO246 non publié, Vercel live b827e642-1ba7-4c69-b24d-2ae8b6c728cb (GO243), aucun staging signalé. Aucun changement de route, d'origine ou de protection; Pages chatgpt/live-test b4f97b9e5b4a0d77f0dfd667ff1351252fc95e88 inchangé. Numéro téléphone dernier confirmé 232, actuel inconnu; ne pas autoriser actualisation forcée ni réinstallation avant livraison vérifiée et contrôle du profil.

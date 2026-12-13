@@ -1,3 +1,9 @@
+## GO247 — 13 décembre 2026
+
+GO248 : priorité retour visuel et numéro installé GO246 sur téléphone actuel; vérifier profil et géométrie, corriger seulement les défauts constatés. Ne pas répéter publication GO246; maintenir circuit immuable et protection, aucun reset. Djordan : reprendre E2E 24 parcours et suite Node sur environnement autorisé accessible; si indisponible, identifier solution de test gratuite et isolée sans code privé public; préserver Penaltys.
+
+---
+
 ## GO246 — 13 décembre 2026
 
 GO247 : lire résultat exact CI 49091866771 sur df184df; si rouge, examiner géométrie et causes, conserver critères et ne pas livrer. Si vert, circuit immuable Pages puis preuves HTTP/MIME/octets et deux routes permanentes seulement, sans lien temporaire ni build Vercel manuel. Vérifier rendu téléphone et profil. Djordan: reprendre 24 parcours FR/EN et suite Node sur environnement autorisé accessible; aucune CI privée potentiellement facturable sans budget confirmé; conserver Penaltys.
