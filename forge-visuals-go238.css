@@ -125,19 +125,20 @@
 #app #screen #homeForge.dock239 .gear239 span{font-size:10px;line-height:12px}
 #app #screen #homeForge.dock239:has(.settings239[open]){justify-content:flex-start!important;min-height:100%!important}
 #overlay:has(.srForgeChoiceGO209){
- align-items:flex-end!important;padding:0 8px calc(58px + env(safe-area-inset-bottom))!important;
- background:linear-gradient(to bottom,transparent 0%,#02040a22 30%,#02040abb 100%)!important;
+ align-items:flex-end!important;padding:0 8px var(--srForgeSheetBottom,calc(58px + env(safe-area-inset-bottom)))!important;
+ background:transparent!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
 #overlay:has(.srForgeChoiceGO209)>.card{
- max-width:440px!important;max-height:min(65%,390px)!important;
+ max-width:440px!important;max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 230px)))!important;min-height:0!important;box-sizing:border-box!important;
  display:flex!important;flex-direction:column!important;overflow:hidden!important;
 }
 #overlay:has(.srForgeChoiceGO209)>.card>.mhead{padding:3px 8px!important;flex:none}
 #overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mt{font-size:12px!important;letter-spacing:.25px!important}
 #overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mx{width:44px!important;height:44px!important;flex:none}
-#overlay:has(.srForgeChoiceGO209)>.card>.mbody{padding:5px 7px!important;overflow:auto!important;min-height:0;overscroll-behavior:contain}
-.srForgeChoiceGO209{gap:4px!important}
+#overlay:has(.srForgeChoiceGO209)>.card>.mbody{padding:5px 7px!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;overflow:hidden!important;min-height:0!important}
+.srForgeChoiceGO209{display:flex!important;flex-direction:column!important;min-height:0;gap:4px!important}
+.compareBody242{display:grid;align-content:start;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
 .comparisonSummary241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 5px}
 .comparisonSummary241>.b{font-size:13px!important;line-height:1.2}
 .comparisonSummary241>.tiny{font-size:10px!important}
@@ -145,6 +146,6 @@
 .compare239 .srForgeChoiceCardGO209>span{font-size:12px;line-height:1.15}
 .compare239 .srForgeChoiceCardGO209 .kv{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px}
 .compare239 .srForgeAffixesGO226 summary{min-height:22px;padding:1px 0}
-.decisions241{position:sticky;bottom:0;background:#101d31;z-index:2;padding:3px 0}
+.decisions241{flex:0 0 auto;background:#101d31;padding:3px 0}
 .decisions241>.btn{min-height:44px!important}
-@media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:calc(54px + env(safe-area-inset-bottom))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:68%!important}}
+@media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:var(--srForgeSheetBottom,calc(54px + env(safe-area-inset-bottom)))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 240px)))!important}}

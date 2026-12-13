@@ -187,8 +187,32 @@ function positionStarterRoadmapV463(){
   card.setAttribute('data-stage-safe-v463','1');
 }
 
+/* GO242: measure the real stage and navigation before placing the forge sheet.
+   Do not guess percentages: the premium stage tag has different offsets on
+   short screens. This only touches an open laboratory comparison. */
+function positionForgeChoiceGO242(){
+  if(!app||!screen)return;
+  var overlay=app.querySelector('#overlay');
+  if(!overlay||!overlay.querySelector('.srForgeChoiceGO209'))return;
+  var floor=screen.querySelector('#arena .floorTag');
+  var arena=screen.querySelector('#arena');
+  var tabs=app.querySelector('#tabs');
+  if(!floor||!arena||!tabs)return;
+  var or=overlay.getBoundingClientRect(),fr=floor.getBoundingClientRect(),ar=arena.getBoundingClientRect(),tr=tabs.getBoundingClientRect();
+  if(!or.height||!fr.height||!ar.height||!tr.height)return;
+  var lower=Math.min(or.bottom,tr.top);
+  var upper=Math.max(fr.bottom+6,ar.top+ar.height*.5);
+  var bottom=Math.max(0,Math.ceil(or.bottom-lower));
+  var available=Math.max(0,Math.floor(lower-upper));
+  var nextHeight=available+'px',nextBottom=bottom+'px';
+  if(overlay.style.getPropertyValue('--srForgeSheetHeight')!==nextHeight)overlay.style.setProperty('--srForgeSheetHeight',nextHeight);
+  if(overlay.style.getPropertyValue('--srForgeSheetBottom')!==nextBottom)overlay.style.setProperty('--srForgeSheetBottom',nextBottom);
+}
+window.__srPositionForgeChoiceGO242=positionForgeChoiceGO242;
+
 function decorate(){
   if(!screen)return;
+  positionForgeChoiceGO242();
   decorateEggReady();
   positionStarterRoadmapV463();
   var info=screen.querySelector('.homeForge .iBtn');
@@ -225,7 +249,7 @@ function stableResizeSchedule(){
   // V436: Safari's address/tool bars change the visible height while scrolling.
   // Home geometry is flex-based, so a height-only resize must not redecorate
   // the whole Home tree. Width/orientation changes remain real layout changes.
-  if(width===lastViewportWidth)return;
+  if(width===lastViewportWidth){positionForgeChoiceGO242();return;}
   lastViewportWidth=width;
   schedule();
 }

@@ -398,13 +398,20 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
  for(const [width,height] of [[320,568],[375,812],[390,844]]){
   await page.setViewportSize({width,height});
   await expect.poll(async()=>{
-   const a=await sheet.boundingBox(),b=await stage.boundingBox();
-   return !!a&&!!b&&a.y>=b.y+b.height-1&&a.y+a.height<=height;
-  }).toBe(true);
+   const a=await sheet.boundingBox(),b=await stage.boundingBox(),arena=await page.locator('#arena').boundingBox(),nav=await page.locator('#tabs').boundingBox();
+   const safe=!!a&&!!b&&!!arena&&!!nav&&a.y>=b.y+b.height-1&&a.y>=arena.y+arena.height*.5-1&&a.y+a.height<=height&&a.y+a.height<=nav.y+1;
+   return safe?{safe:true}:{safe:false,width,height,sheet:a,stage:b,arena,nav};
+  }).toEqual({safe:true});
   for(const act of ['forgeEquipGO209','forgeSellGO209']){
    const button=sheet.locator('[data-act="'+act+'"]');
    await expect(button).toBeVisible();await expect(button).toBeInViewport({ratio:.99});
    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
+  const bonuses=sheet.locator('.compare239 details');
+  for(const detail of await bonuses.all()){await detail.evaluate(el=>{el.open=true});}
+  for(const act of ['forgeEquipGO209','forgeSellGO209']){
+   await expect(sheet.locator('[data-act="'+act+'"]')).toBeInViewport({ratio:.99});
+  }
+  for(const detail of await bonuses.all()){await detail.evaluate(el=>{el.open=false});}
  }
 });
