@@ -1,3 +1,9 @@
+## GO238 — 13 décembre 2026
+
+Vérifier le retour du propriétaire sur la tenue, les impacts et les compétences avec son profil. Contrôler les combinaisons de raretés et les poses en mouvement sur petit appareil. Ne pas modifier le solde de ressources ni la sauvegarde.
+
+---
+
 ## GO237 — 13 décembre 2026
 
 Comparaison portrait à noms longs validée aux trois largeurs. Prochaine vérification sur bonus dépliés et lisibilité des valeurs extrêmes. Le numéro 232 est confirmé par le propriétaire, le contenu de son profil reste non inspecté. Conserver le circuit immuable.

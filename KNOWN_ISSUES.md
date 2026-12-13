@@ -1,3 +1,9 @@
+## GO238 — 13 décembre 2026
+
+Les anciennes couches GO207 ne correspondaient pas aux proportions du personnage. Elles restent désactivées. Les nouveaux ornements suivent les poses et la rareté, sans dessin unique par objet. Le panneau réel de l’accueil remplaçait la scène native et conservait parfois des boutons périmés. Correction dans le panneau et la réconciliation. Doublon de maîtrise retiré. Contrôles sur navigateurs et captures, pas sur appareil physique. Dernier numéro confirmé par le propriétaire avant le lot, 232.
+
+---
+
 ## GO237 — 13 décembre 2026
 
 Premier test WebKit, 10 021 pièces contre 10 012 attendues. Le combat passif restait actif durant la mesure. Isolation du combat et règlement des récompenses en attente uniquement dans le profil de test. Vérification exacte de l’or enregistré dès la vente puis après rechargement. Aucun indice de double vente sur ce scénario isolé.

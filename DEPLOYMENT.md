@@ -1,3 +1,9 @@
+## GO238 — 13 décembre 2026
+
+GO238 LIVE sur https://shadowreach-test-mobile-ccercle.vercel.app. Conserver la procédure GO235 ci-dessous. Pages chatgpt/live-test 9fddfdd511cf33fb716f5a21b29b1c9d0b1e82eb, run 49079465006, ajout exclusif mobile-releases/go238, arbre c3cad71c720381e07f1cfdfcb1e51070526a915a, 493 fichiers. Racine et GO233 intacts. Probes /__sr_live_probe_go238 et /__sr_release_go238/ via version 83b7ba4e-f536-4628-b533-15be87b28a27, retour possible à cette version après vérification de compatibilité. Deux réécritures existantes limitées à l’hôte exact et GET/HEAD, version live 53f06631-e907-4b7d-8fd3-d570dbc21b4b. 19 chemins en diagnostic puis 19 chemins mobiles, réponses authentifiées 200 GET et HEAD sans redirection, cache no-store, types et octets GET conformes au SHA testé. Chromium tactile isolé sur probe puis adresse réelle, frappe, rechargement, reprise de décision, équipement et compétences réussis. Aucun changement de format, profil réel non inspecté. Si version 232, vérifier le profil puis utiliser Forcer la mise à jour. Si 238, aucune action. Ni désinstallation ni effacement du stockage.
+
+---
+
 ## GO237 — 13 décembre 2026
 
 Vérification authentifiée HTTP 200 sur / et /forge-lab.html de l’adresse permanente. Marqueurs go232-forge-entry et go232-forge-lab conformes au numéro 232 signalé par le propriétaire. À jour selon cette dernière confirmation. Aucune MAJ à forcer. Tests seuls, aucun nouveau snapshot, routage ou déploiement manuel. Conserver la procédure GO235.

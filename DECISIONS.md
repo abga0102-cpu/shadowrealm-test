@@ -1,3 +1,9 @@
+## GO238 — 13 décembre 2026
+
+Demande du propriétaire sur Shadowreach uniquement. Inspiration Forge Master pour la frappe, les compétences et les vêtements sur le personnage. Conserver les illustrations Shadowreach, la durée de forge, les transactions et les sauvegardes. Aucun effet sur les statistiques.
+
+---
+
 ## GO237 — 13 décembre 2026
 
 Consigne explicite du propriétaire après GO236. À chaque bilan, indiquer si Shadowreach est à jour sur son téléphone, la dernière version qu’il a confirmée, la version réellement servie et si une MAJ forcée est nécessaire et sûre. Si le numéro installé est inconnu, le dire. Ne pas déduire le contenu de la sauvegarde du numéro affiché.

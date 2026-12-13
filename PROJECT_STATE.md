@@ -1,3 +1,9 @@
+## GO238 — 13 décembre 2026
+
+Branche feature/forge-master-no-inventory-go208, 5b2c8d92b1394c3f6312d6ea8f9d63ee77e99817. forge-lab-game-3/4/5, combat-animation-v169, forge-lab-panel, forge-visuals-go238.css, index et forge-lab. Frappe manuelle en quatre temps sur le délai existant, étincelles, métal incandescent, indicateur auto, collection de compétences et sceau de lancement, équipement vectoriel par emplacement et rareté. Ancrages sur portrait et poses de combat. Tests forge-refresh-go226 et forge-lab-go216.browser actualisés. 53 tests unitaires forge, 6 contrôles connexes, 2 tests ciblés Chromium/WebKit locaux réussis. Vérification tactile et réduction de mouvement sous Chromium, profils jetables. CI 49079225382 sur le SHA exact. CI verte, 53/53 unitaires et 28/28 navigateur. Livraison mobile GO238 confirmée. Dernier numéro physique déclaré avant livraison, 232. Si encore 232, utiliser la mise à jour intégrée après contrôle du profil.
+
+---
+
 ## GO237 — 13 décembre 2026
 
 feature/forge-master-no-inventory-go208 9dd77b3418b7f4700d1c79cabf24bbd0a09101f4. Tests uniquement dans tests/forge-lab-go216.browser.js. Vérification avec noms longs synthétiques, boutons accessibles à 320, 375 et 390 px, équipement, vente de l’ancienne pièce, or exact et rechargement. 2/2 scénarios ciblés locaux sur Chromium système et WebKit iPhone simulé. CI GitHub 49077844160 réussie pour le SHA exact 9dd77b3. Aucune modification du jeu ou des données du propriétaire.
