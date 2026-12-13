@@ -2022,6 +2022,7 @@ const ACT = {
     const r = doAscendMastery(a);
     closeModal();
     if (!r.ok) {
+      if(r.reason==="forge-pending"){toast("Termine tes décisions de forge avant l’Ascension.",false);return;}
       toast(a === "pet" && starsOf(S, "pet") >= PET_ASCEND_MAX_STARS
         ? "Ascension Familier déjà au maximum" : "Maîtrise pas encore au maximum");
       return;
@@ -2348,7 +2349,7 @@ const ACT = {
 
   // settings
   recoverSave: () => { if (window.__srSaveRecoveryV341) window.__srSaveRecoveryV341.open(); },
-  saveNow: () => { saveNow(); toast("Sauvegardé", true); },
+  saveNow: () => { toast("Laboratoire : aucune sauvegarde réelle écrite.",false); },
   freshReload: () => forceFreshReload(),
   equipmentPreviewGO206: (a) => switchEquipmentPreviewGO206(a==="1"),
   inspectHeroGO207: () => {if(route!=="equipement")return;const gear=S.equipped;openModal(heroPortraitGO207(gear)+'<p class="mute small center">Aperçu statique agrandi des armures et accessoires réellement portés. Arme non représentée. Alignement encore expérimental.</p>'+btn("Fermer",{cls:"ghost",act:"closeModal"}),"Mon héros équipé");},
@@ -2383,14 +2384,24 @@ const ACT = {
       const fr = new FileReader();
       fr.onload = () => {
         try {
-          S = migrate(JSON.parse(String(fr.result)), "Héros");
-          applyDailyReset(S);
-          S.power = computePower(S);
+          const plan=ShadowreachForgeMigration.prepare(String(fr.result));
+          if(!plan.ok)throw Error(plan.reason);
+          // The laboratory imports a copy only. Do not run broad legacy rebalance migrations here.
+          const candidate=plan.state;
+          const defaults=defaultState("Héros");
+          // Reject incomplete legacy profiles instead of inventing progress or overwriting current lab state.
+          for(const k of Object.keys(defaults))if(!Object.hasOwn(candidate,k))throw Error("missing-field:"+k);
+          const power=computePower(candidate),derived=computeDerived(candidate);
+          if(!Number.isFinite(power)||!Number.isFinite(derived.maxHP))throw Error("invalid-derived");
+          cancelForgeWorkGO211();
+          S=candidate;
+          S.power=power;
           refreshDerived();
           saveNow();
           startCampaign();
           nav("accueil");
-          toast("Sauvegarde importée", true);
+          toast("Copie importée dans le laboratoire uniquement", true);
+          if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();
         } catch (e) { toast("Fichier invalide"); }
       };
       fr.readAsText(f);

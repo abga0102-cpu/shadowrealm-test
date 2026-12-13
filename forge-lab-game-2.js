@@ -2329,10 +2329,11 @@ function forgePendingGO209(){return S.forgeFlowGO208&&S.forgeFlowGO208.pending||
 function forgeBatchAllowedGO209(n){const max=Math.max(1,Math.floor(forgeBatch(S)||1)),wanted=Math.max(1,Math.floor(Number(n)||1));return [1,3,5,10].filter(x=>x<=max&&x<=wanted).pop()||1;}
 function forgeResumeGO209(){if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
 function forgeResolveGO209(id,action,sequence){
+ if(saveLoadGuardV430.blocked)return {ok:false,reason:"save-blocked"};
  const r=ShadowreachForgeFlow.resolveDrop(S,id,action,Number(sequence));if(r.ok)update(st=>Object.assign(st,r.state));return r;
 }
 function forgeSummon(n) {
-  if(forgePendingGO209().length||ShadowreachForgeFlow.inspect(S,true))return [];
+  if(saveLoadGuardV430.blocked||forgePendingGO209().length||ShadowreachForgeFlow.inspect(S,true))return [];
   n=forgeBatchAllowedGO209(n);
   const snapshot=JSON.parse(JSON.stringify(S)),drops=[],results=[];
   let lifetimeUnlock = null;
@@ -2426,8 +2427,8 @@ function collectForgeUpgrade() {
    insufficient, so passive/claimed Minerai can make it resume automatically. */
 let autoForgeTimer = null;
 function scheduleAutoForge(delay){
- if(autoForgeTimer!==null||forgePendingGO209().length)return;
- autoForgeTimer=setTimeout(()=>{autoForgeTimer=null;if(!S.forge.autoForge||forgePendingGO209().length)return;
+ if(autoForgeTimer!==null||forgePendingGO209().length||saveLoadGuardV430.blocked||Number(S.level)<10)return;
+ autoForgeTimer=setTimeout(()=>{autoForgeTimer=null;if(!S.forge.autoForge||forgePendingGO209().length||saveLoadGuardV430.blocked||Number(S.level)<10)return;
  try{if(!forgeAnim&&S.minerai>=forgeCost(S.forge.level)){const r=forgeSummon(forgeBatchAllowedGO209(S.forge.autoBatch));if(r.length)showForgeResult(r);}}
  finally{if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
  },Math.max(0,delay==null?1500:delay));
@@ -2474,6 +2475,7 @@ const FORGE_ANIM_MS = 2000;
 let forgeAnim = null;
 function forgeAnimActive() { return !!forgeAnim; }
 function startForgeBatch(n) {
+  if(saveLoadGuardV430.blocked)return false;
   if(forgePendingGO209().length){showForgeResult([]);return false;}
   if(forgeAnim)return false;
   const count=forgeBatchAllowedGO209(n);
@@ -2977,11 +2979,18 @@ function spendGems(amount, cb) {
   return true;
 }
 
+function cancelForgeWorkGO211(){
+ if(autoForgeTimer!==null){clearTimeout(autoForgeTimer);autoForgeTimer=null;}
+ forgeAnim=null;
+}
 function resetGame() {
+  cancelForgeWorkGO211();
   if (window.__srSaveLoadGuardV430 && typeof window.__srSaveLoadGuardV430.allowWrite === "function") {
     window.__srSaveLoadGuardV430.allowWrite();
   }
-  S = defaultState("Héros");
+  const fresh=ShadowreachForgeFlow.migrateLegacy(defaultState("Héros"));
+  if(!fresh.ok)throw Error(fresh.reason);
+  S=fresh.state;
   S.power = computePower(S);
   refreshDerived();
   offlineRecap = null;

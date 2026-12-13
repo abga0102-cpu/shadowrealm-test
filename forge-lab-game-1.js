@@ -1413,6 +1413,7 @@ function ascensionPreview(s, sys) {
 }
 
 function doAscendMastery(sys) {
+  if(sys==="forge"&&(forgePendingGO209().length||forgeAnimActive()))return {ok:false,reason:"forge-pending"};
   if (!canAscend(S, sys)) return { ok: false, reason: "notMax" };
   let appleRefund = 0;
   update((st) => {
