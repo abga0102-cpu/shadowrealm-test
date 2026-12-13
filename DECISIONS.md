@@ -1,3 +1,9 @@
+## GO251 — 13 décembre 2026
+
+Retour utilisateur GO246 sans amélioration visible. Ajuster le rendu normal et agrandir la forge sur hauteur >=760px, préserver trois onglets, progression et économie. Ne pas publier sans test navigateur réussi.
+
+---
+
 ## GO250 — 13 décembre 2026
 
 Maintenir GO246 sans nouveau défaut constaté. Ne pas forcer de mise à jour non vérifiée. Djordan : privilégier les preuves natives sur fichiers exacts, pas de publication sans recette.

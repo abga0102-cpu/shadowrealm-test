@@ -1,3 +1,10 @@
+## GO251 — 13 décembre 2026
+
+GO251 non publié. GO246 version Vercel 51266b1a-8a20-46f2-bbac-1f1139869ceb confirmée live, aucun staging; publication Pages 4850d70fc5cbafc0554f30be65ed4aa97370335e. Main 52c0b2cff643ef4920c16bd9caac4d92b606316f. Ne pas forcer une mise à jour avant validation et livraison du GO251; adresse et profil à préserver. Version mobile 246 confirmée par utilisateur, profil non testé.
+GO251 Djordan : priorité explicite au défaut Shadowreach sur capture; main 6e1e733b82061911fd59d9f86478096835e7ae5d, candidat de2a227780db46baa4c0289a52ba7d036bb1338b inchangés. Render dep-dcf53ll6e07s73bk19ug confirmé live GO240 b90a0f049c54385866af1ad029fdad09ddeb8f22. Compilation et tests navigateur encore bloqués (GO250). Aucun nouveau code, CI ou déploiement, Penaltys intacts. URL https://djordan-interactive-preview.onrender.com.
+
+---
+
 ## GO250 — 13 décembre 2026
 
 GO250 : main 52c0b2cff643ef4920c16bd9caac4d92b606316f, candidat GO246 df184dfc469ae1576c7ff1938e1f9db3a881eed2, publication 4850d70fc5cbafc0554f30be65ed4aa97370335e inchangés. Routage Vercel 51266b1a-8a20-46f2-bbac-1f1139869ceb confirmé live, aucun staging affiché. Pas de nouveau retour visuel ni profil/version mobile confirmé; aucun code, route ou sauvegarde modifiés. Ne pas forcer une actualisation si version ancienne ou profil inattendu.

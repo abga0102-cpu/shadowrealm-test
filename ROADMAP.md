@@ -1,3 +1,9 @@
+## GO251 — 13 décembre 2026
+
+GO252 : lire résultat et logs CI 49095717755; si échec, corriger la cause sans affaiblir les seuils. Si vert, vérifier cache-busters et copie exacte immuable Pages, preuve HTTP 200/octet/MIME, puis basculer seulement les deux routes de l'adresse permanente. Vérifier rendu normal sur téléphone et compte. Djordan : compilation complète + recette 24 parcours et collection sur environnement autorisé accessible, éviter frais et nouveaux candidats non livrables.
+
+---
+
 ## GO250 — 13 décembre 2026
 
 GO251 : ne pas répéter tests source ou transpilation GO249, ni redéployer Shadowreach GO246. La prochaine étape concrète est une recette sur checkout complet dans un environnement autorisé avec accès GitHub/npm (poste local déjà connecté si accessible, ou CI privée seulement si quota gratuit confirmé). npm ci, npm test, npm run build, Playwright Chromium/WebKit 24 parcours et vérification collection/trophées, puis livraison exacte Render si verts. Si accès persiste bloqué, ne pas multiplier candidats non livrables; expliquer le prérequis. Shadowreach: vérifier version 246 et profil mobile, traiter seulement défauts observés.
