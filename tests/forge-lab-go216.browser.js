@@ -206,3 +206,39 @@ test('GO230 actual forge gives higher primary stats than legacy worn equipment, 
  expect(result.rarity).toBe('HEROIQUE');expect(result.hp).toBeGreaterThan(140000);expect(result.def).toBeGreaterThan(result.oldDef);expect(result.unchanged).toBe(true);expect(result.flag).toBe(true);expect(result.affixes).toBeGreaterThan(0);
  await page.evaluate(()=>nav('equipement'));const hero=page.locator('.srHeroPortraitGO230 img');await expect(hero).toBeVisible();await expect(hero).toHaveAttribute('src','art/hero.png');expect(await page.locator('.srHeroPortraitPlaneGO207').count()).toBe(0);
 });
+
+test('GO236 pending comparison survives reload without equipping or charging twice', async ({page}) => {
+ await page.goto('/forge-lab.html?labPersist=1');
+ await ready(page);
+ const expected = await page.evaluate(() => {
+  S.forge.autoForge = false;
+  S.forge.filter = false;
+  const result = forgeSummon(1);
+  showForgeResult(result);
+  const item = forgePendingGO209()[0];
+  const worn = S.equipped[item.slot];
+  const field = ShadowreachForgePrimaryGO230.field(item.slot);
+  const diff = item[field] - (worn?.[field] || 0);
+  const power = computePower(S);
+  const trial = computePower({...S, equipped: {...S.equipped, [item.slot]: item}});
+  return {
+   primary: (field === 'damage' ? 'ATQ' : 'PV') + ' : ' +
+    (diff < 0 ? '−' : diff > 0 ? '+' : '') + fmtEquipStat(Math.abs(diff)),
+   change: fmt(power) + ' → ' + fmt(trial),
+   state: [item.id, worn?.id || null, S.minerai, S.gold]
+  };
+ });
+ const modal = page.locator('.srForgeChoiceGO209');
+ for (const reload of [false, true]) {
+  if (reload) { await page.reload(); await ready(page); }
+  const stat = modal.locator('.srForgePrimaryGO232');
+  await expect(stat).toBeVisible();
+  await expect(stat).toHaveText(expected.primary);
+  await expect(modal.getByText(expected.change, {exact:true})).toBeVisible();
+  expect(await stat.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => {
+   const item = forgePendingGO209()[0];
+   return [item.id, S.equipped[item.slot]?.id || null, S.minerai, S.gold];
+  })).toEqual(expected.state);
+ }
+});
