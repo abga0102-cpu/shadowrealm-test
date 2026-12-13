@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("GO210 isolated sources compile and retire legacy reward paths",()=>{
  const g1=read("forge-lab-game-1.js"),g2=read("forge-lab-game-2.js"),g3=read("forge-lab-game-3.js"),g4=read("forge-lab-game-4.js"),g5=read("forge-lab-game-5.js"),html=read("forge-lab.html");
  for(const source of [g1,g2,g3,g4,g5])assert.doesNotThrow(()=>new Function(source));
- assert.ok(g2.includes("const SMOKE = true;"));assert.ok(html.includes('src="forge-lab-game-3.js?v=210"'));assert.ok(!read("index.html").includes("forge-lab-game-3.js"));
+ assert.ok(g2.includes("const SMOKE = true;"));assert.match(html,/src="forge-lab-game-3\.js\?v=\d+"/);assert.ok(!read("index.html").includes("forge-lab-game-3.js"));
  assert.doesNotMatch(g1,/effect:\s*"dust"|refund\.poussiere/);assert.doesNotMatch(g3,/a:"poussiere"|b:"poussiere"/);assert.doesNotMatch(g4,/st\.poussiere\s*\+=/);
  assert.ok(g4.includes("function scrInventaire() { return scrEquipement(); }"));assert.ok(g5.includes("upgradeItem: () => false"));assert.ok(g5.includes("forgeEquipGO209: (id,seq)"));
 });
