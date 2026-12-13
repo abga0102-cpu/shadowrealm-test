@@ -1,3 +1,9 @@
+## GO237 — 13 décembre 2026
+
+Premier test WebKit, 10 021 pièces contre 10 012 attendues. Le combat passif restait actif durant la mesure. Isolation du combat et règlement des récompenses en attente uniquement dans le profil de test. Vérification exacte de l’or enregistré dès la vente puis après rechargement. Aucun indice de double vente sur ce scénario isolé.
+
+---
+
 ## GO236 — 13 décembre 2026
 
 Chromium headless shell local ne rendait aucun texte, d’où une hauteur nulle de la comparaison. Chromium système a rétabli le rendu, confirmé par capture et tests. Dépendances WebKit fournies localement. Pas de correction CSS justifiée. Le retour téléphone confirme uniquement le numéro 232. Ne pas déduire une validation des équipements réels.

@@ -1,3 +1,9 @@
+## GO237 — 13 décembre 2026
+
+Consigne explicite du propriétaire après GO236. À chaque bilan, indiquer si Shadowreach est à jour sur son téléphone, la dernière version qu’il a confirmée, la version réellement servie et si une MAJ forcée est nécessaire et sûre. Si le numéro installé est inconnu, le dire. Ne pas déduire le contenu de la sauvegarde du numéro affiché.
+
+---
+
 # Décisions validées et limites — GO234
 
 - Développer simultanément DJORDAN WORLD et SHADOWREACH ; lots conséquents, simplicité mobile, tests et livraison vérifiés. Ne pas toucher Penaltys. Aucun abonnement/frais supplémentaires, merge expérimental ou changement majeur économie/progression sans accord.

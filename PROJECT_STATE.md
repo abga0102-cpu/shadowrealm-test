@@ -1,3 +1,9 @@
+## GO237 — 13 décembre 2026
+
+feature/forge-master-no-inventory-go208 9dd77b3418b7f4700d1c79cabf24bbd0a09101f4. Tests uniquement dans tests/forge-lab-go216.browser.js. Vérification avec noms longs synthétiques, boutons accessibles à 320, 375 et 390 px, équipement, vente de l’ancienne pièce, or exact et rechargement. 2/2 scénarios ciblés locaux sur Chromium système et WebKit iPhone simulé. CI GitHub 49077844160 réussie pour le SHA exact 9dd77b3. Aucune modification du jeu ou des données du propriétaire.
+
+---
+
 ## GO236 — 13 décembre 2026
 
 Branche feature/forge-master-no-inventory-go208, 9261e45e95e276559650655f8778684f98211ac7. Tests seuls. Le workflow forge-lab-browser-go216 inclut désormais forge-comparison-go232. Le scénario ajouté à forge-lab-go216.browser.js contrôle le texte ATQ/PV, la puissance avant/après, la largeur et la persistance de la décision, de la pièce portée, de l’or et du minerai après rechargement sur profil synthétique.

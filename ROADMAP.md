@@ -1,3 +1,9 @@
+## GO237 — 13 décembre 2026
+
+Comparaison portrait à noms longs validée aux trois largeurs. Prochaine vérification sur bonus dépliés et lisibilité des valeurs extrêmes. Le numéro 232 est confirmé par le propriétaire, le contenu de son profil reste non inspecté. Conserver le circuit immuable.
+
+---
+
 ## GO236 — 13 décembre 2026
 
 Comparaison GO232 intégrée à la CI. Version 232 confirmée par le propriétaire. Reste à confirmer le profil et les équipements physiques sans réinstallation. Continuer l’ergonomie portrait de la forge, notamment les libellés longs et les deux décisions sur petits écrans. Préserver la procédure GO235 pour le prochain changement runtime.
