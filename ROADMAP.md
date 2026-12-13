@@ -1,3 +1,9 @@
+## GO244 — 13 décembre 2026
+
+GO245 : vérifier retour visuel du propriétaire sur GO243 (bandeau, arène, raccourcis, comparaison) et numéro installé. Si nécessaire remonter les acteurs et FX via propriétaire de rendu sans changer simulation ni économie; tests de géométrie des personnages. Djordan: reprendre E2E sur environnement autorisé accessible et poursuivre UX hors Penaltys. Ne pas refaire publication GO243.
+
+---
+
 ## GO243 — 13 décembre 2026
 
 GO244 : vérifier CI exacte 49089333674; résoudre échec éventuel (rectangles diagnostiques) et publier GO243 exact si vert selon procédure GO242. Vérifier rendu réel 320/375/390 et captures téléphone. Si le combat reste masqué, déplacer le plan visuel des acteurs et FX vers le haut, sans toucher la simulation; mesurer la zone disponible et préserver lecture des vagues, contrôles et sauvegarde. Ne pas promettre que GO243 déplace déjà les acteurs. Djordan tests navigateur 24 parcours restent à exécuter.

@@ -1,3 +1,9 @@
+## GO244 — 13 décembre 2026
+
+GO244 : publier le candidat GO243 exact après tests verts, sans changement des règles ni de l'origine mobile. Conserver 3 tabs et choix latéraux validés. Pas d'ajout de déplacement des acteurs sans observation du rendu; ne pas confondre déplacement du titre avec déplacement des personnages. Pas de lien temporaire.
+
+---
+
 ## GO243 — 13 décembre 2026
 
 Propriétaire demande explicitement de remonter l'arène, libérer place basse et intégrer menus du haut discrètement dans arène. GO243 autorise réduction du bandeau, raccourcis latéraux, titre plus haut, notifications décalées, suppression uniquement du Menu redondant. Choix de conception : Récolte/Chat à gauche, Info à droite, conserver bandeau de copie de test, trois onglets bas inchangés. Préserver accès Héros, ressources, navigation secondaire, progression, économie et sauvegarde. Le dessin des acteurs n'a pas été déplacé; vérifier si nécessaire dans prochain lot.

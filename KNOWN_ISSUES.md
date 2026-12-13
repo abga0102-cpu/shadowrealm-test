@@ -1,3 +1,9 @@
+## GO244 — 13 décembre 2026
+
+GO243 CI verte et livraison/routage vérifiés; restent le GET final authentifié et contrôle profil réel. Le déplacement des personnages n'est pas inclus dans ce lot; observation sur téléphone requise. Dernier numéro confirmé dans échanges antérieurs 232, interface trois onglets visible dans capture récente, numéro inconnu. Ne pas annoncer installation ni sauvegarde privée vérifiée.
+
+---
+
 ## GO243 — 13 décembre 2026
 
 GO242 corrigé chevauchement titre mais retour utilisateur encore insatisfaisant: header haut et stage bas, notifications au-dessus. GO243 corrige causes CSS dans V219 scope forge, conserve test banner. Tests navigateur encore non confirmés; ni rendu physique ni absence de chevauchement prouvés. Dessin des acteurs inchangé; risque de recouvrement bas de l'arène par comparaison encore à évaluer, priorité au test réel. Ne pas déclarer GO243 publié avant vérification.
