@@ -2338,7 +2338,7 @@ function forgeSummon(n) {
   const snapshot=JSON.parse(JSON.stringify(S)),drops=[],results=[];
   let lifetimeUnlock = null;
   let failed=false;
-  update((st) => {
+  try { update((st) => {
     for (let i = 0; i < n; i++) {
       const cost = forgeCost(st.forge.level);
       if (st.minerai < cost) break;
@@ -2372,11 +2372,20 @@ function forgeSummon(n) {
       }
     }
     if(!drops.length)return;
+    // All drops in a paid batch share the final mastery rank, including earlier rolls.
+    const masteryApi=window.__srForgeLifetimeMasteryV445;
+    if(lifetimeUnlock&&masteryApi&&typeof masteryApi.applyItem==="function"){
+      for(const item of drops)masteryApi.applyItem(item,st);
+      results.forEach((result,i)=>{result.power=drops[i].power;});
+    }
     const staged=ShadowreachForgeFlow.stageDrops(st,drops,it=>forgeKeeps(st,it.rarity));
     if(!staged.ok){Object.assign(st,snapshot);results.length=0;failed=true;return;}
     Object.assign(st,staged.state);
     st.eventProgress.forge = (st.eventProgress.forge || 0) + results.length;
-  });
+  }); } catch(e) {
+    S=snapshot; refreshDerived(); results.length=0; failed=true;
+    console.warn("forge batch rolled back",e); scheduleRender();
+  }
   if(failed){toast("Forge annulée : résultat invalide.",false);return [];}
   if(lifetimeUnlock)toast("Maîtrise équipement "+lifetimeUnlock.roman+" · +"+lifetimeUnlock.bonusPct+"% de base",true);
   return results;
@@ -2488,7 +2497,7 @@ function startForgeBatch(n) {
     if (forgeAnim !== mine) return;
     forgeAnim = null;
     const r = forgeSummon(mine.n);
-    if (r.length) showForgeResult(r); else toast("Minerai insuffisant");
+    if (r.length) showForgeResult(r); else if(S.minerai<forgeCost(S.forge.level))toast("Minerai insuffisant");
     scheduleRender();
   }, FORGE_ANIM_MS);
   return true;
