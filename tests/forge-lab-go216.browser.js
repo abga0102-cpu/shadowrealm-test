@@ -242,3 +242,52 @@ test('GO236 pending comparison survives reload without equipping or charging twi
   })).toEqual(expected.state);
  }
 });
+
+test('GO237 portrait comparison keeps long labels and both choices reachable', async ({page}) => {
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/forge-lab.html?labPersist=1');
+ await ready(page);
+ const staged = await page.evaluate(() => {
+  // Isolate the sale from unrelated idle combat income on slower devices.
+  combat=null;
+  flushRewards();
+  S.forge.autoForge=false;
+  S.forge.filter=false;
+  for(const slot of ShadowreachForgeFlow.SLOT_LIST) S.equipped[slot]=makeItem(slot,'RARE',S.forge.level);
+  forgeSummon(1);
+  const item=forgePendingGO209()[0];
+  const worn=S.equipped[item.slot];
+  const original=equipmentDisplayName;
+  try {
+   equipmentDisplayName=piece=>'Équipement légendaire des montagnes '+original(piece);
+   showForgeResult([]);
+  } finally { equipmentDisplayName=original; }
+  return {id:item.id,slot:item.slot,worn:worn.id,gold:S.gold,price:ShadowreachForgeFlow.salePrice(worn)};
+ });
+ const modal=page.locator('.srForgeChoiceGO209');
+ const equip=modal.locator('[data-act="forgeEquipGO209"]');
+ const sell=modal.locator('[data-act="forgeSellGO209"]');
+ await expect(modal.getByText(/Équipement légendaire des montagnes/)).toHaveCount(2);
+ for(const width of [320,375,390]){
+  await page.setViewportSize({width,height:width===320?568:812});
+  for(const button of [equip,sell]){
+   await button.scrollIntoViewIfNeeded();
+   await expect(button).toBeInViewport({ratio:0.99});
+   const box=await button.boundingBox();
+   expect(box.height).toBeGreaterThanOrEqual(44);
+   expect(box.x).toBeGreaterThanOrEqual(0);
+   expect(box.x+box.width).toBeLessThanOrEqual(width);
+  }
+  expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ }
+ await page.setViewportSize({width:320,height:568});
+ await equip.click();
+ await expect(sell).toHaveAttribute('data-arg',String(staged.worn));
+ await sell.click();
+ const checkpoint=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),labKey);
+ expect(checkpoint.gold).toBe(staged.gold+staged.price);
+ await page.reload();
+ await ready(page);
+ expect(await page.evaluate(slot=>[S.equipped[slot].id,S.gold,forgePendingGO209().length],staged.slot))
+  .toEqual([staged.id,staged.gold+staged.price,0]);
+});
