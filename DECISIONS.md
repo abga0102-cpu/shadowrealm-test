@@ -1,3 +1,9 @@
+## GO242 — 13 décembre 2026
+
+Respecter demande utilisateur forge compacte, arène lisible et suppression onglet Équipement; en cas de faible hauteur privilégier zone stage et boutons accessibles, détails seuls défilables. Aucun changement de balance ni transaction. Ne pas livrer candidat rouge ou non vérifié. Pas de lien temporaire protégé.
+
+---
+
 ## GO241 — 13 décembre 2026
 
 Propriétaire demande explicitement de compacter la forge/comparaison comme Forge Master, éviter de couvrir l'arène, retirer onglet Équipement. Choix technique : supprimer seulement la destination permanente, conserver consultation détaillée via panneau Forge et anciens accès. Ne pas supprimer données ou écran utile ni modifier statistiques, économie, progression ou transactions. GO241 autorisé par GO.

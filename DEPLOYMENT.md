@@ -1,3 +1,9 @@
+## GO242 — 13 décembre 2026
+
+GO242 : route Vercel live 7bc9894b-a9d5-4008-b381-1a08c2a2cf71 toujours GO239, aucune règle en attente. Branche chatgpt/live-test 7ab704eb inchangée. CI e413df7 en cours après correction GO241; pas de snapshot GO242 ni promotion tant que gate exacte verte. Les captures précédentes montrent interface GO239 mais le numéro installé n'a pas été confirmé. Ne pas forcer la mise à jour GO242. Prochaine livraison via snapshot immuable et vérification amont GO240, sans nouvel abonnement ni lien bypass.
+
+---
+
 ## GO241 — 13 décembre 2026
 
 GO239 reste cible des deux routes de l'hôte permanent (version live 7bc9894b-a9d5-4008-b381-1a08c2a2cf71 vérifiée). GO241 candidat d4e2b7c en CI, aucun push sur branche Pages, aucune promotion, aucun nouveau build manuel Vercel. Captures prouvent interface GO239 visible mais pas numéro exact. Ne pas forcer une MAJ GO241 tant que tests/livraison ne sont pas prouvés. Après CI verte, snapshot immuable même circuit GO240, vérifier amont et route; conserver accès protégé. Pas de réinstallation.

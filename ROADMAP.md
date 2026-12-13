@@ -1,3 +1,9 @@
+## GO242 — 13 décembre 2026
+
+GO243 : vérifier CI 49088046507/job 150998002788; si succès, publier candidat e413df7 exact sous mobile-releases/go242 via circuit GO240, vérifier amont puis route permanente sans toucher la protection. Si échec, corriger la cause avec rectangles diagnostiques, ne pas affaiblir les tests. Confirmer retour utilisateur, conserver origine et profil. Djordan : E2E corrigé, exécuter sur environnement autorisé.
+
+---
+
 ## GO241 — 13 décembre 2026
 
 Priorité GO242 : vérifier résultat CI 49087087983, corriger toute régression réelle avant publication, tester exact head et publier snapshot GO241 (pas de changement adresse). Vérifier chevauchements stage/comparaison sur 320/375/390px, taille des contrôles, accès détails et conservation décision en cours. Puis retour joueur, simplification sans changement économie. Djordan : tests navigateur campagnes FR/EN restent à exécuter.

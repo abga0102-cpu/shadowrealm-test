@@ -1,3 +1,9 @@
+## GO242 — 13 décembre 2026
+
+Échec GO241 : assertion de limites stage/viewport sur deux moteurs. Le CSS pourcentage pouvait couvrir la progression à petite hauteur; correction mesurée GO242, fixture isolée positive, gate complète pas encore terminée. Ne pas assimiler fixture à recette réelle. Aucun accès authentifié final sans création de lien partageable par outils disponibles; respecter refus de ce mécanisme. Aucun changement d'origine ni reset de sauvegarde.
+
+---
+
 ## GO241 — 13 décembre 2026
 
 Le problème UX signalé concerne hauteur de la comparaison centrée et redondance du tab Équipement. Le nouveau candidat est implémenté mais CI navigateur non terminée; ne pas annoncer correction visuelle vérifiée ni MAJ disponible. Accès protégé sans lien temporaire toujours requis. Tests historiques de 4 tabs concernent le chemin classique, préservé. Le CSS compact peut nécessiter ajustements selon résultat réel, notamment petits écrans.
