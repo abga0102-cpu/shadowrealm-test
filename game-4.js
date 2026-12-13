@@ -935,6 +935,13 @@ function skillCollectionProgressGO158(sk){
  const need=skillDupesNeeded(level),count=Math.max(0,Number(sk.count)||0);
  return {max:false,count,need,pct:need>0?Math.min(100,100*count/need):0};
 }
+/* GO195: display-only collection indicators, including equipped and upgrade-ready state. */
+function skillCollectionStatusGO195(progress,equipped){
+ if(!progress)return {text:"À découvrir",state:"locked",label:"Compétence non possédée"};
+ if(progress.max)return {text:"MAX",state:"max",label:"Niveau maximum atteint"};
+ const ready=progress.need>0&&progress.count>=progress.need;
+ return {text:progress.count+"/"+progress.need,state:ready?"ready":equipped?"equipped":"owned",label:ready?"Amélioration disponible":progress.count+" doublons sur "+progress.need};
+}
 function scrCompetences() {
   const rates = getRates("skill", S.skillMastery.level, S.ascension, starsOf(S, "skill"));
   const mreq = masteryReq(S.skillMastery.level);
@@ -993,14 +1000,16 @@ function scrCompetences() {
           const sk = S.skills[def.id];
           const rc = RARITY[def.rarity].c;
           const equipped = sk && S.skillSlots.includes(def.id);
-          const progress=skillCollectionProgressGO158(sk);
+          const progress=skillCollectionProgressGO158(sk),status=skillCollectionStatusGO195(progress,equipped);
           return '<div class="skTile' + (sk ? "" : " locked") + '" data-act="skillCard" data-arg="' + def.id +
             '" title="' + esc(def.name) + " · " + RARITY[def.rarity].label + '" style="border-color:' + rc + (sk ? ";box-shadow:inset 0 1px 0 #ffffff1a,0 0 9px " + rc + "44" : "") + '">' +
             (equipped ? '<div class="skEq"></div>' : "") +
             '<div style="color:' + def.color + '">' + ic(def.icon, 20) + "</div>" +
             '<div class="skNm" style="color:' + (sk ? "var(--text)" : "var(--textMute)") + '">' + def.name + "</div>" +
             '<small class="srSkillRarityGO158" style="color:'+rc+'">'+esc(RARITY[def.rarity].label)+'</small>'+
-            (progress?'<div class="srSkillProgressGO158"><i style="width:'+progress.pct+'%;background:'+rc+'"></i></div><small class="srSkillCountGO158">'+(progress.max?'MAX':progress.count+'/'+progress.need)+'</small>':'<small class="srSkillCountGO158">À découvrir</small>')+
+            (progress?'<div class="srSkillProgressGO158" role="progressbar" aria-label="'+esc(status.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress.pct)+'"><i style="width:'+progress.pct+'%;background:'+rc+'"></i></div>':'')+
+            '<small class="srSkillCountGO158" data-skill-status-go195="'+status.state+'">'+esc(status.text)+'</small>'+
+            (equipped?'<small class="srSkillStateGO195">Équipée</small>':status.state==='ready'?'<small class="srSkillStateGO195">À améliorer</small>':'')+
             (sk ? '<span class="skLv">' + sk.level + "</span>" : "") +
             "</div>";
         }).join("") + "</div>" +
