@@ -182,9 +182,13 @@ test('GO226 verified force refresh preserves pending gear and original profile',
  const refresh=page.waitForNavigation();await page.evaluate(()=>forceFreshReload());await refresh;await ready(page);
  expect(await page.evaluate(()=>forgePendingGO209()[0]?.id)).toBe(pending);expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.readOriginal())).toBe(raw);
  expect(await page.evaluate(()=>new URL(location.href).searchParams.get('labCutover'))).toBe('1');
- const observed=[];await page.route('**/*__sr_probe=*',async r=>{observed.push(r.request().url());await r.fulfill({status:200,contentType:'text/html',body:'<meta name="shadowreach-build" content="2026.12.13.go230-forge-lab">'})});
- await page.evaluate(()=>checkForFreshBuild(true));expect(observed.length).toBeGreaterThan(0);
+ const currentBuild=await page.locator('meta[name="shadowreach-build"]').getAttribute('content');
+ expect(currentBuild).toMatch(/^2026\.\d{2}\.\d{2}\.go\d+-forge-lab$/);
+ const observed=[];await page.route('**/*__sr_probe=*',async r=>{observed.push(r.request().url());await r.fulfill({status:200,contentType:'text/html',body:'<meta name="shadowreach-build" content="'+currentBuild+'">'})});
+ expect(await page.evaluate(()=>checkForFreshBuild(true))).toBe(false);expect(observed.length).toBeGreaterThan(0);
  expect(await page.evaluate(()=>S.playerName)).toBe('Refresh fixture');
+ expect(await page.evaluate(()=>forgePendingGO209()[0]?.id)).toBe(pending);
+ expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.readOriginal())).toBe(raw);
 });
 
 test('GO230 actual forge gives higher primary stats than legacy worn equipment, with intact hero art',async({page})=>{
