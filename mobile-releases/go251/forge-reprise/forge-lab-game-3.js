@@ -728,12 +728,29 @@ function reconcileArenaGO141(layer,html){
     }
     const key=fresh.getAttribute("data-fighter-go141"),live=key&&fighters.get(key);
     if(!live)return fresh;
-    const image=live.querySelector(":scope > img"),target=fresh.querySelector(":scope > img");
+    const skin=key==="hero" && live.querySelector(":scope > .heroSkin238");
+    const nextSkin=key==="hero" && fresh.querySelector(":scope > .heroSkin238");
+    if(Boolean(skin)!==Boolean(nextSkin))return fresh;
+    const image=(skin||live).querySelector(":scope > img");
+    const target=(nextSkin||fresh).querySelector(":scope > img");
     if(!image||!target)return fresh;
     patchArenaNodeGO141(live,fresh);
     // Keep an already-loaded image visible when a requested frame is still cold.
-    if(image.getAttribute("src")!==target.getAttribute("src")&&!imgReady(target.getAttribute("src"))&&image.complete&&image.naturalWidth>0){
+    const requestedSrc=target.getAttribute("src");
+    const keepCurrentPose=image.getAttribute("src")!==requestedSrc&&!imgReady(requestedSrc)&&image.complete&&image.naturalWidth>0;
+    if(keepCurrentPose){
       preloadImg(target.getAttribute("src"));target.setAttribute("src",image.getAttribute("src"));
+    }
+    if(skin){
+      patchArenaNodeGO141(skin,nextSkin);
+      // Keep the SVG anchored to the displayed pose while a new frame loads.
+      if(!keepCurrentPose){
+        const outfit=skin.querySelector(".outfit238"),nextOutfit=nextSkin.querySelector(".outfit238");
+        if(nextOutfit&&!nextOutfit.isEqualNode(outfit)){
+          if(outfit)outfit.replaceWith(nextOutfit);
+          else skin.append(nextOutfit);
+        }else if(outfit&&!nextOutfit)outfit.remove();
+      }
     }
     patchArenaNodeGO141(image,target);
     // Update lightweight children without ever detaching the main sprite.
@@ -741,7 +758,7 @@ function reconcileArenaGO141(layer,html){
     const existingWeapon=live.querySelector(":scope > .srWeapon"),freshWeapon=fresh.querySelector(":scope > .srWeapon");
     const weaponImg=existingWeapon&&existingWeapon.querySelector("img"),nextWeaponImg=freshWeapon&&freshWeapon.querySelector("img");
     const keepWeapon=weaponImg&&nextWeaponImg&&weaponImg.getAttribute("src")===nextWeaponImg.getAttribute("src");
-    const children=Array.from(fresh.children).map(n=>n===target?image:keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
+    const children=Array.from(fresh.children).map(n=>n===(nextSkin||target)?(skin||image):keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
     if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
     const keep=new Set(children);
     for(const n of Array.from(live.children))if(!keep.has(n))n.remove();
@@ -822,6 +839,22 @@ function forgeHomeGroundGO245(height,width,stageBottom){
    Only the presentation coordinate is constrained; every effect uses it. */
 function forgeGroundBelowSheetGO246(ground,sheetTop){
   return Math.max(0,Math.min(ground,sheetTop-18));
+}
+/* GO261: the equipped familiar follows the hero visually; no combat state writes. */
+const forgeCompanionReducedMotion261=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
+function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth,clock,attackP){
+  if(!p||unit<=0||frameWidth<=0)return "";
+  const species=petSpecies(p).id,src=petArt(p);
+  if(!src)return "";
+  const flying=species==="oiseau"||species==="dragonnet";
+  const size=unit*(flying?.56:.54),quiet=!!forgeCompanionReducedMotion261?.matches;
+  const motion=quiet?0:Math.sin(clock*.009),leap=quiet?0:Math.sin(attackP*Math.PI);
+  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.78+unit*.19*leap));
+  const top=Math.max(4,groundY-size-(flying?unit*.43+motion*unit*.045:0)-leap*unit*(flying?.12:.17));
+  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(size-5)+'px"></div>';
+  return '<div class="unit" aria-hidden="true" data-fighter-go141="companion" data-companion-species="'+esc(species)+
+   '" style="pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
+   '<img src="'+esc(src)+'" alt="" draggable="false" style="transform:rotate('+((flying?4:2)*motion-6*leap)+'deg)"></div>';
 }
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
@@ -983,6 +1016,10 @@ function drawArena() {
     const auraPulse = 1 + Math.sin(t * 0.006) * 0.06;
     const hpPct = arenaHealthPercentGO203(c.heroHP,c.heroMaxHP);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
+    if(forgeHomeScene&&c.ctx==="campaign"&&S.activePetId!=null){
+      const equippedPet=(S.pets||[]).find(p=>p&&p.id===S.activePetId);
+      html+=forgeCompanionHTML261(equippedPet,P.hero*scale+lunge,groundY,size,w,t,attackP);
+    }
 
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",c.heroAttacking,t);
     const pose=attackFrames("hero").indexOf(heroSrc)+1;
