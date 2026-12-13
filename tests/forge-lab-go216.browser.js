@@ -291,3 +291,45 @@ test('GO237 portrait comparison keeps long labels and both choices reachable', a
  expect(await page.evaluate(slot=>[S.equipped[slot].id,S.gold,forgePendingGO209().length],staged.slot))
   .toEqual([staged.id,staged.gold+staged.price,0]);
 });
+
+test('GO238 worn layers, skill seals and one manual batch follow the live hero',async({page})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/forge-lab.html?labPersist=1');
+ await ready(page);
+ const poses=await page.evaluate(()=>{
+  for(const slot of ShadowreachForgeFlow.SLOT_LIST){
+   if(slot!=='arme')S.equipped[slot]=makeItem(slot,'EPIQUE',S.forge.level);
+  }
+  S.forge.autoForge=false; S.forge.filter=false;
+  scheduleRender();
+  return new Set([0,1,2,3,4].map(frame=>outfit238(S.equipped,frame))).size;
+ });
+ expect(poses).toBe(5);
+ const hero=page.locator('[data-fighter-go141="hero"] .heroSkin238');
+ await expect(hero.locator('[data-worn="bottes"]')).toHaveCount(2);
+ await expect(hero.locator('[data-worn="armure"]')).toHaveCount(2);
+ await page.evaluate(()=>nav('equipement'));
+ const portrait=page.locator('.srHeroPortraitGO230');
+ await expect(portrait.locator('[data-worn="casque"]')).toBeVisible();
+ expect(await portrait.evaluate(el=>{
+  const a=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('svg').getBoundingClientRect();
+  return ['x','y','width','height'].every(k=>Math.abs(a[k]-b[k])<1);
+ })).toBe(true);
+ await page.evaluate(()=>{S.equipped.casque=null;nav('competences')});
+ await expect(page.locator('.skTile .sigil238').first()).toBeVisible();
+ expect(await page.locator('.skTile').evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1))).toBe(true);
+ await page.evaluate(()=>nav('equipement'));
+ await expect(portrait).toBeVisible();
+ await expect(portrait.locator('[data-worn="casque"]')).toHaveCount(0);
+ await page.evaluate(()=>nav('accueil'));
+ await page.waitForFunction(()=>document.querySelector('[data-fighter-go141="hero"]'));
+ const before=await page.evaluate(()=>({ore:S.minerai,price:forgeCost(S.forge.level)}));
+ const button=page.locator('#homeForge [data-act="forge"][data-arg="1"]').first();
+ await button.click();
+ await expect(page.locator('#homeForge.srForgePanel266 .strike238 .mallet238')).toBeVisible();
+ expect(await page.evaluate(()=>startForgeBatch(1))).toBe(false);
+ await expect(page.locator('.srForgeChoiceGO209')).toBeVisible();
+ expect(await page.evaluate(()=>[S.minerai,forgePendingGO209().length])).toEqual([before.ore-before.price,1]);
+ expect(errors).toEqual([]);
+});

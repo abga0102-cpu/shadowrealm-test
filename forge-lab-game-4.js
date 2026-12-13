@@ -74,6 +74,23 @@ function contextualHomeRecommendation() {
   return null;
 }
 
+// The visual clock follows the existing batch, including after a home redraw.
+function forgeStrike238(batch){
+ const elapsed=Math.max(0,FORGE_ANIM_MS-(batch.until-Date.now()));
+ return '<div class="forgeAnim mt6 strike238" role="status" style="--elapsed:-'+elapsed+'ms">'+
+ '<svg aria-hidden="true" viewBox="0 -30 300 106"><defs>'+
+ '<linearGradient id="iron238" x2="0" y2="1"><stop stop-color="#f8f6dd"/><stop offset=".18" stop-color="#abb4cd"/><stop offset=".32" stop-color="#516180"/><stop offset="1" stop-color="#18243d"/></linearGradient>'+
+ '<radialGradient id="fire238"><stop stop-color="#fff5a0"/><stop offset=".28" stop-color="#ff9526" stop-opacity=".85"/><stop offset="1" stop-color="#df3210" stop-opacity="0"/></radialGradient></defs>'+
+ '<ellipse cx="145" cy="48" rx="145" ry="57" fill="url(#fire238)" opacity=".55"/>'+
+ '<path fill="url(#iron238)" stroke="#141321" d="M75 46H205L192 51H181Q159 63 187 68V73H108V68Q134 66 119 54H100Z"/>'+
+ '<rect x="113" y="40" width="57" height="6" rx="2" fill="#ffb02d" stroke="#fff4b1"/>'+
+ '<g class="mallet238" stroke="#201622" stroke-width="2"><path fill="#9e5323" d="M140 25H222V34H140Z"/>'+
+ '<path fill="url(#iron238)" d="M125 16H158L162 20V37L158 40H125L121 37V20Z"/>'+
+ '<path fill="#e69f39" d="M136 15H147V41H136Z"/><path fill="#fff5aa" d="M141 21L147 28 141 35 135 28Z"/></g>'+
+ '<g class="burst238"><ellipse cx="141" cy="41" rx="88" ry="40" fill="url(#fire238)"/>'+
+ Array.from({length:15},(_,i)=>'<path d="M141 41l'+(i-7)*12+' -'+(9+(i*17)%30)+'" stroke="'+(i%2?'#fff39b':'#ffa83a')+'" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 160" pathLength="100"/>').join('')+
+ '</g></svg><b>Forge en cours · ×'+batch.n+'</b><i></i></div>';
+}
 function scrAccueil() {
   const pendingBoss = Number(S.pendingBossFloor || 0);
   const canRetryBoss = pendingBoss === S.floor + 1 && isBoss(pendingBoss) && !(S.bossClears && S.bossClears[String(pendingBoss)]);
@@ -265,9 +282,9 @@ function scrAccueil() {
       ((forgeAnimActive() || S.forge.autoForge)
         ? (S.forge.autoForge
           ? '<div class="forgeAnim autoLoop compactAuto mt6" style="--forgeSweepDelay:' + forgeSweepDelay + 'ms;--forgeHammerDelay:' + forgeHammerDelay + 'ms"><div class="forgeAnimBar"></div>' +
-            '<div class="forgeAutoIcon">'+ic("hammer",18)+'</div><div class="forgeAutoText"><span class="b small">Auto-Forge active</span><span class="tiny mute">Forge en continu · inventaire mis à jour automatiquement</span></div>' +
+            '<div class="forgeAutoIcon auto238">'+ic("hammer",18)+'</div><div class="forgeAutoText"><span class="b small">Auto-Forge active</span><span class="tiny mute">Forge en continu · inventaire mis à jour automatiquement</span></div>' +
             '<div class="tgl on" data-act="autoForge" style="position:relative;z-index:2;pointer-events:auto"><span>AUTO</span><i></i></div></div>'
-          : '<div class="forgeAnim mt6"><div class="forgeAnimBar"></div><div class="forgeScene" style="position:relative;z-index:1"><div class="forgeAnvil"></div><div class="forgeHammerHit">'+ic("hammer",42)+'</div><div class="forgeSpark"></div></div><div class="row gap6" style="position:relative;z-index:1;justify-content:center"><span class="b small">Forge en cours · ' + forgeAnim.n + ' pièce' + (forgeAnim.n > 1 ? 's' : '') + '</span></div></div>')
+          : forgeStrike238(forgeAnim))
         :
       '<div class="row gap6 mt6">' +
         btn('<span class="row gap6">' + ic("hammer", 14) + "Forger</span>" +
@@ -732,7 +749,7 @@ function scrCompetences() {
     const sid = S.skillSlots[i];
     const def = sid && S.skills[sid] ? SKILL_DEFS.find((x) => x.id === sid) : null;
     slots += '<div class="slot" data-act="skillSlot" data-arg="' + i + '">' + (def
-      ? '<div class="skfx" style="background:linear-gradient(' + shade(def.color, 26) + "," + shade(def.color, -34) + ')">' +
+      ? '<div class="skfx sigil238" style="--tone:' + def.color + '">' +
         ic(def.icon, 24) + '</div><span class="lv">' + S.skills[sid].level + "</span>"
       : ic("plus", 18)) + "</div>";
   }
@@ -778,7 +795,7 @@ function scrCompetences() {
           return '<div class="skTile' + (sk ? "" : " locked") + '" data-act="skillCard" data-arg="' + def.id +
             '" title="' + esc(def.name) + " · " + RARITY[def.rarity].label + '" style="border-color:' + rc + (sk ? ";box-shadow:inset 0 1px 0 #ffffff1a,0 0 9px " + rc + "44" : "") + '">' +
             (equipped ? '<div class="skEq"></div>' : "") +
-            '<div style="color:' + def.color + '">' + ic(def.icon, 20) + "</div>" +
+            '<div class="sigil238" style="--tone:' + def.color + '">' + ic(def.icon, 28) + "</div>" +
             '<div class="skNm" style="color:' + (sk ? "var(--text)" : "var(--textMute)") + '">' + def.name + "</div>" +
             '<small class="srSkillRarityGO158" style="color:'+rc+'">'+esc(RARITY[def.rarity].label)+'</small>'+
             (progress?'<div class="srSkillProgressGO158" role="progressbar" aria-label="'+esc(status.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress.pct)+'"><i style="width:'+progress.pct+'%;background:'+rc+'"></i></div>':'')+

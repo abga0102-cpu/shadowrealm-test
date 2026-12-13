@@ -113,12 +113,45 @@ function getEquipBodyHTML(equipped) {
   return cachedEquipBody;
 }
 
-/* GO207: enlarged, read-only inspection of the exact equipment atlas anchors.
-   Static preview avoids combat gait, duplicated leg masks and save mutations. */
+// Coordinates share the hero sheet's 358:348 frame. Each attack has its own
+// shoulder, glove and boot anchors. Keep the artwork behind the foreground arm.
+const outfitPoses238 = [
+ // brow, shoulder, chest, belt, near/far glove, near/far boot, pendant
+ [[125,28,-9],[98,73,-12],[117,85,5],[120,101,5],[90,115,12],[148,116,-16],[81,171,10],[141,166,-14],[129,78]],
+ [[147,28,8],[110,87,35],[118,98,19],[113,114,14],[157,113,-65],[84,101,10],[40,174,24],[165,173,-20],[140,88]],
+ [[145,27,6],[110,84,38],[119,96,12],[117,112,12],[90,47,12],[100,60,-45],[49,173,25],[163,174,-20],[139,85]],
+ [[156,28,12],[104,82,28],[116,100,21],[108,114,15],[138,109,-50],[172,136,-45],[44,175,25],[152,172,-14],[142,91]],
+ [[140,28,4],[101,85,18],[105,100,12],[99,114,10],[137,101,-61],[178,90,-70],[28,174,22],[153,175,-14],[124,90]]
+];
+let outfitKey238='', outfitFrames238=[];
+function outfit238(items,frame=0){
+ const slots=['casque','armure','ceinture','gants','bottes','collier','anneau'];
+ const colors=slots.map(slot=>RARITY[items?.[slot]?.rarity]?.c);
+ const key=colors.join('|');
+ if(key!==outfitKey238){outfitFrames238=[];outfitKey238=key;}
+ if(outfitFrames238[frame]!==undefined)return outfitFrames238[frame];
+ const anchors=outfitPoses238[frame];
+ function plate(slot,i,path,trim,flip=false){
+  if(!colors[slot])return '';
+  const [x,y,a=0]=anchors[i];
+  return '<g data-worn="'+slots[slot]+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+(flip?-1:1)+' 1)" fill="'+colors[slot]+'">'+
+   '<path d="'+path+'" stroke="#1b111b" stroke-width="1.6"/>'+
+   '<path d="'+trim+'" fill="none" stroke="#ffe59e" stroke-width="1.25"/>'+
+   '<path d="'+path+'" fill="url(#metal238-'+frame+')" pointer-events="none"/></g>';
+ }
+ const boots=i=>plate(4,i,'M-8 -17 Q0 -21 8 -17 L6 -5 11 2 9 5 -10 5 -8 -4Z','M-7 -14 0 -11 7 -14 M-8 0 Q0 -4 9 0',i===6);
+ const cuff=i=>plate(3,i,'M-7 -10 7 -10 6 -2 4 3 -5 3 -7 -2Z','M-6 -7 0 -4 6 -7');
+ const layers=boots(6)+boots(7)+
+  plate(1,2,'M-10 -5 2 0 12 -5 11 9 2 14 -11 8Z','M-9 0 2 6 11 0 M-9 5 2 11 10 5')+
+  plate(2,3,'M-15 -4 14 -4 15 3 -15 3Z','M-5 -3 4 -3 4 2 -5 2Z')+
+  plate(5,8,'M0 -5 5 0 0 7 -5 0Z','M-2 0 0 -2 2 0')+
+  plate(1,1,'M-12 3 Q-9 -12 4 -8 L12 -2 8 6 -4 3 -12 7Z','M-10 2 Q-5 -5 5 -4 L10 0')+
+  plate(0,0,'M-24 -9 -12 -3 -7 -8 0 -3 10 -10 14 -4 22 -10 17 1 4 3 0 9 -5 3 -19 0Z','M-19 -5 -4 0 0 5 5 0 17 -4')+
+  cuff(5)+cuff(4)+plate(6,4,'M-4 3 -1 2 1 5 -3 7Z','M-3 4 0 4');
+ return outfitFrames238[frame]=layers?'<svg class="outfit238" aria-hidden="true" viewBox="0 0 200 194.413" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="metal238-'+frame+'" x2="0.15" y2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".37" stop-opacity="0"/><stop offset="1" stop-color="#120c27" stop-opacity=".68"/></linearGradient></defs>'+layers+'</svg>':'';
+}
 function heroPortraitGO207(equipped){
- // GO230: use the intact hero until the equipment atlas is recalibrated.
- // Equipped-item cards below remain the authoritative visual representation.
- return '<div class="srHeroPortraitGO230" role="img" aria-label="Héros"><img src="'+ASSETS.hero+'" alt="" style="display:block;width:min(100%,220px);height:auto;max-height:220px;object-fit:contain;margin:0 auto"></div>';
+ return '<div class="srHeroPortraitGO230" role="img" aria-label="Héros équipé"><img src="'+ASSETS.hero+'" alt="">'+outfit238(equipped)+'</div>';
 }
 /* GO202: reuse decoded equipment planes until their actual markup changes.
    Pose transforms remain per-frame; loadout art and its layering remain unchanged. */
@@ -543,6 +576,12 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
       h += vfxLayer("poison", x, y - p * 18 * S, d, d, col, Math.sin(p * Math.PI) * 0.95);
     });
   }
+  // A single cast seal at the caster, regardless of target count.
+  if (fx.id && col && !(typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    const radius=(uni||CHAR)*(.29+.27*p);
+    h+='<svg aria-hidden="true" class="cast238" viewBox="-50 -50 100 100" style="color:'+col+';left:'+hx+'px;top:'+(groundY-(uni||CHAR)*.43)+'px;width:'+radius*2+'px;opacity:'+fade+';transform:translate(-50%,-50%) rotate('+Math.round(p*72)+'deg)">'+
+      '<circle r="44" stroke-dasharray="31 4"/><path d="M0 -43 37 22H-37Z M0 43 37 -22H-37Z"/><circle r="23" stroke-width="1"/></svg>';
+  }
   return h;
 }
 
@@ -897,6 +936,8 @@ function drawArena() {
     const hpPct = arenaHealthPercentGO203(c.heroHP,c.heroMaxHP);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
 
+    const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",c.heroAttacking,t);
+    const pose=attackFrames("hero").indexOf(heroSrc)+1;
     html += '<div class="unit" data-fighter-go141="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
@@ -904,10 +945,7 @@ function drawArena() {
         'height:' + (size * 0.94) + 'px;background:' + auraColor + '22;border-color:' + auraColor + '99;' +
         'transform:scale(' + auraPulse + ');box-shadow:0 0 14px ' + auraColor + '"></div>' : '') +
 
-      '<img src="' + spriteFrame("hero", c.heroAttacking, t) + '" style="' +
-      (HERO_EQUIP_V410_ENABLED ? 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;' : '') +
-      'transform:rotate(' + tilt + 'deg) scale(' + sc + ')">' +
-      (HERO_EQUIP_V410_ENABLED ? heroEquipmentLayersHTML(S.equipped, tilt, sc) : '') +
+      '<div class="heroSkin238" style="transform:rotate('+tilt+'deg) scale('+sc+')"><img src="'+heroSrc+'" alt="">'+outfit238(S.equipped,pose)+'</div>'+
       (visualWeapon ? weaponHTML(visualWeapon, weaponColor, c.heroAttacking > 0, t, size) : '') +
       (c.heroAttacking > 0 && visualWeapon
         ? (RANGED_IDS.includes(visualWeapon)

@@ -201,7 +201,8 @@
       const fighters=fighterNodesGO164(units);
       const hero=fighters.get("hero");
       if(isHeroUnit(hero)){
-        const img=hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
+        const skin=hero.querySelector(":scope > .heroSkin238");
+        const img=skin||hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
         const logical=Number(c.heroX||0),strideWorld=Math.max(5.8,size*0.155)/Math.max(0.01,scale);
         const active=!(c.heroAttacking>0)&&!(c.heroHit>0)&&!(c.heroStun>0);
         const gait=gaitPhase(heroState,logical,strideWorld,Math.max(18,strideWorld*2.5),active);
@@ -217,7 +218,7 @@
           img.style.transform=tf;
           if(backWrap)backWrap.style.transform=tf;
           if(frontWrap)frontWrap.style.transform=tf;
-          if(equipV410){
+          if(equipV410||skin){
             if(legWrap)legWrap.style.transform=tf;
             disableLegs(hero,img);
           }else{
@@ -254,7 +255,7 @@
             if(legWrap)legWrap.style.transform=tf;
           }else if(RANGED_IDS.includes(D.weapon)){
             /* Preserve the exact V408 ranged pose when V411 is not enabled. */
-            if(ASSETS.hero&&img.getAttribute('src')!==ASSETS.hero&&imgReady(ASSETS.hero))img.src=ASSETS.hero;
+            if(!skin&&ASSETS.hero&&img.getAttribute('src')!==ASSETS.hero&&imgReady(ASSETS.hero))img.src=ASSETS.hero;
             const p=attackP(c.heroAttacking);let lean=0,y=0,sx=1,sy=1;
             if(D.weapon==="arc"){
               const draw=p<0.62?clamp01((p-0.20)/0.42):Math.max(0,1-(p-0.62)/0.28);lean=-2.2+draw*3.2;y=-draw*1.2;sx=1-draw*0.012;sy=1+draw*0.008;

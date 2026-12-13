@@ -1461,7 +1461,7 @@ function reconcileDirectArenaGO161(sc,html,arena){
 function render() {
   if (typeof route !== "undefined" && route === "sanctuaire") route = "defis";
   // Only defer while interacting: the next gameplay/timer render refreshes UI.
-  if(typeof route!=='undefined'&&route==='accueil'&&(srForgeTouchActive543||Date.now()<srForgeTouchUntil543)){
+  if(typeof route!=='undefined'&&route==='accueil'&&(srForgeTouchActive543||(!forgeAnimActive()&&Date.now()<srForgeTouchUntil543))){
     if(!render.__srForgePending543){render.__srForgePending543=true;setTimeout(function(){render.__srForgePending543=false;render();},Math.max(120,srForgeTouchUntil543-Date.now()+60));}
     return;
   }
@@ -1490,12 +1490,23 @@ function render() {
   // V546: preserve the *actual* Forge DOM across passive Home renders.
   // Recreating the buttons breaks touch gestures even when scrollTop is restored.
   const srForgeLive546 = route==='accueil' ? sc.querySelector('#homeForge') : null;
-  const srForgeRefresh546 = !!render.__srForgeAction546;
+  // Retain touch targets on passive ticks, but never retain a stale batch or decision.
+  const panelState238=srForgeLive546 ? [
+    forgeAnim?.until||0, forgePendingGO209()[0]?.id||"", S.forge.level,
+    S.forge.autoForge, Number(S.minerai)>=forgeCost(S.forge.level)
+  ].join("|") : "";
+  const srForgeRefresh546 = !!render.__srForgeAction546 ||
+    !!(srForgeLive546 && (srForgeLive546.dataset.batchState!==panelState238 ||
+      !srForgeLive546.classList.contains("srForgePanel266")));
   render.__srForgeAction546=false;
   const nextHTML=fn();
   const retainedHome=route==='accueil'&&reconcileHomeGO141(sc,nextHTML,srForgeRefresh546);
   const retainedDirect=!retainedHome&&route!=='accueil'&&render.__srRouteGO161===route&&render.__srCombatGO161===combat&&!!combat&&reconcileDirectArenaGO161(sc,nextHTML,arenaEl);
   if(!retainedHome&&!retainedDirect)sc.innerHTML=nextHTML;
+  if(route==="accueil" && panelState238){
+    const mounted=sc.querySelector("#homeForge");
+    if(mounted)mounted.dataset.batchState=panelState238;
+  }
   render.__srRouteGO161=route;render.__srCombatGO161=combat;
   if(srForgeLive546 && !srForgeRefresh546){
     const freshForge=sc.querySelector('#homeForge');
