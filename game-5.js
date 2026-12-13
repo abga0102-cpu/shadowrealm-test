@@ -2509,6 +2509,7 @@ const ACT = {
   saveNow: () => { saveNow(); toast("Sauvegardé", true); },
   freshReload: () => forceFreshReload(),
   equipmentPreviewGO206: (a) => switchEquipmentPreviewGO206(a==="1"),
+  inspectHeroGO207: () => {if(route!=="equipement")return;const gear=S.equipped;openModal(heroPortraitGO207(gear)+'<p class="mute small center">Aperçu statique agrandi des armures et accessoires réellement portés. Arme non représentée. Alignement encore expérimental.</p>'+btn("Fermer",{cls:"ghost",act:"closeModal"}),"Mon héros équipé");},
   simulateCustomGO157: () => { const el=document.getElementById("srTestHoursGO157"); const r=simulateTimeHours(Number(el&&el.value));toast(r.ok?"Simulation +"+r.hours+" h":"Simulation impossible",r.ok);render(); },
   simulateResearchGO157: () => { const ok=simulateResearchGO157();toast(ok?"Recherche prête à récupérer":"Aucune recherche active ou sauvegarde indisponible",ok);render(); },
   simulateTime: (a) => {

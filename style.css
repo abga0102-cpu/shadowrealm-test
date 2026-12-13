@@ -1155,3 +1155,7 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 /* GO206: make critical damage unmistakable, without adding moving layers. */
 .float[data-critical-go206="1"] .fLbl{display:inline-block;padding:1px 5px;border:1px solid #ffc83d;border-radius:4px;background:#432812;color:#ffe7a2!important;font-size:10px;letter-spacing:.35px;-webkit-text-stroke:0;text-shadow:0 1px 2px #000;white-space:nowrap}
 .float[data-critical-go206="1"] .fVal{color:#ffe27b!important;text-shadow:0 1px 3px #000,0 0 6px #f4a32788}
+/* GO207: stable square inspection stage with the original 192-unit coordinate system. */
+.srHeroPortraitGO207{position:relative;isolation:isolate;width:min(100%,240px);aspect-ratio:1;margin:10px auto;background:radial-gradient(ellipse at 50% 70%,#273957,#0a1427 70%);border:1px solid #53688b;border-radius:12px;overflow:hidden}
+.srHeroPortraitPlaneGO207{position:absolute;inset:0;pointer-events:none}
+.srHeroPortraitBaseGO207{position:absolute;inset:0;width:100%;height:100%;z-index:4;object-fit:contain}
