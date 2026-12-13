@@ -2385,14 +2385,11 @@ const ACT = {
       const fr = new FileReader();
       fr.onload = () => {
         try {
-          const plan=ShadowreachForgeMigration.prepare(String(fr.result));
+          const plan=ShadowreachForgeProfileCheck.prepare(String(fr.result),Object.keys(defaultState("Héros")));
           if(!plan.ok)throw Error(plan.reason);
           // The laboratory imports a copy only. Do not run broad legacy rebalance migrations here.
           const candidate=plan.state;
-          if(candidate.migrations?.campaign800V322!==true)throw Error("campaign-800-version-unconfirmed");
-          const defaults=defaultState("Héros");
-          // Reject incomplete legacy profiles instead of inventing progress or overwriting current lab state.
-          for(const k of Object.keys(defaults))if(!Object.hasOwn(candidate,k))throw Error("missing-field:"+k);
+          // The shared profile preflight rejects incomplete or ambiguous campaign state.
           const power=computePower(candidate),derived=computeDerived(candidate);
           if(!Number.isFinite(power)||!Number.isFinite(derived.maxHP))throw Error("invalid-derived");
           // Preserve exact original bytes before replacing the test checkpoint.

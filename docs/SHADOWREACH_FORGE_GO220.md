@@ -1,0 +1,3 @@
+# GO220 — offline compatibility preflight
+
+The GO219 gate passed 29 Node and 10 Playwright cases. A shared, read-only preflight now checks current campaign marker, required profile fields and campaign bounds before lab conversion. An offline command checks a private export without writing or printing profile values. No real player data is included in the repository. No production migration or deployment is enabled. A private profile compatibility check is not equivalent to a full browser test on that profile.
