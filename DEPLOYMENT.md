@@ -1,3 +1,10 @@
+## GO246 — 13 décembre 2026
+
+GO246 non publié, Vercel live b827e642-1ba7-4c69-b24d-2ae8b6c728cb (GO243), aucun staging signalé. Aucun changement de route, d'origine ou de protection; Pages chatgpt/live-test b4f97b9e5b4a0d77f0dfd667ff1351252fc95e88 inchangé. Numéro téléphone dernier confirmé 232, actuel inconnu; ne pas autoriser actualisation forcée ni réinstallation avant livraison vérifiée et contrôle du profil.
+GO246 Djordan : main 6e1e733b82061911fd59d9f86478096835e7ae5d et chatgpt/live-test 093a13b37a5f2162966efb0751b82c4cf1656f96 inchangés. Render dep-dcf53ll6e07s73bk19ug confirmé live au SHA b90a0f049c54385866af1ad029fdad09ddeb8f22. Nouvelle tentative curl HEAD /jeux/mots?mode=campaign DNS code 6, GitHub également non résolu; aucun checkout local, Node disponible mais Next/Playwright absents. Dépôt confirmé privé via API; accès permissions Actions non autorisé par connecteur; aucun run push au SHA courant, derniers runs historiques autres branches. Lecture script E2E et package.json: Playwright à installer séparément, pas de recette 24 parcours ni nouvelle suite Node. Aucun nouveau code ou déploiement, Penaltys intacts. Pas de CI privée sans budget confirmé. URL https://djordan-interactive-preview.onrender.com.
+
+---
+
 ## GO245 — 13 décembre 2026
 
 GO245 non publié. Vérification Vercel : version live b827e642-1ba7-4c69-b24d-2ae8b6c728cb, deux routes exactes pointent toujours sur mobile-releases/go243, GET/HEAD host-only et cache no-store; pas de staging signalé. Aucun changement de route, d'origine ou de protection. Numéro téléphone dernier confirmé 232, actuel inconnu; ne pas autoriser actualisation forcée ni réinstallation avant livraison vérifiée et contrôle du profil.

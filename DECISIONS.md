@@ -1,3 +1,9 @@
+## GO246 — 13 décembre 2026
+
+GO245 refus de publication après échec navigateur. GO246 marge de 18px choisie pour la lisibilité et les mouvements; conserver seuils géométrie et trois onglets, aucun changement simulation, économie ni stockage.
+
+---
+
 ## GO245 — 13 décembre 2026
 
 Remonter les combattants et les effets et dégager la comparaison, conserver trois onglets. Ajustement de 24px sur hauteurs >650px choisi pour donner plus de place aux cases, sans prétendre reproduire exactement le trait annoté absent. Aucune économie/progression ni stockage touchés.

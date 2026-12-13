@@ -1,3 +1,9 @@
+## GO246 — 13 décembre 2026
+
+GO247 : lire résultat exact CI 49091866771 sur df184df; si rouge, examiner géométrie et causes, conserver critères et ne pas livrer. Si vert, circuit immuable Pages puis preuves HTTP/MIME/octets et deux routes permanentes seulement, sans lien temporaire ni build Vercel manuel. Vérifier rendu téléphone et profil. Djordan: reprendre 24 parcours FR/EN et suite Node sur environnement autorisé accessible; aucune CI privée potentiellement facturable sans budget confirmé; conserver Penaltys.
+
+---
+
 ## GO245 — 13 décembre 2026
 
 GO246 : lire résultat exact CI 49091410058 sur f04fb04; examiner les rectangles si échec et corriger sans affaiblir les contrôles. Si vert, suivre le circuit immuable Pages puis preuves HTTP/MIME/octets et deux routes permanentes seulement, sans lien temporaire ni build Vercel manuel. Vérifier rendu téléphone et profil. Djordan : 24 parcours FR/EN et suite Node sur environnement autorisé accessible; ne pas refaire contrôles source déjà effectués, conserver Penaltys.
