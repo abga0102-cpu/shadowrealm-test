@@ -1,3 +1,9 @@
+## GO250 — 13 décembre 2026
+
+GO251 : ne pas répéter tests source ou transpilation GO249, ni redéployer Shadowreach GO246. La prochaine étape concrète est une recette sur checkout complet dans un environnement autorisé avec accès GitHub/npm (poste local déjà connecté si accessible, ou CI privée seulement si quota gratuit confirmé). npm ci, npm test, npm run build, Playwright Chromium/WebKit 24 parcours et vérification collection/trophées, puis livraison exacte Render si verts. Si accès persiste bloqué, ne pas multiplier candidats non livrables; expliquer le prérequis. Shadowreach: vérifier version 246 et profil mobile, traiter seulement défauts observés.
+
+---
+
 ## GO249 — 13 décembre 2026
 
 GO250 : ne pas répéter audits de progression ou publication Shadowreach. Priorité à la compilation et aux tests navigateur Djordan (24 parcours FR/EN + ouverture/fermeture collection et trophées, retour des compteurs, vérification backup/liaisons et aucune régression mobile). Débloquer environnement local/autorisé sans frais ni transfert public de code privé. Si vert, publier le candidat exact sur Render et vérifier version servie. Shadowreach: vérifier version 246 et profil mobile, traiter seulement défauts observés.

@@ -1,3 +1,9 @@
+## GO250 — 13 décembre 2026
+
+Maintenir GO246 sans nouveau défaut constaté. Ne pas forcer de mise à jour non vérifiée. Djordan : privilégier les preuves natives sur fichiers exacts, pas de publication sans recette.
+
+---
+
 ## GO249 — 13 décembre 2026
 
 Conserver GO246 en l’absence de nouveau défaut. Djordan : choix de replier par défaut la collection et la liste des trophées, sans retirer le contenu ni modifier progression.
