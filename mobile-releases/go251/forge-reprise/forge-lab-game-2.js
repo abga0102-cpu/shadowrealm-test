@@ -2773,26 +2773,33 @@ function collectEgg(id) {
 /* Fusion is instant. The most advanced familiar is the core: its level,
    species and element survive. Only the required extra copies are consumed,
    starting with the least upgraded, so Apple investment is never discarded. */
+function petFusionPlanGO264(state, rarity) {
+  const idx=PET_RARITY_ORDER.indexOf(rarity), need=petFuseNeed(rarity);
+  const team=petTeamIdsGO123(state), protectedIds=new Set(team.slice(1));
+  const matching=state.pets.filter(p=>p.rarity===rarity);
+  const protectedPets=matching.filter(p=>protectedIds.has(p.id));
+  const pool=matching.filter(p=>!protectedIds.has(p.id)).sort((a,b)=>
+    (b.level||0)-(a.level||0)||petAppleInvestment(b)-petAppleInvestment(a));
+  const valid=!!need&&idx>=0&&idx<PET_RARITY_ORDER.length-1;
+  const core=valid&&pool.length>=need?pool[0]:null;
+  const extras=core?pool.slice(1).sort((a,b)=>petAppleInvestment(a)-petAppleInvestment(b)||
+    (a.level||0)-(b.level||0)).slice(0,need-1):[];
+  const consumed=core?[core,...extras]:[], nextRarity=valid?PET_RARITY_ORDER[idx+1]:null;
+  const principalConsumed=consumed.some(p=>p.id===state.activePetId);
+  const signature=JSON.stringify([rarity,nextRarity,team,consumed.map(p=>[p.id,p.species,p.element,p.level,p.applesInvested])]);
+  return {valid,need,available:pool.length,protectedPets,core,extras,consumed,nextRarity,principalConsumed,signature};
+}
 function fusePets(rarity) {
-  const idx = PET_RARITY_ORDER.indexOf(rarity);
-  const need = petFuseNeed(rarity);
-  if (!need || idx < 0 || idx >= PET_RARITY_ORDER.length - 1) return { ok: false, refund: 0 };
-  const protectedIds=new Set(petTeamIdsGO123(S).slice(1));
-  if (S.pets.filter((p) => p.rarity === rarity && !protectedIds.has(p.id)).length < need) return { ok: false, refund: 0, reason: 'supports-protected' };
+  const plan=petFusionPlanGO264(S,rarity);
+  if (!plan.valid) return { ok: false, refund: 0 };
+  if (!plan.core) return { ok: false, refund: 0, reason: 'supports-protected' };
   let appleRefund = 0;
   update((st) => {
-    const pool = st.pets.filter((p) => p.rarity === rarity && !protectedIds.has(p.id))
-      .sort((a, b) => (b.level || 0) - (a.level || 0) ||
-        petAppleInvestment(b) - petAppleInvestment(a));
-    const core = pool[0];
-    const extras = pool.slice(1).sort((a, b) => petAppleInvestment(a) - petAppleInvestment(b) ||
-      (a.level || 0) - (b.level || 0)).slice(0, need - 1);
-    const consumed = [core].concat(extras);
+    const {core,extras,consumed,nextRarity}=plan;
     const eaten = consumed.map((p) => p.id);
     appleRefund = extras.reduce((sum, p) => sum + petAppleInvestment(p), 0);
     st.apples = (st.apples || 0) + appleRefund;
     st.pets = st.pets.filter((p) => eaten.indexOf(p.id) < 0);
-    const nextRarity = PET_RARITY_ORDER[idx + 1];
     const np = { id: rid(), rarity: nextRarity,
       level: Math.min(core.level || 0, petMaxLevel(nextRarity)),
       applesInvested: petAppleInvestment(core),

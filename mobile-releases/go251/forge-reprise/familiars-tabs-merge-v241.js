@@ -16,14 +16,13 @@
   }
 
   function fusionBlock(){
-    var pets=(S.pets||[]).slice();
-    var rarities=PET_RARITY_ORDER.slice(0,-1);
-    return '<section class="fam241Integrated"><div class="fam240MiniHead">Fusion</div><div class="fam240Fusion">'+rarities.map(function(r){
-      var count=pets.filter(function(p){return p.rarity===r;}).length;
-      var need=petFuseNeed(r),can=count>=need;
-      return '<div><span style="color:'+RARITY[r].c+'">'+RARITY[r].label+' '+count+'/'+need+'</span>'+
-        btn('Fusion',{small:true,cls:can?'purple':'dark',act:'fuse',arg:r,dis:!can,style:'width:auto;padding:4px 8px;font-size:9px'})+'</div>';
-    }).join('')+'</div></section>';
+    var rarities=PET_RARITY_ORDER.filter(function(r){return petFusionPlanGO264(S,r).valid;});
+    return '<section class="fam241Integrated"><div class="fam240MiniHead">Fusion</div><p class="famProgHint254">Les renforts équipés sont protégés.</p><div class="fam240Fusion">'+rarities.map(function(r){
+      var plan=petFusionPlanGO264(S,r),protectedCount=plan.protectedPets.length;
+      return '<div><span style="color:'+RARITY[r].c+'">'+RARITY[r].label+' · '+plan.available+'/'+plan.need+' disponibles'+(protectedCount?' · '+protectedCount+' protégé'+(protectedCount>1?'s':''):'')+'</span>'+
+        btn('Voir la fusion',{small:true,cls:plan.core?'purple':'ghost',act:'previewPetFusion264',arg:r,style:'width:auto;min-height:44px;padding:4px 8px;font-size:12px'})+'</div>';
+    }).join('')+'</div><p class="famProgHint254">Légendaire et Divin ne se fusionnent pas.</p></section>';
+
   }
 
   function acceleratorBlock(){
