@@ -1,0 +1,44 @@
+const {test,expect}=require('@playwright/test');
+const playerKey='shadowreach.save.local',labKey='shadowreach.forge-laboratory.go215.save.v1';
+const sentinel='{"sentinel":"untouched-real-profile"}';
+async function ready(page){
+ await page.waitForFunction(()=>typeof S!=='undefined'&&typeof forgeJournalGO214!=='undefined'&&forgeJournalGO214&&S.forgeFlowGO208&&document.getElementById('screen')?.children.length>0&&window.__srSaveLoadGuardV430?.blocked===false);
+}
+test('persistent forge resumes a pending decision after reload and credits a sale once',async({page,context})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await context.addInitScript(({key,value})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,value);},{key:playerKey,value:sentinel});
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ const staged=await page.evaluate(()=>{
+  S.forge.autoForge=false;S.forge.filter=false;
+  const before=S.minerai;
+  const result=forgeSummon(1);
+  if(!result.length||!forgePendingGO209().length)throw Error('No paid forge result');
+  const item=forgePendingGO209()[0],sequence=S.forgeFlowGO208.sequence;
+  const saved=JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1'));
+  return {id:item.id,sequence,price:ShadowreachForgeFlow.salePrice(item),gold:saved.gold,minerai:saved.minerai,before,cost:forgeCost(S.forge.level),pending:saved.forgeFlowGO208.pending.map(x=>x.id)};
+ });
+ expect(staged.minerai).toBe(staged.before-staged.cost);
+ expect(staged.pending[0]).toBe(staged.id);
+ const second=await context.newPage();await second.goto('/forge-lab.html?labPersist=1');
+ await expect(second.getByRole('alert').filter({hasText:'save-in-use'})).toBeVisible();await second.close();
+ await page.reload();await ready(page);
+ expect(await page.evaluate(()=>forgePendingGO209()[0]?.id)).toBe(staged.id);
+ const sell=page.locator('[data-act="forgeSellGO209"]').first();
+ await expect(sell).toBeVisible();
+ const settled=await page.evaluate(()=>{
+  const head=forgePendingGO209()[0];const seq=S.forgeFlowGO208.sequence;const before=S.gold;
+  return {id:head.id,seq,before,price:ShadowreachForgeFlow.salePrice(head)};
+ });
+ await sell.click();
+ const result=await page.evaluate(({id,seq})=>({duplicate:forgeResolveGO209(id,'sell',seq).ok,save:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),real:localStorage.getItem('shadowreach.save.local')}),settled);
+ expect(result.duplicate).toBe(false);expect(result.save.gold).toBe(settled.before+settled.price);expect(result.save.forgeFlowGO208.pending.map(i=>i.id)).not.toContain(staged.id);
+ expect(result.save.poussiere).toBe(0);expect(result.save.inventory).toEqual([]);expect(result.real).toBe(sentinel);
+ await page.reload();await ready(page);expect(await page.evaluate(id=>forgePendingGO209().some(i=>i.id===id),staged.id)).toBe(false);
+ expect(errors).toEqual([]);
+});
+test('corrupt laboratory save refuses startup and preserves exact bytes',async({page,context})=>{
+ await context.addInitScript(({key,lab,value})=>{localStorage.setItem(key,value);localStorage.setItem(lab,'invalid-lab-json');},{key:playerKey,lab:labKey,value:sentinel});
+ await page.goto('/forge-lab.html?labPersist=1');await expect(page.getByRole('alert').filter({hasText:'save-read-failed'})).toBeVisible();
+ expect(await page.evaluate(key=>localStorage.getItem(key),labKey)).toBe('invalid-lab-json');
+ expect(await page.evaluate(key=>localStorage.getItem(key),playerKey)).toBe(sentinel);
+});

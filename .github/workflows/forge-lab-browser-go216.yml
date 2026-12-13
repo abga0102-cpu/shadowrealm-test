@@ -1,0 +1,33 @@
+name: Forge laboratory browser gate
+on:
+  push:
+    branches:
+      - feature/forge-master-no-inventory-go208
+    paths:
+      - 'forge-*.js'
+      - 'forge-lab.html'
+      - 'tests/forge-*.js'
+      - 'tests/playwright.forge-lab.config.js'
+      - '.github/workflows/forge-lab-browser-go216.yml'
+permissions:
+  contents: read
+concurrency:
+  group: forge-lab-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing forge unit tests
+        run: node --test tests/forge-flow-go208.test.js tests/forge-lab-go209.test.js tests/forge-lab-go210.test.js tests/forge-migration-go211.test.js tests/forge-lab-go212.test.js tests/forge-lab-go213.test.js tests/forge-session-go214.test.js tests/forge-lab-persistence-go215.test.js
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Real browser laboratory tests
+        run: npx playwright test -c tests/playwright.forge-lab.config.js

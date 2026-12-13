@@ -1,0 +1,5 @@
+# GO216 — browser validation gate, no hosting changes
+
+The existing locked Playwright 1.55.0 dependency is reused. A branch-scoped GitHub Actions workflow runs the forge unit suites, followed by Chromium desktop and WebKit iPhone emulation on a standard public-repository runner. Browser tests exercise native paid forging, reload/resume, the actual sale button, stale decisions, tab contention, and corrupt checkpoint refusal; a synthetic original-save sentinel is checked for preservation. No artifacts or caches are uploaded, no paid runner, no Pages/Render/Vercel deploy, no live branch change. The workflow must complete successfully before promotion; actual physical-phone compatibility still requires a device test.
+
+Render static hosting is an option but shares metered bandwidth and build minutes with Djordan. Do not start a new site until included usage and spend limits can be confirmed. Existing phone hostname must be confirmed before remapping; the live-test Vercel alias is separate from the historical GO103 alias.
