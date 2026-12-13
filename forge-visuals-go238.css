@@ -39,3 +39,79 @@
  .forgeAnim .auto238,.srForgeHead266 .auto238{animation:hit238 .75s infinite;transform-origin:70% 80%;filter:drop-shadow(0 0 4px #f90)}
 }
 #homeForge.srForgePanel266 .strike238{flex:0 0 auto;min-height:84px;position:sticky;bottom:2px;z-index:3}
+
+/* GO239 — keep the two rows and the primary action inside the existing home slot. */
+#app #screen #homeForge.dock239{
+ display:flex!important;flex-direction:column!important;gap:4px!important;justify-content:center!important;
+ padding:2px 6px!important;background:linear-gradient(180deg,#142c42,#091426)!important;
+ border:1px solid #536a84!important;border-radius:12px!important
+}
+#homeForge.dock239 .dockHead239{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:start;position:relative;flex:none}
+.dockHead239 summary,.dockHead239 button,.links239 a{
+ color:#e4efff;font:bold 12px system-ui;background:#1a334e;border:1px solid #465d79;border-radius:8px;
+ display:flex;justify-content:center;align-items:center;text-decoration:none;min-height:32px;padding:0 9px;cursor:pointer
+}
+.dockHead239 summary{justify-content:space-between;color:#ffdd91;list-style:none}
+.dockHead239 summary::-webkit-details-marker{display:none}
+.settings239[open] summary span{transform:rotate(180deg)}
+#app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{display:flex!important;align-items:center;gap:4px;color:#bce9ff;font:bold 12px system-ui;min-height:32px}
+.dockHead239:has(details[open]){grid-template-columns:1fr!important}
+.dockHead239:has(details[open])>:not(details),.dock239:has(details[open])>.worn239{display:none!important}
+.tools239,.links239{display:grid;gap:5px;margin-top:5px}
+.links239{grid-template-columns:1fr 1fr}
+.links239>*{min-height:44px!important}
+#homeForge .worn239{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+#homeForge .gear239{
+ display:flex;position:relative;isolation:isolate;flex-direction:column;justify-content:center;align-items:center;
+ height:clamp(44px,calc((var(--srForgeH,228px) - 121px)/2),64px);padding:0;min-width:0;
+ background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--metal) 52%,#152138),#0b1424 88%);
+ border:1px solid var(--metal);border-radius:9px;color:#fff;cursor:pointer;box-shadow:inset 0 1px #ffffff38
+}
+#homeForge .gear239 img{max-height:62%;max-width:70%;filter:drop-shadow(0 2px 2px #030816)}
+#homeForge .gear239[data-arg=""] img{opacity:.42}
+#homeForge .gear239 span{font:800 11px/14px system-ui;white-space:nowrap;text-shadow:0 1px 3px #000}
+#homeForge .gear239:active{transform:scale(.96)}
+#app #screen #homeForge.dock239 .srForgeActions266{margin:0!important;height:44px!important;flex:0 0 44px!important;display:flex!important}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn,#app #screen #homeForge.dock239 .srForgeActions266 .tgl{min-height:44px!important;height:44px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{display:flex!important;align-items:center;justify-content:center;gap:7px}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 b{font-size:15px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 small{font-size:12px!important}
+#homeForge.dock239 .strike238{margin:0!important;position:relative;bottom:auto}
+#app.srHomeFullArena:has(.dock239){--srForgeH:clamp(209px,27svh,230px)!important}
+.srForgeChoiceGO209 .compare239{grid-template-columns:1fr}
+.compare239 .srForgeChoiceCardGO209{grid-template-columns:60px 1fr 1fr 1fr;align-items:center;gap:4px}
+.compare239 .srForgeChoiceArtGO209{grid-row:1/4;grid-column:1;min-height:48px}
+.compare239 .srForgeChoiceArtGO209 img{max-width:52px;max-height:52px}
+.compare239 .srForgeChoiceCardGO209>small{grid-column:2/4;text-align:left}
+.compare239 .srForgeChoiceCardGO209>b{grid-column:4;font-size:11px}
+.compare239 .srForgeChoiceCardGO209>span{grid-column:2/5;text-align:left;font-size:13px;font-weight:bold}
+.compare239 .kv{display:flex;flex-direction:column;font-size:11px;gap:2px;min-width:0}
+.compare239 details{grid-column:1/-1}
+.compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#113952,#0d1b32)}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{flex-direction:row!important;white-space:nowrap}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn{flex:1 1 auto!important;min-width:0!important}
+#app #screen #homeForge.dock239 .srForgeActions266 .tgl{flex:0 0 84px!important}
+#app #screen #homeForge.dock239 .srForgeMineral266{align-self:center;justify-content:center}
+#app #screen #homeForge.dock239 .settings239 summary{height:44px;box-sizing:border-box}
+#app #screen #homeForge.dock239:before,#app #screen #homeForge.dock239:after{display:none!important}
+#app.srHomeFullArena #hud .pbox,#app.srHomeFullArena #hud>.col{transform:translateY(15px)!important}
+#app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:5px 8px!important;width:94%!important;max-height:82px!important}
+#app.srHomeFullArena #tutorialCard .td{grid-column:2;grid-row:1/3;margin:0!important}
+#app.srHomeFullArena #tutorialCard .ts{font-size:11px!important;line-height:1.2!important;margin:0!important}
+#app.srHomeFullArena #tutorialCard .tt{font-size:12px!important;margin:0!important}
+.compare239 .srForgeChoiceCardGO209>small{font-size:11px;letter-spacing:.04em}
+.compare239 .srForgeChoiceCardGO209 .kv b{color:#fff;font-size:12px}
+#app #screen #homeForge.dock239 .filter239{min-height:44px}
+#app #screen #homeForge.dock239 .gear239[data-arg=""]{background:#12243b}
+#app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#ccd9ed}
+#app #screen #homeForge.dock239 .gear239:focus-visible{outline:2px solid #ffdc72}
+#app #screen #homeForge.dock239 .settings239[open] summary{position:sticky;top:0;z-index:5}
+@media(max-height:650px){
+ #app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{bottom:auto!important;top:104px!important}
+ #app.srHomeFullArena #tutorialCard[data-tutorial-key="combat"] .tt{display:none}
+}
+@media(max-width:370px){
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266{flex-direction:column!important;gap:0!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266>.ico{display:none!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266 b{font-size:12px!important}
+}

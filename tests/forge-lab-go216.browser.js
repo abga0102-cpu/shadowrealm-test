@@ -333,3 +333,36 @@ test('GO238 worn layers, skill seals and one manual batch follow the live hero',
  expect(await page.evaluate(()=>[S.minerai,forgePendingGO209().length])).toEqual([before.ore-before.price,1]);
  expect(errors).toEqual([]);
 });
+
+test('GO239 eight live slots and forge controls fit above navigation without scrolling',async({page})=>{
+ await page.goto('/forge-lab.html?labPersist=1');
+ await ready(page);
+ await page.evaluate(()=>{
+  for(const slot of ShadowreachForgeFlow.SLOT_LIST)S.equipped[slot]=makeItem(slot,'EPIQUE',S.forge.level);
+  scheduleRender();
+ });
+ const dock=page.locator('#homeForge.dock239');
+ const pieces=dock.locator('.gear239');
+ await expect(pieces).toHaveCount(8);
+ await expect(pieces.first()).toContainText('ATQ');
+ for(const [width,height] of [[320,568],[375,812],[390,844]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>dock.evaluate(el=>{
+   const host=el.parentElement.getBoundingClientRect();
+   return [...el.querySelectorAll('.gear239,[data-act="forge"],.srForgeAuto266,.filter239,summary')].every(node=>{
+    const r=node.getBoundingClientRect();
+    return r.left>=0&&r.right<=innerWidth+1&&r.top>=host.top-1&&r.bottom<=host.bottom+1&&r.height>=43;
+   });
+  })).toBe(true);
+ }
+ const drawer=dock.locator('.settings239');
+ await drawer.locator('summary').click();
+ await expect(drawer.locator('.srForgeUpgrade266')).toBeVisible();
+ await expect(drawer.locator('.srRomanMasteryV525')).toBeVisible();
+ await drawer.locator('summary').click();
+ await expect(pieces.first()).toBeVisible();
+ const worn=await page.evaluate(()=>S.equipped.arme.id);
+ await pieces.first().click();
+ await expect(page.locator('.srForgeChoiceCardGO209').first()).toBeVisible();
+ expect(await page.evaluate(()=>S.equipped.arme.id)).toBe(worn);
+});

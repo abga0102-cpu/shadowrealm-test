@@ -1493,12 +1493,15 @@ function render() {
   // Retain touch targets on passive ticks, but never retain a stale batch or decision.
   const panelState238=srForgeLive546 ? [
     forgeAnim?.until||0, forgePendingGO209()[0]?.id||"", S.forge.level,
-    S.forge.autoForge, Number(S.minerai)>=forgeCost(S.forge.level)
+    S.forge.autoForge, S.forge.filter, S.forge.upgradeEnd, S.forge.upgradeEnd>Date.now(),
+    fmt(S.minerai), Number(S.minerai)>=forgeCost(S.forge.level),
+    ...SLOTS.map(slot=>S.equipped[slot]?.id)
   ].join("|") : "";
   const srForgeRefresh546 = !!render.__srForgeAction546 ||
     !!(srForgeLive546 && (srForgeLive546.dataset.batchState!==panelState238 ||
       !srForgeLive546.classList.contains("srForgePanel266")));
   render.__srForgeAction546=false;
+  const settingsOpen239=srForgeLive546?.querySelector(".settings239")?.open;
   const nextHTML=fn();
   const retainedHome=route==='accueil'&&reconcileHomeGO141(sc,nextHTML,srForgeRefresh546);
   const retainedDirect=!retainedHome&&route!=='accueil'&&render.__srRouteGO161===route&&render.__srCombatGO161===combat&&!!combat&&reconcileDirectArenaGO161(sc,nextHTML,arenaEl);
@@ -1506,6 +1509,10 @@ function render() {
   if(route==="accueil" && panelState238){
     const mounted=sc.querySelector("#homeForge");
     if(mounted)mounted.dataset.batchState=panelState238;
+    if(settingsOpen239 && srForgeRefresh546 && !forgeAnimActive() && !forgePendingGO209().length){
+      const drawer=mounted?.querySelector(".settings239");
+      if(drawer)drawer.open=true;
+    }
   }
   render.__srRouteGO161=route;render.__srCombatGO161=combat;
   if(srForgeLive546 && !srForgeRefresh546){
@@ -1560,7 +1567,10 @@ function forgeCompareCardGO209(it,label){
  if(!it)return '<section class="srForgeChoiceCardGO209"><small>'+label+'</small><b>Vide</b></section>';
  const rarity=RARITY[it.rarity]||RARITY[String(it.rarity).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"_")]||{c:"#9FB0C8",label:String(it.rarity)};
  const color=rarity.c,affixes=(it.affixes||[]).map(a=>'<div class="tiny" style="color:'+affixColor(a)+'">'+esc(affixText(a))+'</div>').join("");
- return '<section class="srForgeChoiceCardGO209" style="border-color:'+color+'"><small>'+label+'</small><div class="srForgeChoiceArtGO209">'+slotIcon(it.slot,62,it,true)+'</div><b style="color:'+color+'">'+esc(rarity.label)+'</b><span>'+esc(equipmentDisplayName(it))+'</span><div class="kv"><span>ATQ</span><b>'+fmtEquipStat(it.damage||0)+'</b></div><div class="kv"><span>PV</span><b>'+fmtEquipStat(it.hp||0)+'</b></div><div class="kv"><span>Déf.</span><b>'+fmtEquipStat(equipmentDefenseRating(it))+'</b></div>'+(affixes?'<details class="srForgeAffixesGO226"><summary>Bonus</summary>'+affixes+'</details>':'')+'</section>';
+ const stats=[['ATQ',it.damage],['PV',it.hp],['Déf.',equipmentDefenseRating(it)]]
+  .filter(([,value])=>Number(value)>0)
+  .map(([name,value])=>'<div class="kv"><span>'+name+'</span><b>'+fmtEquipStat(value)+'</b></div>').join('');
+ return '<section class="srForgeChoiceCardGO209" style="border-color:'+color+'"><small>'+label+'</small><div class="srForgeChoiceArtGO209">'+slotIcon(it.slot,62,it,true)+'</div><b style="color:'+color+'">'+esc(rarity.label)+'</b><span>'+esc(equipmentDisplayName(it))+'</span>'+stats+(affixes?'<details class="srForgeAffixesGO226"><summary>Bonus</summary>'+affixes+'</details>':'')+'</section>';
 }
 // GO232: compare the actual worn and pending pieces without altering either.
 function forgeComparisonGO232(state,item){
@@ -1576,7 +1586,7 @@ function showForgeResult(res){
  const primaryDelta=comparison.primaryDelta,primaryColor=primaryDelta>0?"var(--greenLit)":primaryDelta<0?"var(--redLit)":"var(--textMute)";
  const color=delta>0?"var(--greenLit)":delta<0?"var(--redLit)":"var(--textMute)";
  const buttons=btn("ÉQUIPER",{cls:"green",primary:true,act:"forgeEquipGO209",arg:it.id,arg2:seq})+btn("VENDRE · "+fmt(ShadowreachForgeFlow.salePrice(it))+" Or",{cls:"red",act:"forgeSellGO209",arg:it.id,arg2:seq});
- openModal('<div class="srForgeChoiceGO209"><div class="center tiny mute">'+(pending.length>1?pending.length+' équipements à examiner':'Équipement à examiner')+'</div><div class="center b" style="color:'+color+';font-size:20px">'+(delta>0?"+":"")+fmt(delta)+' puissance</div><div class="center tiny mute">'+fmt(comparison.before)+' → '+fmt(comparison.after)+'</div><div class="srForgePrimaryGO232 center b" style="color:'+primaryColor+'">'+comparison.primaryLabel+' : '+(primaryDelta>0?"+":"")+(primaryDelta<0?"−":"")+fmtEquipStat(Math.abs(primaryDelta))+'</div><div class="center tiny mute">'+esc(SLOT_LABEL[it.slot]||it.slot)+'</div><div class="srForgeChoiceGridGO209">'+forgeCompareCardGO209(cur,"PORTÉ")+forgeCompareCardGO209(it,"À ÉQUIPER")+'</div><div class="tiny mute center">'+(cur?'Équipe pour tester. Vends la pièce que tu ne gardes pas.':'Emplacement vide : équiper garde cette pièce.')+'</div><div class="srForgeChoiceGridGO209">'+buttons+'</div></div>',"Comparer les équipements");
+ openModal('<div class="srForgeChoiceGO209"><div class="center tiny mute">'+(pending.length>1?pending.length+' équipements à examiner':'Équipement à examiner')+'</div><div class="center b" style="color:'+color+';font-size:20px">'+(delta>0?"+":"")+fmt(delta)+' puissance</div><div class="center tiny mute">'+fmt(comparison.before)+' → '+fmt(comparison.after)+'</div><div class="srForgePrimaryGO232 center b" style="color:'+primaryColor+'">'+comparison.primaryLabel+' : '+(primaryDelta>0?"+":"")+(primaryDelta<0?"−":"")+fmtEquipStat(Math.abs(primaryDelta))+'</div><div class="center tiny mute">'+esc(SLOT_LABEL[it.slot]||it.slot)+'</div><div class="srForgeChoiceGridGO209 compare239">'+forgeCompareCardGO209(cur,"PORTÉ")+forgeCompareCardGO209(it,"À ÉQUIPER")+'</div><div class="tiny mute center">'+(cur?'Équipe pour tester. Vends la pièce que tu ne gardes pas.':'Emplacement vide : équiper garde cette pièce.')+'</div><div class="srForgeChoiceGridGO209">'+buttons+'</div></div>',"Comparer les équipements");
 }
 function forgeDecisionGO209(id,action,seq){const r=forgeResolveGO209(id,action,seq);if(!r.ok){toast(saveLoadGuardV430.blocked?"Sauvegarde non vérifiée : forge bloquée.":"Décision déjà traitée ou invalide.",false);return;}closeModal();toast((action==="equip"?(r.swappedId?"Échange effectué":"Équipé"):"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);render();if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();}
 function showItemDetail(id,slot){const it=S.equipped[slot]||Object.values(S.equipped).find(x=>x&&x.id===id);openModal(it?forgeCompareCardGO209(it,"PORTÉ"):'<p class="center mute">Emplacement vide. Forge une pièce pour l’équiper.</p>',esc(SLOT_LABEL[slot]||"Équipement"));}
