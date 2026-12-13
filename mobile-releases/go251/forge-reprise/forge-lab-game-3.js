@@ -728,12 +728,29 @@ function reconcileArenaGO141(layer,html){
     }
     const key=fresh.getAttribute("data-fighter-go141"),live=key&&fighters.get(key);
     if(!live)return fresh;
-    const image=live.querySelector(":scope > img"),target=fresh.querySelector(":scope > img");
+    const skin=key==="hero" && live.querySelector(":scope > .heroSkin238");
+    const nextSkin=key==="hero" && fresh.querySelector(":scope > .heroSkin238");
+    if(Boolean(skin)!==Boolean(nextSkin))return fresh;
+    const image=(skin||live).querySelector(":scope > img");
+    const target=(nextSkin||fresh).querySelector(":scope > img");
     if(!image||!target)return fresh;
     patchArenaNodeGO141(live,fresh);
     // Keep an already-loaded image visible when a requested frame is still cold.
-    if(image.getAttribute("src")!==target.getAttribute("src")&&!imgReady(target.getAttribute("src"))&&image.complete&&image.naturalWidth>0){
+    const requestedSrc=target.getAttribute("src");
+    const keepCurrentPose=image.getAttribute("src")!==requestedSrc&&!imgReady(requestedSrc)&&image.complete&&image.naturalWidth>0;
+    if(keepCurrentPose){
       preloadImg(target.getAttribute("src"));target.setAttribute("src",image.getAttribute("src"));
+    }
+    if(skin){
+      patchArenaNodeGO141(skin,nextSkin);
+      // Keep the SVG anchored to the displayed pose while a new frame loads.
+      if(!keepCurrentPose){
+        const outfit=skin.querySelector(".outfit238"),nextOutfit=nextSkin.querySelector(".outfit238");
+        if(nextOutfit&&!nextOutfit.isEqualNode(outfit)){
+          if(outfit)outfit.replaceWith(nextOutfit);
+          else skin.append(nextOutfit);
+        }else if(outfit&&!nextOutfit)outfit.remove();
+      }
     }
     patchArenaNodeGO141(image,target);
     // Update lightweight children without ever detaching the main sprite.
@@ -741,7 +758,7 @@ function reconcileArenaGO141(layer,html){
     const existingWeapon=live.querySelector(":scope > .srWeapon"),freshWeapon=fresh.querySelector(":scope > .srWeapon");
     const weaponImg=existingWeapon&&existingWeapon.querySelector("img"),nextWeaponImg=freshWeapon&&freshWeapon.querySelector("img");
     const keepWeapon=weaponImg&&nextWeaponImg&&weaponImg.getAttribute("src")===nextWeaponImg.getAttribute("src");
-    const children=Array.from(fresh.children).map(n=>n===target?image:keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
+    const children=Array.from(fresh.children).map(n=>n===(nextSkin||target)?(skin||image):keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
     if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
     const keep=new Set(children);
     for(const n of Array.from(live.children))if(!keep.has(n))n.remove();
