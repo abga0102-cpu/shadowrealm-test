@@ -383,7 +383,8 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
   await page.setViewportSize({width,height});
   await expect.poll(()=>dock.evaluate(el=>{
    const host=el.parentElement.getBoundingClientRect(),skill=document.getElementById('skillbar').getBoundingClientRect(),nav=document.getElementById('tabs').getBoundingClientRect();
-   return host.height<=200&&host.top>=skill.bottom-1&&host.bottom<=nav.top+1;
+   const expected=innerHeight>650?222:198;
+   return Math.abs(host.height-expected)<=2&&host.top>=skill.bottom-1&&host.bottom<=nav.top+1;
   })).toBe(true);
   await expect.poll(()=>tabs.evaluateAll(items=>items.every((item,i)=>i===0||Math.abs(item.getBoundingClientRect().width-items[0].getBoundingClientRect().width)<1))).toBe(true);
  }
@@ -402,6 +403,13 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
    const safe=!!a&&!!b&&!!arena&&!!nav&&a.y>=b.y+b.height-1&&a.y>=arena.y+arena.height*.5-1&&a.y+a.height<=height&&a.y+a.height<=nav.y+1;
    return safe?{safe:true}:{safe:false,width,height,sheet:a,stage:b,arena,nav};
   }).toEqual({safe:true});
+  await expect.poll(()=>page.evaluate(()=>{
+   const card=document.querySelector('#overlay>.card')?.getBoundingClientRect();
+   const hero=document.querySelector('#arena [data-fighter-go141="hero"]')?.getBoundingClientRect();
+   const enemies=[...document.querySelectorAll('#arena [data-fighter-go141^="enemy-"]')].map(e=>e.getBoundingClientRect());
+   if(!card||!hero||!enemies.length)return {ready:false};
+   return [hero,...enemies].every(x=>x.height>0&&x.bottom<=card.top+1)?{safe:true}:{safe:false,card:card.toJSON(),hero:hero.toJSON(),enemies:enemies.map(x=>x.toJSON())};
+  })).toEqual({safe:true});
   for(const act of ['forgeEquipGO209','forgeSellGO209']){
    const button=sheet.locator('[data-act="'+act+'"]');
    await expect(button).toBeVisible();await expect(button).toBeInViewport({ratio:.99});

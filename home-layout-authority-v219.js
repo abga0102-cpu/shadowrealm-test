@@ -232,6 +232,11 @@ function positionForgeChoiceGO242(){
   if(!or.height||!fr.height||!ar.height||!tr.height)return;
   var lower=Math.min(or.bottom,tr.top);
   var upper=Math.max(fr.bottom+6,ar.top+ar.height*.5);
+  /* Protect the actual combat line, not merely the stage title. */
+  if(screen.querySelector('#homeForge.dock239')&&typeof forgeHomeGroundGO245==='function'){
+    var ground=forgeHomeGroundGO245(arena.clientHeight||ar.height,arena.clientWidth||ar.width,Math.max(0,fr.bottom-ar.top));
+    upper=Math.max(upper,ar.top+ground+12);
+  }
   var bottom=Math.max(0,Math.ceil(or.bottom-lower));
   var available=Math.max(0,Math.floor(lower-upper));
   var nextHeight=available+'px',nextBottom=bottom+'px';

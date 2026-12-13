@@ -805,6 +805,16 @@ function damageFloatLeftGO205(x,scale,width,critical){
  if(!Number.isFinite(width)||width<2*half||!Number.isFinite(center))return Number.isFinite(width)?width/2-40:0;
  return Math.max(half,Math.min(width-half,center))-40;
 }
+/* GO245: a shared visual ground for the Home forge arena. Keep the
+   existing ground on other combat screens and on cramped heights where
+   lifting the line would collide with the stage/nameplates. */
+function forgeHomeGroundGO245(height,width,stageBottom){
+  const normal=height*(1-22/ARENA_H);
+  const unit=CHAR*Math.min(width/AW,height/ARENA_H);
+  const clearance=unit*1.45*.78+49;
+  return Math.min(normal,Math.max(height*.53,stageBottom+clearance));
+}
+
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -821,7 +831,12 @@ function drawArena() {
   const h = arenaEl.clientHeight || ARENA_H;
   const vs = h / ARENA_H;
   const uni = CHAR * Math.min(scale, vs);
-  const groundY = h - 22 * vs;
+  let groundY = h - 22 * vs;
+  if(arenaEl.closest('#app.srHomeFullArena') && document.getElementById('homeForge')?.classList.contains('dock239')){
+    const stage=arenaNodes.label?.parentElement?.getBoundingClientRect();
+    const frame=arenaEl.getBoundingClientRect();
+    if(stage?.height>0)groundY=forgeHomeGroundGO245(h,w,Math.max(0,stage.bottom-frame.top));
+  }
   {
     const sh = c && c.shake && c.shake.until > Date.now() ? c.shake : null;
     const k = sh ? (sh.until - Date.now()) / 170 : 0;
