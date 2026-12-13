@@ -62,3 +62,21 @@ test('retired infusion never loads and replacing gear credits the old piece once
  const saved=await page.evaluate(({id,seq})=>({state:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),duplicate:forgeResolveGO209(id,'equip',seq).ok}),setup);
  expect(saved.duplicate).toBe(false);expect(saved.state.equipped[setup.slot].id).toBe(setup.id);expect(saved.state.gold).toBe(setup.before+setup.price);expect(saved.state.inventory).toEqual([]);expect(saved.state.poussiere).toBe(0);
 });
+
+test('legacy file import preserves source bytes, equipment and progression before any restart',async({page,context})=>{
+ await context.addInitScript(({key,value})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,value);},{key:playerKey,value:sentinel});
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('familiars-scroll-natural-v246.js')));
+ const raw=await page.evaluate(()=>{
+  const legacy=defaultState('Migration fixture');legacy.level=37;legacy.floor=21;legacy.recordFloor=25;legacy.checkpoint=20;legacy.gems=456;legacy.gold=12345;legacy.minerai=987;legacy.poussiere=321;
+  legacy.forge.level=27;legacy.forge.lifetimeCount=140;legacy.equipped.arme=makeItem('arme','RARE',27);legacy.inventory=[makeItem('casque','RARE',27)];legacy.power=computePower(legacy);
+  return JSON.stringify(legacy,null,2);
+ });
+ const chooserPromise=page.waitForEvent('filechooser');await page.evaluate(()=>ACT.importSave());const chooser=await chooserPromise;
+ await chooser.setFiles({name:'legacy-fixture.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')).playerName==='Migration fixture');
+ const result=await page.evaluate(()=>({state:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),backup:localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1.legacy-source.v1'),real:localStorage.getItem('shadowreach.save.local')}));
+ const old=JSON.parse(raw);
+ expect(result.backup).toBe(raw);expect(result.real).toBe(sentinel);expect(result.state.inventory).toEqual([]);expect(result.state.poussiere).toBe(0);
+ for(const key of ['level','floor','recordFloor','checkpoint','gems','gold','minerai','forge','equipped','stats','raids','tree','skills','pets'])expect(result.state[key]).toEqual(old[key]);
+});

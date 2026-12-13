@@ -1,0 +1,3 @@
+# GO218 — legacy file rehearsal
+
+GO217 gate: 28 unit + 6 browser cases passed. A laboratory import now archives exact source bytes before the converted checkpoint is written. One immutable source archive per persistent lab; a different legacy source is explicitly refused rather than silently replacing the archive. Temporary lab remains memory-only. No production save key read or written by this new adapter. Import does not run broad legacy rebalance migration. The new browser case uses a synthetic native-format profile and actual file chooser; verifies exact source bytes, worn gear, currencies and key progression fields. Release requires successful browser gate and a real-profile compatibility check. Live hosting unchanged.

@@ -2394,18 +2394,19 @@ const ACT = {
           for(const k of Object.keys(defaults))if(!Object.hasOwn(candidate,k))throw Error("missing-field:"+k);
           const power=computePower(candidate),derived=computeDerived(candidate);
           if(!Number.isFinite(power)||!Number.isFinite(derived.maxHP))throw Error("invalid-derived");
+          // Preserve exact original bytes before replacing the test checkpoint.
+          if(forgeLabOwnerGO215&&plan.changed){const archive=forgeLabOwnerGO215.archiveSource(plan.raw);if(!archive.ok)throw Error(archive.reason);}
           cancelForgeWorkGO211();
           candidate.power=power;
           const saved=forgeCheckpointGO214(candidate);if(!saved.ok)throw Error(saved.reason);
           S=candidate;
-          S.power=power;
-          refreshDerived();
-          saveNow();
+          D=derived;
+          dirty=false;
           startCampaign();
           nav("accueil");
           toast("Copie importée dans le laboratoire uniquement", true);
           if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();
-        } catch (e) { toast("Fichier invalide"); }
+        } catch (e) { toast("Import de test refusé : "+String(e&&e.message||e),false); }
       };
       fr.readAsText(f);
     };
