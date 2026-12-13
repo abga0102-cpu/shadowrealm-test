@@ -418,7 +418,7 @@ function switchEquipmentPreviewGO206(enabled){
  location.replace(equipmentPreviewURLGO206(location.href,enabled));return true;
 }
 function scrParametres() {
-  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">'+(LAB_CUTOVER_GO222?"Copie convertie, indépendante de la partie originale. Les progressions ne sont pas synchronisées.":forgeLabOwnerGO215?"Profil de test persistant, séparé du jeu original.":"Profil temporaire. La progression disparaît au rechargement.")+'</div><div class="card mt8"><b>Version '+esc(APP_BUILD)+'</b><div class="mt8">'+btn("Exporter la copie de test",{act:"exportSave",cls:"ghost"})+'</div>'+(forgeLabOwnerGO215?'<div class="mt8">'+btn("Sauvegarder et vérifier",{act:"saveNow",cls:"green"})+'</div>':'')+(LAB_CUTOVER_GO222?'<div class="mt8">'+btn("Exporter le fichier original intact",{act:"exportOriginalGO224",cls:"ghost"})+'</div><div class="mt8">'+btn("Retour à la partie originale",{act:"leaveForgeCopyGO224",cls:"blue"})+'</div><p class="tiny mute">Le retour ne transfère pas les progrès effectués dans la copie.</p>':'')+'</div></div>';
+  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">'+(LAB_CUTOVER_GO222?"Copie convertie, indépendante de la partie originale. Les progressions ne sont pas synchronisées.":forgeLabOwnerGO215?"Profil de test persistant, séparé du jeu original.":"Profil temporaire. La progression disparaît au rechargement.")+'</div><div class="card mt8"><b>Version '+esc(APP_BUILD)+'</b><div class="mt8">'+btn("Exporter la copie de test",{act:"exportSave",cls:"ghost"})+'</div>'+(forgeLabOwnerGO215?'<div class="mt8">'+btn("Sauvegarder et vérifier",{act:"saveNow",cls:"green"})+btn("Forcer la mise à jour",{act:"freshReload",cls:"blue"})+'</div>':'')+(LAB_CUTOVER_GO222?'<div class="mt8">'+btn("Exporter le fichier original intact",{act:"exportOriginalGO224",cls:"ghost"})+'</div><div class="mt8">'+btn(ShadowreachForgeRouteGO225.preferred(ShadowreachForgeScopeGO223.routeStorage)?"Nouvelle forge au démarrage : activée":"Reprendre cette forge au démarrage",{act:"preferForgeCopyGO225",cls:"green"})+btn("Retour à la partie originale",{act:"leaveForgeCopyGO224",cls:"blue"})+'</div><p class="tiny mute">Le retour ne transfère pas les progrès effectués dans la copie.</p>':'')+'</div></div>';
   return topbar("Réglages") +
     '<div class="pad mt6">' +
       '<div class="card frame"><div class="between"><div class="row gap10">' +
@@ -2371,9 +2371,18 @@ const ACT = {
     if(!LAB_CUTOVER_GO222||!forgeLabOwnerGO215)return;
     try{const raw=ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP);const plan=ShadowreachForgeProfileCheck.prepare(raw,Object.keys(defaultState("Héros")));if(!plan.ok||!plan.changed)throw Error("original unavailable");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"application/json"}));a.download="shadowreach-original-avant-forge.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Original exporté",true);}catch(_){toast("Original non disponible",false);}
   },
+  preferForgeCopyGO225: () => {
+    if(!LAB_CUTOVER_GO222||!persistBeforeReloadGO160()){toast("Préférence annulée : copie non vérifiée.",false);return;}
+    const storage=ShadowreachForgeScopeGO223.routeStorage;
+    if(ShadowreachForgeRouteGO225.preferred(storage)){toast("La nouvelle forge est déjà sélectionnée.",true);return;}
+    if(!window.confirm("Reprendre cette copie à chaque ouverture du jeu ? La partie originale restera séparée et ne recevra pas les nouveaux progrès."))return;
+    if(!ShadowreachForgeRouteGO225.setPreferred(storage,true)){toast("Préférence non enregistrée",false);return;}
+    toast("Nouvelle forge sélectionnée au démarrage",true);render();
+  },
   leaveForgeCopyGO224: () => {
     if(!LAB_CUTOVER_GO222||!persistBeforeReloadGO160()){toast("Retour annulé : copie non vérifiée.",false);return;}
     if(!window.confirm("La copie est enregistrée. Revenir à la partie originale sans transférer les nouveaux progrès ?"))return;
+    if(!ShadowreachForgeRouteGO225.setPreferred(ShadowreachForgeScopeGO223.routeStorage,false)){toast("Retour annulé : préférence non vérifiée",false);return;}
     location.assign(new URL("./index.html",location.href).href);
   },
   exportSave: () => {

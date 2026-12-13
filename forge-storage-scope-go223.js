@@ -5,6 +5,7 @@
 (function(root,factory){
  const api=factory();
  if(typeof module==="object"&&module.exports){module.exports=api;return;}
+ root.ShadowreachForgeScopeFactoryGO225=api;
  if(new URLSearchParams(location.search).get("labCutover")!=="1")return;
  try{
   const scope=api.create(root.localStorage);
@@ -28,7 +29,8 @@
   });
   const allowed=k=>{if(k!==KEY&&k!==BACKUP)throw Error("checkpoint-key-refused");return k;};
   const checkpointStorage=Object.freeze({getItem:k=>native.getItem(allowed(k)),setItem:(k,v)=>native.setItem(allowed(k),String(v))});
-  return Object.freeze({ancillary,checkpointStorage,readOriginal:()=>native.getItem("shadowreach.save.local")});
+  const routeStorage=Object.freeze({getItem(k){if(k!=="shadowreach.forge-laboratory.go225.resume.v1")throw Error("route-key-refused");return native.getItem(k);},setItem(k,v){if(k!=="shadowreach.forge-laboratory.go225.resume.v1")throw Error("route-key-refused");native.setItem(k,v);},removeItem(k){if(k!=="shadowreach.forge-laboratory.go225.resume.v1")throw Error("route-key-refused");native.removeItem(k);}});
+ return Object.freeze({ancillary,checkpointStorage,routeStorage,readOriginal:()=>native.getItem("shadowreach.save.local")});
  }
  return Object.freeze({KEY,BACKUP,PREFIX,create});
 });

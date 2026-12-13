@@ -1,0 +1,4 @@
+const test=require("node:test"),assert=require("node:assert/strict"),api=require("../forge-resume-route-go225.js");
+function storage(){const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
+test("explicit preference defaults off, can be persisted and removed without touching original",()=>{const s=storage();s.setItem("shadowreach.save.local","original");assert.equal(api.preferred(s),false);assert.equal(api.setPreferred(s,true),true);assert.equal(api.preferred(s),true);assert.equal(api.setPreferred(s,false),true);assert.equal(api.preferred(s),false);assert.equal(s.getItem("shadowreach.save.local"),"original");});
+test("failed preference writes are never reported as successful",()=>{const s={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};assert.equal(api.setPreferred(s,true),false);assert.equal(api.setPreferred({...s,getItem:()=>{throw Error("denied")}},false),false);});

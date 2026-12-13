@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - name: Existing forge unit tests
-        run: node --test tests/forge-flow-go208.test.js tests/forge-lab-go209.test.js tests/forge-lab-go210.test.js tests/forge-migration-go211.test.js tests/forge-lab-go212.test.js tests/forge-lab-go213.test.js tests/forge-session-go214.test.js tests/forge-lab-persistence-go215.test.js tests/forge-profile-check-go220.test.js tests/forge-cutover-go221.test.js tests/forge-cutover-lab-go222.test.js tests/forge-storage-scope-go223.test.js tests/forge-bridge-go224.test.js
+        run: node --test tests/forge-flow-go208.test.js tests/forge-lab-go209.test.js tests/forge-lab-go210.test.js tests/forge-migration-go211.test.js tests/forge-lab-go212.test.js tests/forge-lab-go213.test.js tests/forge-session-go214.test.js tests/forge-lab-persistence-go215.test.js tests/forge-profile-check-go220.test.js tests/forge-cutover-go221.test.js tests/forge-cutover-lab-go222.test.js tests/forge-storage-scope-go223.test.js tests/forge-bridge-go224.test.js tests/forge-resume-route-go225.test.js
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium webkit
       - name: Real browser laboratory tests

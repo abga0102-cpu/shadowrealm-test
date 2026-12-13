@@ -144,3 +144,21 @@ test('GO224 classic settings bridge flushes the original and opens isolated migr
  await expect(page.getByText('Exporter le fichier original intact',{exact:true})).toBeVisible();
  await expect(page.getByText('Retour à la partie originale',{exact:true})).toBeVisible();
 });
+
+test('GO225 explicit resume preference survives classic entry and can be turned off safely',async({page,context})=>{
+ await page.goto('/forge-lab.html');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Resume fixture');s.migrations={campaign800V322:true};s.level=37;s.floor=21;s.recordFloor=25;s.checkpoint=20;s.gold=12345;s.poussiere=321;s.power=computePower(s);return JSON.stringify(s);});
+ await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:playerKey,raw});
+ await page.goto('/forge-lab.html?labCutover=1');
+ await page.getByRole('button',{name:'Lire une copie du profil de cette adresse'}).click();await page.getByRole('button',{name:'Convertir la copie de test'}).click();await ready(page);
+ await page.evaluate(()=>nav('parametres'));
+ page.once('dialog',d=>d.accept());await page.getByText('Reprendre cette forge au démarrage',{exact:true}).click();
+ await expect(page.getByText('Nouvelle forge au démarrage : activée',{exact:true})).toBeVisible();
+ await page.goto('/index.html');await expect(page).toHaveURL(/forge-lab\.html\?labCutover=1/);await ready(page);
+ expect(await page.evaluate(()=>S.playerName)).toBe('Resume fixture');
+ expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.readOriginal())).toBe(raw);
+ await page.evaluate(()=>nav('parametres'));page.once('dialog',d=>d.accept());await page.getByText('Retour à la partie originale',{exact:true}).click();
+ await expect(page).toHaveURL(/index\.html/);await page.waitForFunction(()=>typeof S!=='undefined'&&S.playerName==='Resume fixture'&&typeof SMOKE!=='undefined'&&!SMOKE&&document.getElementById('screen')?.children.length>0);
+ expect(await page.evaluate(()=>localStorage.getItem('shadowreach.forge-laboratory.go225.resume.v1'))).toBeNull();
+ const saved=(await context.storageState()).origins.flatMap(o=>o.localStorage);expect(saved.find(x=>x.name==='shadowreach.forge-laboratory.go222.cutover.v1.original')?.value).toBe(raw);
+});

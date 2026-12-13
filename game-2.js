@@ -93,7 +93,7 @@ function refreshDerived() { D = computeDerived(S); }
    inherits whatever the browser happens to hold -- and a hand-edited save could
    make every combat check fail for reasons that have nothing to do with the
    code being tested. */
-const SMOKE = /[?&]smoke=1(?:&|$)/.test(location.search);
+const SMOKE = window.__srResumeCopyGO225===true||/[?&]smoke=1(?:&|$)/.test(location.search);
 const SAVE_BACKUP_PREFIX = "shadowreach.save.backup.v340.";
 const SAVE_RESCUE_KEY = "shadowreach.save.rescue.v430";
 let saveLoadGuardV430 = { status: "pending", blocked: false, reason: "", error: "" };

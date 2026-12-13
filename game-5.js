@@ -2755,11 +2755,7 @@ render = function(){
 };
 
 /* ---------------- go ---------------- */
-boot();
-// the hero is in every fight, so his frames are worth having up front
-preloadFrames("hero");
-render();
-rafLoop();
+if(!window.__srResumeCopyGO225){boot();preloadFrames("hero");render();rafLoop();}else if(window.__srRouteErrorGO225){document.getElementById("screen").textContent="Reprise de la nouvelle forge indisponible. Recharge la page sans effacer tes données."; }
 
 // ACCESSIBILITY_KEYBOARD_V20
 function isNativeKeyboardControl(el) {
