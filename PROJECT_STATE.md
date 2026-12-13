@@ -1,3 +1,9 @@
+## GO241 — 13 décembre 2026
+
+GO241 candidat d4e2b7cc8f7115a9a16ead6050fbf7c887d4ae5f sur feature/forge-master-no-inventory-go208. Retour utilisateur captures 09:13/09:14 : nouvelle forge et comparaison verticale GO239 visibles, bannière copie de test, progression affichée, numéro de build non visible; pas de lecture de sauvegarde privée. Forge ramenée à 198px (contre 209–230), 8 cartes 44px, espacements réduits; comparaison en bas avec transparence supérieure, résumé compact et actions collantes 44px, bonus toujours accessibles. Onglet Équipement retiré uniquement dans la forge lab; grille nav calculée sur le nombre réel de tabs, classique garde 4. Accès au portrait et détails via Forge > Détails du héros, HUD/arme et routes anciennes conservés. Version meta GO241 et cache-busters mis à jour. 4 scripts JS passés au contrôle syntaxique dans harness JS. CI 49087087983 job 150994970739 : étape tests unitaires success, Chromium/WebKit en cours à la dernière lecture; scénario supplémentaire 3 tabs, largeur, 8 pièces, accès portrait, non chevauchement stage et actions, pas encore validé. Main et livraison inchangés. Djordan 0b15c53 tests seuls, 5 scénarios/44 assertions succès. Pas de publication GO241 tant que CI et livraison non vérifiées.
+
+---
+
 ## GO240 — 13 décembre 2026
 
 - Livraison du candidat GO239 de Codex, SHA e2316409e77752d9e7bb69bc20e9f455054b1338 sur feature/forge-master-no-inventory-go208, sans nouvelle modification runtime. CI 49083810668, job 150984557239 : logs 53/53 tests unitaires, 30/30 navigateurs, succès. Main inchangé 52c0b2cff643ef4920c16bd9caac4d92b606316f. Changements runtime GO238→GO239 : index.html, forge-lab.html, forge-lab-game-5.js, forge-lab-panel.js et forge-visuals-go238.css ; modules de sauvegarde/reprise inchangés. Le nouvel accueil, équipements et comparaison sont le travail GO239 de Codex, pas de nouveau développement Shadowreach GO240.

@@ -1,3 +1,9 @@
+## GO241 — 13 décembre 2026
+
+Propriétaire demande explicitement de compacter la forge/comparaison comme Forge Master, éviter de couvrir l'arène, retirer onglet Équipement. Choix technique : supprimer seulement la destination permanente, conserver consultation détaillée via panneau Forge et anciens accès. Ne pas supprimer données ou écran utile ni modifier statistiques, économie, progression ou transactions. GO241 autorisé par GO.
+
+---
+
 ## GO240 — clarification explicite du propriétaire (13 décembre 2026)
 
 Le refus interprété au GO239 ne concernait pas la publication du jeu : le propriétaire avait compris que Codex devait finir ses tests avant de lui laisser voir la mise à jour. Il confirme la poursuite et autorise la publication GO239 sur son adresse habituelle. Cette clarification remplace la consigne de maintenir GO238 en attendant autorisation. Ne pas traiter un désaccord sur la méthode de vérification comme un refus de livraison. Au GO240, aucun lien temporaire ni changement de protection ; contrôle public indépendant et validation du routage, vérification authentifiée finale encore manquante. Préserver compte, progression et origine. Ne pas modifier le gameplay hors demande.

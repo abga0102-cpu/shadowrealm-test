@@ -1,3 +1,9 @@
+## GO241 — 13 décembre 2026
+
+Le problème UX signalé concerne hauteur de la comparaison centrée et redondance du tab Équipement. Le nouveau candidat est implémenté mais CI navigateur non terminée; ne pas annoncer correction visuelle vérifiée ni MAJ disponible. Accès protégé sans lien temporaire toujours requis. Tests historiques de 4 tabs concernent le chemin classique, préservé. Le CSS compact peut nécessiter ajustements selon résultat réel, notamment petits écrans.
+
+---
+
 ## GO240 — 13 décembre 2026
 
 - Malentendu GO239 corrigé par le propriétaire : il attendait les tests, pas un refus de mise en ligne. Livraison GO239 autorisée puis routage promu. Voir DECISIONS.md.

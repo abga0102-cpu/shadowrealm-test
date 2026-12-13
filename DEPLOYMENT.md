@@ -1,3 +1,9 @@
+## GO241 — 13 décembre 2026
+
+GO239 reste cible des deux routes de l'hôte permanent (version live 7bc9894b-a9d5-4008-b381-1a08c2a2cf71 vérifiée). GO241 candidat d4e2b7c en CI, aucun push sur branche Pages, aucune promotion, aucun nouveau build manuel Vercel. Captures prouvent interface GO239 visible mais pas numéro exact. Ne pas forcer une MAJ GO241 tant que tests/livraison ne sont pas prouvés. Après CI verte, snapshot immuable même circuit GO240, vérifier amont et route; conserver accès protégé. Pas de réinstallation.
+
+---
+
 ## GO240 — 13 décembre 2026
 
 GO239 publié et routage permanent LIVE vers mobile-releases/go239. SHA code testé e2316409e77752d9e7bb69bc20e9f455054b1338, CI 49083810668, 53+30 tests réussis. SHA Pages 7ab704eb99995eae7a839ab47a5ccd6d1bd1763f, snapshot aec2be3d83f4bb46a02819d6120aa58171500324, 493 blobs, run Pages 49085207535 succès. GO238 et racine intacts. 

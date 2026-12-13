@@ -1,3 +1,9 @@
+## GO241 — 13 décembre 2026
+
+Priorité GO242 : vérifier résultat CI 49087087983, corriger toute régression réelle avant publication, tester exact head et publier snapshot GO241 (pas de changement adresse). Vérifier chevauchements stage/comparaison sur 320/375/390px, taille des contrôles, accès détails et conservation décision en cours. Puis retour joueur, simplification sans changement économie. Djordan : tests navigateur campagnes FR/EN restent à exécuter.
+
+---
+
 ## GO240 — 13 décembre 2026
 
 1. Confirmer depuis l'application authentifiée habituelle le numéro GO239 et la présence du profil, équipements, progression. Si le numéro reste ancien, contrôler la livraison réelle avant d'autoriser une actualisation forcée. Ne jamais réinstaller ou effacer. Si erreur, préserver les deux profils et tester sur copie isolée.
