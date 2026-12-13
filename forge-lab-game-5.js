@@ -2628,9 +2628,12 @@ async function startPersistentForgeLabGO215(){
  }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e&&e.message||e));}
 }
 async function startCutoverLabGO222(){
- const api=ShadowreachForgeCutoverLab,required=Object.keys(defaultState("Héros")),store=window.localStorage;
- let raw=null;
+ const api=ShadowreachForgeCutoverLab,required=Object.keys(defaultState("Héros"));
+ let raw=null,sourceIsLocal=false;
  try{
+  const scope=window.ShadowreachForgeScopeGO223;
+  if(!scope||window.__srScopeErrorGO223)throw Error("storage-scope-unavailable");
+  const store=scope.checkpointStorage;
   raw=store.getItem(api.KEY);
   if(raw!==null){
    const plan=ShadowreachForgeProfileCheck.prepare(raw,required);
@@ -2645,6 +2648,7 @@ async function startCutoverLabGO222(){
   const title=document.createElement("h2");title.textContent="Répétition de migration";
   const note=document.createElement("p");note.textContent="Copie de test uniquement. L'inventaire et la poussière seront retirés. Les équipements portés seront conservés.";
   const file=document.createElement("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-label","Fichier de sauvegarde de test");file.disabled=raw!==null;
+  const copy=document.createElement("button");copy.type="button";copy.textContent="Lire une copie du profil de cette adresse";copy.disabled=raw!==null;
   const status=document.createElement("p");status.setAttribute("role","status");
   const button=document.createElement("button");button.type="button";button.textContent="Convertir la copie de test";button.disabled=true;
   function preview(){
@@ -2654,17 +2658,21 @@ async function startCutoverLabGO222(){
    catch(e){status.textContent=String(e.message||e);button.disabled=true;return;}
    status.textContent=p.removedItems+" objets en inventaire et "+p.removedDust+" poussières seront retirés de la copie.";button.disabled=false;
   }
-  file.addEventListener("change",async()=>{button.disabled=true;try{raw=await file.files[0].text();preview();}catch(e){status.textContent="Lecture impossible";}});
+  let selection=0;
+  file.addEventListener("change",async()=>{const epoch=++selection;button.disabled=true;try{const selected=await file.files[0].text();if(epoch!==selection)return;raw=selected;sourceIsLocal=false;preview();}catch(e){if(epoch===selection)status.textContent="Lecture impossible";}});
+  copy.addEventListener("click",()=>{++selection;button.disabled=true;try{raw=scope.readOriginal();sourceIsLocal=true;file.value="";if(raw===null){status.textContent="Aucun profil à cette adresse. Utilise un fichier exporté.";return;}preview();}catch(e){status.textContent="Lecture impossible";}});
   button.addEventListener("click",async()=>{
-   button.disabled=true;file.disabled=true;
+   button.disabled=true;file.disabled=true;copy.disabled=true;
    try{
-    const approved=raw,staged=await api.stage(navigator.locks,store,approved,required);if(!staged.ok)throw Error(staged.reason);
+    const approved=raw;
+    if(sourceIsLocal&&scope.readOriginal()!==approved)throw Error("source-changed-since-preview");
+    const staged=await api.stage(navigator.locks,store,approved,required);if(!staged.ok)throw Error(staged.reason);
     const owner=await api.open(navigator.locks,store,approved,required);if(!owner.ok)throw Error(owner.reason);
     forgeLabOwnerGO215=owner;forgeLabRestoredGO215=owner.state;
     box.remove();launchForgeLabGO215();
    }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();box.remove();forgeLabStartupErrorGO215(String(e.message||e));}
   });
-  box.append(title,note,file,status,button);document.body.appendChild(box);if(raw!==null)preview();
+  box.append(title,note,file,copy,status,button);document.body.appendChild(box);if(raw!==null)preview();
  }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e.message||e));}
 }
 if(LAB_PERSIST_GO215){

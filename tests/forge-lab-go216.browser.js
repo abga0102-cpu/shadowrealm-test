@@ -100,11 +100,28 @@ test('GO222 exact-source cutover boots the engine, checkpoints and preserves unr
  await source.setInputFiles({name:'cutover-fixture.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  const convert=page.getByRole('button',{name:'Convertir la copie de test'});
  await expect(convert).toBeEnabled();
- expect(await page.evaluate(()=>localStorage.getItem(ShadowreachForgeCutoverLab.KEY))).toBeNull();
+ expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.KEY))).toBeNull();
  await convert.click();await ready(page);
- const data=await page.evaluate(()=>({profile:JSON.parse(localStorage.getItem(ShadowreachForgeCutoverLab.KEY)),backup:localStorage.getItem(ShadowreachForgeCutoverLab.BACKUP),real:localStorage.getItem('shadowreach.save.local')}));
+ const data=await page.evaluate(()=>({profile:JSON.parse(ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.KEY)),backup:ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP),real:ShadowreachForgeScopeGO223.readOriginal()}));
  expect(data.backup).toBe(raw);expect(data.real).toBe(sentinel);expect(data.profile.playerName).toBe('Cutover fixture');expect(data.profile.recordFloor).toBe(25);expect(data.profile.equipped).toEqual(JSON.parse(raw).equipped);expect(data.profile.inventory).toEqual([]);expect(data.profile.poussiere).toBe(0);
  await page.reload();await ready(page);expect(await page.evaluate(()=>S.playerName)).toBe('Cutover fixture');
  expect(await page.evaluate(()=>resetGame())).toBe(false);
- expect(await page.evaluate(()=>localStorage.getItem(ShadowreachForgeCutoverLab.BACKUP))).toBe(raw);
+ expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP))).toBe(raw);
+});
+
+test('GO223 same-origin source is copied explicitly and ordinary legacy storage writes are isolated',async({page,context})=>{
+ await page.goto('/forge-lab.html');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Local fixture');s.migrations={campaign800V322:true};s.level=37;s.floor=21;s.recordFloor=25;s.checkpoint=20;s.gold=12345;s.minerai=987;s.poussiere=321;s.power=computePower(s);return JSON.stringify(s,null,2);});
+ await page.evaluate(({raw,key})=>{localStorage.setItem(key,raw);localStorage.setItem('legacy-setting','keep');},{raw,key:playerKey});
+ await page.goto('/forge-lab.html?labCutover=1');
+ const convert=page.getByRole('button',{name:'Convertir la copie de test'});
+ await expect(convert).toBeDisabled();
+ await page.getByRole('button',{name:'Lire une copie du profil de cette adresse'}).click();await expect(convert).toBeEnabled();
+ await convert.click();await ready(page);
+ await page.evaluate(()=>{localStorage.setItem('shadowreach.save.local','legacy-overwrite');localStorage.setItem('legacy-setting','changed');localStorage.clear();});
+ const saved=(await context.storageState()).origins.flatMap(o=>o.localStorage);
+ const get=k=>saved.find(x=>x.name===k)?.value;
+ expect(get(playerKey)).toBe(raw);expect(get('legacy-setting')).toBe('keep');
+ expect(get('shadowreach.forge-laboratory.go222.cutover.v1.original')).toBe(raw);
+ expect(JSON.parse(get('shadowreach.forge-laboratory.go222.cutover.v1')).playerName).toBe('Local fixture');
 });
