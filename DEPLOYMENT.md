@@ -1,3 +1,9 @@
+## GO236 — 13 décembre 2026
+
+Pas de publication runtime. Maintenir intégralement la procédure GO235 ci-dessous. Pages 7348dac, arbre mobile-releases/go233 7d7a20e. Les 496 blobs du snapshot correspondent aux chemins du code 68b9a46. Contrôle Vercel authentifié de / et /forge-lab.html sur l’adresse permanente, HTTP 200 et marqueurs go232-forge-entry et go232-forge-lab. Accès anonyme 302. Aucune promotion de route. Le propriétaire lit 232 sur le téléphone. Aucune MAJ forcée nécessaire.
+
+---
+
 # Déploiement — GO235 — procédure de référence validée
 
 ## Adresse mobile permanente

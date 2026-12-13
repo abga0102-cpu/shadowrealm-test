@@ -1,3 +1,9 @@
+## GO236 — 13 décembre 2026
+
+Chromium headless shell local ne rendait aucun texte, d’où une hauteur nulle de la comparaison. Chromium système a rétabli le rendu, confirmé par capture et tests. Dépendances WebKit fournies localement. Pas de correction CSS justifiée. Le retour téléphone confirme uniquement le numéro 232. Ne pas déduire une validation des équipements réels.
+
+---
+
 # Problèmes, causes et solutions — GO235
 
 - **Résolu : livraison bloquée par quota Vercel / Pages GO207.** Le GO235 a publié le snapshot exact GO233 sous mobile-releases/go233, sans modifier la racine GO207, puis activé deux réécritures limitées à l'hôte permanent. Contrôles HTTP exacts positifs. Ne plus réactiver les anciennes destinations racine Pages ni utiliser GO103. Voir DEPLOYMENT.md.

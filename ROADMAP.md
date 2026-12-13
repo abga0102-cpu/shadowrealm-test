@@ -1,3 +1,9 @@
+## GO236 — 13 décembre 2026
+
+Comparaison GO232 intégrée à la CI. Version 232 confirmée par le propriétaire. Reste à confirmer le profil et les équipements physiques sans réinstallation. Continuer l’ergonomie portrait de la forge, notamment les libellés longs et les deux décisions sur petits écrans. Préserver la procédure GO235 pour le prochain changement runtime.
+
+---
+
 # Priorités après GO235
 
 1. P0 : vérifier retour réel de l'utilisateur après MAJ forcée sur l'app actuelle ; version runtime GO232, profil et équipements, aucune réinstallation. Si problème, préserver les données, reproduire sur copie isolée.

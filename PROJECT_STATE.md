@@ -1,3 +1,10 @@
+## GO236 — 13 décembre 2026
+
+Branche feature/forge-master-no-inventory-go208, 9261e45e95e276559650655f8778684f98211ac7. Tests seuls. Le workflow forge-lab-browser-go216 inclut désormais forge-comparison-go232. Le scénario ajouté à forge-lab-go216.browser.js contrôle le texte ATQ/PV, la puissance avant/après, la largeur et la persistance de la décision, de la pièce portée, de l’or et du minerai après rechargement sur profil synthétique.
+Local Node 24, 53/53. Playwright 1.55, Chromium système et WebKit iPhone 13 simulé, 24/24 en 2 min 06 environ. CI GitHub : 49077121463 réussie sur 9261e45. Avertissement de dépréciation Node 20 pour checkout et setup-node v4 exécutées sous Node 24, migration à planifier. Aucun changement de main, de compte ou de stockage utilisateur.
+
+---
+
 # État vérifié — GO235 — 13 décembre 2026
 
 Branche documentaire : docs/chatgpt-continuity. Branche runtime forge : feature/forge-master-no-inventory-go208, HEAD 68b9a46cdd6825ef46430065d370ff934d09e8a7 (GO233 tests, runtime GO232). Aucun changement de code jeu ni merge dans main au GO235. Main vérifié à 52c0b2cff643ef4920c16bd9caac4d92b606316f.
