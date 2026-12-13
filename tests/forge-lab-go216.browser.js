@@ -173,7 +173,23 @@ test('GO226 verified force refresh preserves pending gear and original profile',
  const refresh=page.waitForNavigation();await page.evaluate(()=>forceFreshReload());await refresh;await ready(page);
  expect(await page.evaluate(()=>forgePendingGO209()[0]?.id)).toBe(pending);expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.readOriginal())).toBe(raw);
  expect(await page.evaluate(()=>new URL(location.href).searchParams.get('labCutover'))).toBe('1');
- const observed=[];await page.route('**/*__sr_probe=*',async r=>{observed.push(r.request().url());await r.fulfill({status:200,contentType:'text/html',body:'<meta name="shadowreach-build" content="2026.12.13.go226-forge-lab">'})});
+ const observed=[];await page.route('**/*__sr_probe=*',async r=>{observed.push(r.request().url());await r.fulfill({status:200,contentType:'text/html',body:'<meta name="shadowreach-build" content="2026.12.13.go230-forge-lab">'})});
  await page.evaluate(()=>checkForFreshBuild(true));expect(observed.length).toBeGreaterThan(0);
  expect(await page.evaluate(()=>S.playerName)).toBe('Refresh fixture');
+});
+
+test('GO230 actual forge gives higher primary stats than legacy worn equipment, with intact hero art',async({page})=>{
+ await page.goto('/forge-lab.html?labPersist=1&equipV410=1');await ready(page);
+ const result=await page.evaluate(()=>{
+  S.forge.autoForge=false;S.forge.filter=false;S.forge.level=36;S.minerai=100000;
+  const old=makeItem('ceinture','EPIQUE',36);old.hp=old.baseHp=140000;old.damage=old.baseDamage=0;old.power=140000;
+  S.equipped.ceinture=old;const snapshot=JSON.stringify(old);
+  const oldMake=makeItem;
+  try{makeItem=(slot,rar,forge)=>oldMake('ceinture','HEROIQUE',forge);const out=forgeSummon(1);if(!out.length)throw Error('forge failed');}
+  finally{makeItem=oldMake;}
+  const item=forgePendingGO209()[0];
+  return {rarity:item.rarity,hp:item.hp,def:equipmentDefenseRating(item),oldDef:equipmentDefenseRating(old),unchanged:JSON.stringify(S.equipped.ceinture)===snapshot,flag:item.forgePrimaryGO230,affixes:item.affixes.length};
+ });
+ expect(result.rarity).toBe('HEROIQUE');expect(result.hp).toBeGreaterThan(140000);expect(result.def).toBeGreaterThan(result.oldDef);expect(result.unchanged).toBe(true);expect(result.flag).toBe(true);expect(result.affixes).toBeGreaterThan(0);
+ await page.evaluate(()=>nav('equipement'));const hero=page.locator('.srHeroPortraitGO230 img');await expect(hero).toBeVisible();await expect(hero).toHaveAttribute('src','art/hero.png');expect(await page.locator('.srHeroPortraitPlaneGO207').count()).toBe(0);
 });

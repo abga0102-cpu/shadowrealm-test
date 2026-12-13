@@ -11,7 +11,7 @@ const RANGED_IDS = ["arc", "arbalete", "baton"];
 const HERO_EQUIP_V410_ENABLED = (() => {
   try {
     return typeof location !== "undefined" &&
-      new URLSearchParams(location.search).get("equipV410") === "1";
+      new URLSearchParams(location.search).get("equipV410") === "1" && false; // GO230: incompatible experimental layers suspended
   } catch (_) {
     return false;
   }
@@ -116,15 +116,9 @@ function getEquipBodyHTML(equipped) {
 /* GO207: enlarged, read-only inspection of the exact equipment atlas anchors.
    Static preview avoids combat gait, duplicated leg masks and save mutations. */
 function heroPortraitGO207(equipped){
- const planes={back:"",legs:"",front:""};
- for(const cfg of EQUIP_PARTS_CONFIG){
-  const item=equipped&&equipped[cfg.slot];
-  if(!item||!EQUIP_RARITY_ORDER.includes(item.rarity))continue;
-  const src="art/equipment/"+normRarityKey(item.rarity)+"/"+cfg.part+".png";
-  planes[cfg.plane]+=placedEquipImgHTML(cfg,src,"");
- }
- const base=ASSETS.hero_bare_v412||ASSETS.hero;
- return '<div class="srHeroPortraitGO207" role="img" aria-label="Aperçu statique des pièces portées"><div class="srHeroPortraitPlaneGO207" style="z-index:1">'+planes.back+'</div><img class="srHeroPortraitBaseGO207" src="'+base+'" alt=""><div class="srHeroPortraitPlaneGO207" style="z-index:5">'+planes.legs+planes.front+'</div></div>';
+ // GO230: use the intact hero until the equipment atlas is recalibrated.
+ // Equipped-item cards below remain the authoritative visual representation.
+ return '<div class="srHeroPortraitGO230" role="img" aria-label="Héros"><img src="'+ASSETS.hero+'" alt="" style="display:block;width:min(100%,220px);height:auto;max-height:220px;object-fit:contain;margin:0 auto"></div>';
 }
 /* GO202: reuse decoded equipment planes until their actual markup changes.
    Pose transforms remain per-frame; loadout art and its layering remain unchanged. */

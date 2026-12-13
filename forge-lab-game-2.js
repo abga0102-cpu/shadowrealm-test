@@ -2407,8 +2407,11 @@ function forgeSummon(n) {
     const masteryApi=window.__srForgeLifetimeMasteryV445;
     if(lifetimeUnlock&&masteryApi&&typeof masteryApi.applyItem==="function"){
       for(const item of drops)masteryApi.applyItem(item,st);
-      results.forEach((result,i)=>{result.power=drops[i].power;});
     }
+    if(!masteryApi||typeof masteryApi.statsFor!=="function")throw Error("forge-stat-authority-unavailable");
+    const star=starMul(st,"forge"),pct=masteryApi.info(st).bonusPct;
+    ShadowreachForgePrimaryGO230.apply(drops,st.equipped,(slot,rar,q)=>masteryApi.statsFor(slot,rar,q,star,pct));
+    results.forEach((result,i)=>{result.power=drops[i].power;});
     const staged=ShadowreachForgeFlow.stageDrops(st,drops,it=>forgeKeeps(st,it.rarity));
     if(!staged.ok){Object.assign(st,snapshot);results.length=0;failed=true;return;}
     Object.assign(st,staged.state);
