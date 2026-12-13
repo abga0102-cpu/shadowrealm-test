@@ -672,6 +672,13 @@ function stableDecorationGO145(live,fresh){
     const old=Array.from(live.children).find(n=>n.hasAttribute("data-impact-go183"));
     return patchArenaEffectGO183(old,fresh);
   }
+  if(fresh.classList.contains("arenaCompanion")){
+    const existing=live.querySelector(":scope > .arenaCompanion");
+    if(existing){
+      patchArenaNodeGO141(existing,fresh);
+      return existing;
+    }
+  }
   const cls=fresh.getAttribute("class");
   if(!["ushadow","aura","hpMini","hpMini foe","foeTag"].includes(cls))return stableEquipmentLayerGO180(live,fresh);
   const old=Array.from(live.children).find(n=>n.tagName===fresh.tagName&&n.getAttribute("class")===cls);
@@ -1000,6 +1007,14 @@ function drawArena() {
     const hpPct = arenaHealthPercentGO203(c.heroHP,c.heroMaxHP);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
 
+    const pet=S.pets.find(p=>p.id===S.activePetId);
+    let companion="";
+    if(pet){
+      const flying=["oiseau","dragonnet"].includes(petSpecies(pet).id);
+      const classes="arenaCompanion "+(flying?"flying":"grounded")+
+        (c.heroAttacking>0?" striking":heroMoving?" moving":"");
+      companion='<img class="'+classes+'" src="'+esc(petArt(pet))+'" alt="'+esc(petFullName(pet))+'">';
+    }
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",c.heroAttacking,t);
     const pose=attackFrames("hero").indexOf(heroSrc)+1;
     html += '<div class="unit" data-fighter-go141="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
@@ -1009,6 +1024,7 @@ function drawArena() {
         'height:' + (size * 0.94) + 'px;background:' + auraColor + '22;border-color:' + auraColor + '99;' +
         'transform:scale(' + auraPulse + ');box-shadow:0 0 14px ' + auraColor + '"></div>' : '') +
 
+      companion +
       '<div class="heroSkin238" style="transform:rotate('+tilt+'deg) scale('+sc+')"><img src="'+heroSrc+'" alt="">'+outfit238(S.equipped,pose)+'</div>'+
       (visualWeapon ? weaponHTML(visualWeapon, weaponColor, c.heroAttacking > 0, t, size) : '') +
       (c.heroAttacking > 0 && visualWeapon

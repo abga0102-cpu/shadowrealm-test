@@ -204,3 +204,17 @@
 .srForgeFilterModal458 .srBatch266.on{background:#d6ad66;color:#131d2b;border-color:#ffe0a2}
 .srForgeFilterModal458 .srBatch266:disabled{opacity:.55;color:#d4dfeb}
 .srForgeFilterModal458 .srBatch266:focus-visible,.forgeFilterDetails256 summary:focus-visible{outline:2px solid #ffdc72}
+
+.unit > img.arenaCompanion{
+  position:absolute;left:-32%;bottom:0;width:46%;height:46%;object-fit:contain;
+  pointer-events:none;transform-origin:center bottom;
+}
+.unit > .arenaCompanion.flying{bottom:42%}
+@media(prefers-reduced-motion:no-preference){
+  .arenaCompanion.flying{animation:companionHover 1.4s ease-in-out infinite alternate}
+  .arenaCompanion.grounded.moving{animation:companionStep .3s ease-in-out infinite alternate}
+  .arenaCompanion.striking{animation:companionAssist .28s ease-out}
+}
+@keyframes companionHover{to{transform:translateY(-9%) rotate(-3deg)}}
+@keyframes companionStep{to{transform:translateY(-6%) rotate(2deg)}}
+@keyframes companionAssist{50%{transform:translate(18%,-8%) rotate(5deg)}}
