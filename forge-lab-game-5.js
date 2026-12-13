@@ -2350,7 +2350,7 @@ const ACT = {
 
   // settings
   recoverSave: () => { if (window.__srSaveRecoveryV341) window.__srSaveRecoveryV341.open(); },
-  saveNow: () => { const ok=saveNow()===true;toast(ok?"Copie de test vérifiée en mémoire":"Sauvegarde de test non vérifiée",ok); },
+  saveNow: () => { const ok=saveNow()===true;toast(ok?(forgeLabOwnerGO215?"Sauvegarde de laboratoire vérifiée":"Copie de test vérifiée en mémoire"):"Sauvegarde de test non vérifiée",ok); },
   freshReload: () => forceFreshReload(),
   equipmentPreviewGO206: (a) => switchEquipmentPreviewGO206(a==="1"),
   inspectHeroGO207: () => {if(route!=="equipement")return;const gear=S.equipped;openModal(heroPortraitGO207(gear)+'<p class="mute small center">Aperçu statique agrandi des armures et accessoires réellement portés. Arme non représentée. Alignement encore expérimental.</p>'+btn("Fermer",{cls:"ghost",act:"closeModal"}),"Mon héros équipé");},
@@ -2366,12 +2366,12 @@ const ACT = {
     if (n && n.trim()) { update((s) => { s.playerName = n.trim().slice(0, 18); }); toast("Renommé", true); }
   },
   askReset: () => askReset(),
-  doReset: () => { closeModal(); resetGame(); nav("accueil"); toast("Progression réinitialisée", true); },
+  doReset: () => { closeModal(); if(!resetGame()){toast("Réinitialisation de test refusée",false);return;} nav("accueil"); toast("Progression de test réinitialisée", true); },
   exportSave: () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "shadowreach-save.json";
+    a.download = "shadowreach-forge-lab-save.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("Sauvegarde exportée", true);
@@ -2606,11 +2606,29 @@ render = function(){
 };
 
 /* ---------------- go ---------------- */
-boot();
-// the hero is in every fight, so his frames are worth having up front
-preloadFrames("hero");
-render();
-rafLoop();
+function launchForgeLabGO215(){
+ boot();preloadFrames("hero");render();rafLoop();
+ if(forgePendingGO209().length)showForgeResult([]);
+}
+function forgeLabStartupErrorGO215(reason){
+ saveLoadGuardV430.blocked=true;saveLoadGuardV430.reason=reason;publishSaveLoadGuardV430();
+ const box=document.createElement("div");box.setAttribute("role","alert");box.style.cssText="position:fixed;inset:0;z-index:100000;background:#101b2c;color:white;padding:28px;display:grid;align-content:center;gap:12px";
+ const title=document.createElement("h2");title.textContent="Laboratoire indisponible";
+ const msg=document.createElement("p");msg.textContent="Sauvegarde de test protégée : "+reason+". Ferme les autres onglets de test puis recharge. Aucune sauvegarde réelle modifiée.";
+ box.append(title,msg);document.body.appendChild(box);
+}
+async function startPersistentForgeLabGO215(){
+ try{
+  const owner=await ShadowreachForgeLabPersistence.open(navigator.locks,window.localStorage);
+  if(!owner.ok){forgeLabStartupErrorGO215(owner.reason);return;}
+  forgeLabOwnerGO215=owner;forgeLabRestoredGO215=owner.state;
+  if(owner.state){const defaults=defaultState("Héros");for(const k of Object.keys(defaults))if(!Object.hasOwn(owner.state,k))throw Error("missing-field:"+k);}
+  launchForgeLabGO215();
+ }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e&&e.message||e));}
+}
+if(LAB_PERSIST_GO215){
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startPersistentForgeLabGO215,{once:true});else startPersistentForgeLabGO215();
+}else launchForgeLabGO215();
 
 // ACCESSIBILITY_KEYBOARD_V20
 function isNativeKeyboardControl(el) {

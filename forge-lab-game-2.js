@@ -1,7 +1,7 @@
 /* =========================================================================
    ENGINE — port of GameContext.tsx
    ========================================================================= */
-const SAVE_KEY = "shadowreach.save.local";
+const SAVE_KEY = "shadowreach.forge-laboratory.go215.save.v1"; // Never the actual player key
 // Build id is deliberately independent from SAVE_VERSION: changing the web build
 // must never migrate or erase the player's local progression.
 const APP_BUILD = document.querySelector('meta[name="shadowreach-build"]')?.content || "2026.09.06.50";
@@ -43,7 +43,8 @@ async function checkForFreshBuild(force) {
 }
 /* GO160: never reload a playable profile if the latest save cannot be verified. */
 function persistBeforeReloadGO160(){
- if(SMOKE||saveLoadGuardV430.blocked)return false;
+ if(SMOKE){if(!forgeLabOwnerGO215||saveLoadGuardV430.blocked)return false;try{flushRewards();return saveNow()===true&&forgeJournalGO214.readVerified().ok;}catch(_){return false;}}
+ if(saveLoadGuardV430.blocked)return false;
  try{
   // Pay pending campaign rewards before the persistence check.
   if(typeof flushRewards==="function")flushRewards();
@@ -135,15 +136,19 @@ function publishSaveLoadGuardV430() {
   } catch (_) { }
 }
 
-let forgeJournalGO214=null;
+let forgeJournalGO214=null,forgeLabOwnerGO215=null,forgeLabRestoredGO215=null;
+const LAB_PERSIST_GO215 = new URLSearchParams(location.search).get("labPersist")==="1";
 function resetForgeJournalGO214(){
+ if(forgeLabOwnerGO215){forgeJournalGO214=forgeLabOwnerGO215.session;return;}
  const storage=ShadowreachForgeSession.memoryStorage();
  forgeJournalGO214=ShadowreachForgeSession.create(storage,"forge-lab-memory",null);
 }
 function forgeCheckpointGO214(state=S){
  if(!forgeJournalGO214)return {ok:false,reason:"journal-not-ready"};
  if(saveLoadGuardV430.blocked)return {ok:false,reason:"save-blocked"};
- const r=forgeJournalGO214.checkpoint(state);
+ const candidate=forgeLabOwnerGO215?Object.assign({},state,{lastSeen:Date.now()}):state;
+ const r=forgeJournalGO214.checkpoint(candidate);
+ if(r.ok&&forgeLabOwnerGO215)state.lastSeen=candidate.lastSeen;
  if(!r.ok){saveLoadGuardV430.blocked=true;saveLoadGuardV430.reason=r.reason;publishSaveLoadGuardV430();cancelForgeWorkGO211();}
  return r;
 }
@@ -168,9 +173,9 @@ function saveNow() {
 }
 function loadSave() {
   if (SMOKE) {
-    saveLoadGuardV430 = { status: "smoke", blocked: false, reason: "", error: "" };
+    saveLoadGuardV430 = { status: forgeLabOwnerGO215?"lab-persistent":"smoke", blocked: false, reason: "", error: "" };
     publishSaveLoadGuardV430();
-    return null;
+    return forgeLabRestoredGO215;
   }
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -3022,19 +3027,18 @@ function cancelForgeWorkGO211(){
 }
 function resetGame() {
   cancelForgeWorkGO211();
-  if (window.__srSaveLoadGuardV430 && typeof window.__srSaveLoadGuardV430.allowWrite === "function") {
-    window.__srSaveLoadGuardV430.allowWrite();
-  }
+  if(saveLoadGuardV430.blocked)return false;
   const fresh=ShadowreachForgeFlow.migrateLegacy(defaultState("Héros"));
-  if(!fresh.ok)throw Error(fresh.reason);
+  if(!fresh.ok)return false;
+  fresh.state.power=computePower(fresh.state);
+  const saved=forgeCheckpointGO214(fresh.state);if(!saved.ok)return false;
   S=fresh.state;
-  resetForgeJournalGO214();
   S.power = computePower(S);
   refreshDerived();
   offlineRecap = null;
-  saveNow();
   startCampaign();
   scheduleRender();
+  return true;
 }
 
 /* V504 · Exact test-time simulation. The 9 h button and the 1 day button use
@@ -3114,7 +3118,7 @@ function boot() {
   const loaded = loadSave();
   S = loaded || defaultState("Test Forge");
   const migrated=ShadowreachForgeFlow.migrateLegacy(S);if(!migrated.ok)throw Error(migrated.reason);S=migrated.state;
-  S.level=30;S.floor=20;S.recordFloor=20;S.checkpoint=20;S.minerai=10000;S.gold=10000;S.forge.level=25;S.forge.autoForge=false;
+  if(!loaded){S.level=30;S.floor=20;S.recordFloor=20;S.checkpoint=20;S.minerai=10000;S.gold=10000;S.forge.level=25;S.forge.autoForge=false;}
   resetForgeJournalGO214();
   applyDailyReset(S);
   applyOffline(S);
@@ -3168,6 +3172,10 @@ function boot() {
     if (isTimerScreen()) scheduleRender();
   }, 1000); // live countdowns without rebuilding an idle Home
   window.addEventListener("beforeunload", saveNow);
+  if(forgeLabOwnerGO215){
+    window.addEventListener("pagehide",()=>{try{flushRewards();saveNow();}finally{cancelForgeWorkGO211();saveLoadGuardV430.blocked=true;forgeLabOwnerGO215.close();}});
+    window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
+  }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) saveNow();
     else checkForFreshBuild(false);
