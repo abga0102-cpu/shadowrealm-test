@@ -748,6 +748,17 @@ function paintArenaBannerGO182(b,c,flash,colors){
 function arenaHealthPercentGO203(hp,max){
  return Number.isFinite(hp)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,hp/max*100)):0;
 }
+/* GO205: visual-only target lookup and bounded floating damage labels. */
+function nearestVisualEnemyGO205(enemies){
+ let target;
+ for(const e of enemies)if(e.alive&&(!target||e.x<target.x))target=e;
+ return target;
+}
+function damageFloatLeftGO205(x,scale,width,critical){
+ const half=40*(critical?1.16:1),center=x*scale;
+ if(!Number.isFinite(width)||width<2*half||!Number.isFinite(center))return Number.isFinite(width)?width/2-40:0;
+ return Math.max(half,Math.min(width-half,center))-40;
+}
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -834,7 +845,7 @@ function drawArena() {
   Object.keys(P.en).forEach((id) => { if (!live[id]) delete P.en[id]; });
 
   const wt = WEAPON_TYPES[D.weapon] || WEAPON_TYPES.epee;
-  const tgt = c.enemies.filter((e) => e.alive).sort((a, b) => a.x - b.x)[0];
+  const tgt = nearestVisualEnemyGO205(c.enemies);
   // the walk cycle now follows the same rule the movement does, so an archer
   // closing the gap is animated as walking rather than gliding
   const heroMoving = !!tgt && c.heroAttacking <= 0 && (tgt.x - c.heroX) > wt.range + 2;
@@ -947,7 +958,7 @@ function drawArena() {
     const lbl = f.text || (f.blocked ? "BLOCK !" : f.dodged ? "DODGE !" : f.crit ? "CRITIQUE !" : "");
     const lblCol = f.text ? f.color : f.blocked ? "#FF5A5F" : f.dodged ? "#4AA8FF" : "#FFC83D";
     const val = f.text || f.blocked || f.dodged ? "" : (f.heal ? "+" : "-") + fmt(f.val);
-    html += '<div class="float"'+(floatKey===null?'':' data-float-go183="'+esc(floatKey)+'"')+' style="left:' + (f.x * scale - 34) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
+    html += '<div class="float"'+(floatKey===null?'':' data-float-go183="'+esc(floatKey)+'"')+' style="left:' + damageFloatLeftGO205(f.x,scale,w,f.crit) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
       'width:80px;opacity:' + (1 - age) + ';transform:scale(' + (f.crit ? 1.16 : 1) + ')">' +
       (lbl ? '<span class="fLbl" style="color:' + lblCol + '">' + lbl + "</span>" : "") +
       (val ? '<span class="fVal" style="color:' + (f.heal ? "#57E07A" : f.color) +
