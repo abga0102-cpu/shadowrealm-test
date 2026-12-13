@@ -1,0 +1,6 @@
+# Décisions validées et limites — GO234
+
+- Développer simultanément DJORDAN WORLD et SHADOWREACH ; lots conséquents, simplicité mobile, tests et livraison vérifiés. Ne pas toucher Penaltys. Aucun abonnement/frais supplémentaires, merge expérimental ou changement majeur économie/progression sans accord.
+- Forge inspirée de Forge Master : suppression inventaire équipements et poussière ; recyclage/vente Or faible valeur ; équiper puis rééquiper pour comparer, vendre uniquement la pièce non portée. Stat principale supérieure par rareté au même emplacement ; secondaires aléatoires. Ne pas affaiblir le matériel existant ; portrait classique restauré (pas d'overlays mal placés). Pas de changement non autorisé des taux, prix, progression. Sanctuaire suspendu selon décision antérieure ; vérifier état actuel, ne pas réactiver de sa propre initiative.
+- Préserver application mobile installée, même origine, sauvegarde originale et copie de forge séparée ; aucun effacement, aucune migration automatique irréversible. L'utilisateur veut accéder aux mises à jour sans réinstaller. GO225 préférence de reprise explicite, pas de fusion des profils.
+- Documentation durable sur branche docs/chatgpt-continuity ; n'est pas une autorisation de modifier production. Toute autre stratégie non vérifiée reste une proposition.

@@ -241,3 +241,12 @@ A scoped Shadowreach task is not complete merely because code was written or Pag
 
 If main moves during the task, rebase/reconcile only intersecting changes and continue autonomously.
 
+
+
+## Protocole de continuité ChatGPT — GO234 (2026-12-13)
+Le point d'entrée durable est la branche `docs/chatgpt-continuity` dans chacun des deux dépôts. Lire ces fichiers depuis cette branche, puis vérifier les branches de code et services réels indiqués dans PROJECT_STATE.md. La branche documentaire n'est pas une branche de livraison, ne jamais la fusionner ou déployer automatiquement. Le code qu'elle contient à sa création est un instantané historique, pas le HEAD de travail. Lire aussi le dépôt partenaire abga0102-cpu/Djordan-site pour coordonner les GO.
+- AGENTS.md : règles ; PROJECT_STATE.md : état vérifié ; DECISIONS.md : décisions utilisateur vs propositions ; DEPLOYMENT.md : procédures et preuves ; ROADMAP.md : priorités ; KNOWN_ISSUES.md : causes et garde-fous.
+- GO = poursuivre les tâches autorisées, sur les deux projets sauf demande contraire. Analyser propriétaires du code, branches, agents, conflits, dépendances, impacts et risques. Vérifier main et PR pertinentes avant modifications ; contrôler HEAD avant publication. Pas de merge expérimental, production non autorisée, modification importante économie/progression, suppression destructive ou dépense sans accord. Pas de force-push. Ne pas modifier Penaltys.
+- Tester avant publication et ne pas affaiblir un test pour le rendre vert. Vérifier version à l'adresse réellement utilisée, distinguer commit/CI/build/livraison. Ne pas demander une actualisation mobile si compatibilité ou livraison non prouvée. Préserver sauvegardes et origine mobile. Ne pas attendre Copilot si bloqué ; ne pas dupliquer ses travaux. Privilégier les solutions gratuites existantes et respecter conditions des services.
+- Après chaque GO, même incomplet, mettre à jour les documents pertinents sur cette branche avec preuves et prochain point de reprise ; aucun secret ou donnée de sauvegarde privée. Préférer un commit documentaire groupé sans déclencher volontairement de build. Ne pas écraser le travail d'un autre agent ; si état incertain l'indiquer. Les décisions utilisateur récentes priment sur les anciennes ; propositions et essais ne valent pas approbation.
+- Rapport en français : GO, résultats des deux projets, tests réellement exécutés, commits, versions réellement accessibles, blocages, lien Djordan, autorisation ou non de forcer la MAJ mobile, suite.
