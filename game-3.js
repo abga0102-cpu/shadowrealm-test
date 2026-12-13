@@ -440,6 +440,10 @@ function skillVfxTargetsGO172(c,fx){
  const found=foes.find(e=>e.id===selected.id);
  return [found||selected];
 }
+/* GO197: each targeted effect uses its own sprite center, including mixed boss waves. */
+function skillVfxAnchorsGO197(foes,positions,scale,groundY,unitSize){
+ return foes.map(e=>({x:(positions[e.id]!=null?positions[e.id]:e.x)*scale,y:groundY-unitSize*(e.boss?1.45:1)/2}));
+}
 function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   const kind = fx.fx || "impact";
   const dur = fx.max || vfxDur(kind);
@@ -454,7 +458,8 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   // it was supposed to be hitting.
   const hx = P.hero * scale;
   const foes = skillVfxTargetsGO172(c, fx);
-  const fxs = foes.map((e) => (P.en[e.id] != null ? P.en[e.id] : e.x) * scale);
+  const anchors = skillVfxAnchorsGO197(foes,P.en,scale,groundY,uni||CHAR);
+  const fxs = anchors.map(a=>a.x);
   const cx = fxs.length ? fxs.reduce((a, b) => a + b, 0) / fxs.length : hx + 120;
   const foeSize = foes.some((e) => e.boss) ? (uni || CHAR) * 1.45 : (uni || CHAR);
   const midY = groundY - foeSize / 2;
@@ -463,9 +468,9 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
 
   if (kind === "impact") {
     // one burst per target, punching outward from nothing
-    fxs.forEach((x) => {
+    anchors.forEach(({x,y}) => {
       const execution=fx.id==="execution",d=(execution?42+p*112:30+p*86)*S;
-      h += vfxLayer("impact", x, midY, d, d, col, fade,execution?"rotate("+((p*22).toFixed(0))+"deg)":undefined);
+      h += vfxLayer("impact", x, y, d, d, col, fade,execution?"rotate("+((p*22).toFixed(0))+"deg)":undefined);
     });
   } else if (kind === "pierce") {
     // a lance driven from the hero out through the furthest target
@@ -474,9 +479,9 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
     h += vfxLayer("pierce", hx + w / 2 - 16 * S, midY, w, w * 0.34, col, fade);
   } else if (kind === "bolt") {
     // a chain from the hero to each enemy, snapping taut then fading
-    fxs.forEach((x) => {
+    anchors.forEach(({x,y}) => {
       const w = Math.abs(x - hx) + 30 * S;
-      h += vfxLayer("bolt", (hx + x) / 2, midY, w, w * 0.42, col, Math.min(1, p * 4) * fade);
+      h += vfxLayer("bolt", (hx + x) / 2, y, w, w * 0.42, col, Math.min(1, p * 4) * fade);
     });
   } else if (kind === "wave") {
     // two ground rings, the second trailing the first, flattened into perspective
@@ -511,12 +516,12 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
     h += vfxLayer(kind, hx, groundY - ht / 2 + 10 * S, w, ht, col, Math.sin(p * Math.PI) * 0.95);
   } else if (kind === "curse") {
     // a ring stamped over each target with its runes bearing down
-    fxs.forEach((x) => { const d = (44 + p * 44) * S; h += vfxLayer("curse", x, midY, d, d, col, fade); });
+    anchors.forEach(({x,y}) => { const d = (44 + p * 44) * S; h += vfxLayer("curse", x, y, d, d, col, fade); });
   } else if (kind === "poison") {
     // a cloud that swells, drifts upward and thins out
-    fxs.forEach((x) => {
+    anchors.forEach(({x,y}) => {
       const d = (46 + p * 38) * S;
-      h += vfxLayer("poison", x, midY - p * 18 * S, d, d, col, Math.sin(p * Math.PI) * 0.95);
+      h += vfxLayer("poison", x, y - p * 18 * S, d, d, col, Math.sin(p * Math.PI) * 0.95);
     });
   }
   return h;
