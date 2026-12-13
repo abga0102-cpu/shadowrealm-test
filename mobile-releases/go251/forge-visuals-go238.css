@@ -1,0 +1,161 @@
+/* Forge lab only. The five poses share the exact image viewport. */
+.srHeroPortraitGO230{position:relative;width:min(100%,220px);margin:auto;isolation:isolate;background:radial-gradient(ellipse at 60% 65%,#58ceff33,transparent 65%)}
+.srHeroPortraitGO230>img{display:block;width:100%;height:auto}
+.outfit238,.heroSkin238{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.heroSkin238>img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.strike238.forgeAnim{display:grid;place-items:center;position:relative;overflow:hidden;padding:0 0 6px;background:linear-gradient(#130f23,#411d23);border:1px solid #eea34d;color:#ffe9b7}
+.strike238 svg{display:block;width:100%;height:74px}
+.strike238 b{font-size:12px;letter-spacing:.5px}
+.strike238 i{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffbc49;transform-origin:left;animation:heat238 2s linear var(--elapsed) both}
+.mallet238{transform-origin:218px 30px;animation:hit238 .5s var(--elapsed) 4 both}
+.burst238{transform-origin:141px 41px;animation:flash238 .5s var(--elapsed) 4 both}
+.burst238 path{animation:sparks238 .5s var(--elapsed) 4 both}
+@keyframes heat238{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hit238{0%,100%{transform:rotate(21deg)}40%{transform:rotate(26deg);animation-timing-function:ease-in}60%,67%{transform:rotate(0)}78%{transform:rotate(8deg)}}
+@keyframes flash238{0%,57%,100%{opacity:0}60%{opacity:1}90%{opacity:.42}}
+@keyframes sparks238{0%,58%{stroke-dashoffset:5}100%{stroke-dashoffset:-96}}
+@media(prefers-reduced-motion:reduce){
+ .strike238 *{animation:none!important}
+ .strike238 .burst238{opacity:.25}
+}
+#app .skTile .sigil238,#app .slot .sigil238{
+ position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;margin:auto;
+ background:radial-gradient(circle at 50% 40%,var(--tone),#101729 72%);
+ border:1px solid var(--tone);border-radius:11px;box-shadow:inset 0 0 0 2px #10192c,0 0 9px color-mix(in srgb,var(--tone) 35%,transparent);
+ color:white
+}
+.sigil238:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff50;transform:rotate(45deg);border-radius:5px;pointer-events:none}
+.sigil238 svg{position:relative;filter:drop-shadow(0 1px 2px #03071b)}
+#app .skGrid .skTile{height:auto;min-height:110px;gap:3px;padding:6px 2px}
+#app .skGrid .skTile.locked{opacity:.72;filter:saturate(.72)}
+#app .skGrid .skTile .skNm{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:11px;text-align:center}
+#app .skGrid .skTile:has(.skEq){background:linear-gradient(160deg,#15454f,#0c172d);outline:1px solid #75feda}
+#app .skGrid .skTile .skEq{background:#75feda;box-shadow:0 0 6px #75feda}
+.cast238{position:absolute;height:auto;pointer-events:none;z-index:6;fill:none;stroke:currentColor;stroke-width:2.5;filter:drop-shadow(0 0 3px currentColor)}
+#app .skGrid .sigil238{width:42px;height:42px;margin:2px auto 4px}
+#app .skGrid .sigil238 .ico{filter:drop-shadow(0 2px 2px #060e20)}
+#app .skGrid .skTile .skNm{color:#f2f6ff!important}
+@media(prefers-reduced-motion:no-preference){
+ .forgeAnim .auto238,.srForgeHead266 .auto238{animation:hit238 .75s infinite;transform-origin:70% 80%;filter:drop-shadow(0 0 4px #f90)}
+}
+#homeForge.srForgePanel266 .strike238{flex:0 0 auto;min-height:84px;position:sticky;bottom:2px;z-index:3}
+
+/* GO239 — keep the two rows and the primary action inside the existing home slot. */
+#app #screen #homeForge.dock239{
+ display:flex!important;flex-direction:column!important;gap:3px!important;justify-content:center!important;
+ padding:2px 6px!important;background:linear-gradient(180deg,#142c42,#091426)!important;
+ border:1px solid #536a84!important;border-radius:12px!important
+}
+#homeForge.dock239 .dockHead239{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:start;position:relative;flex:none}
+.dockHead239 summary,.dockHead239 button,.links239 a{
+ color:#e4efff;font:bold 12px system-ui;background:#1a334e;border:1px solid #465d79;border-radius:8px;
+ display:flex;justify-content:center;align-items:center;text-decoration:none;min-height:32px;padding:0 9px;cursor:pointer
+}
+.dockHead239 summary{justify-content:space-between;color:#ffdd91;list-style:none}
+.dockHead239 summary::-webkit-details-marker{display:none}
+.settings239[open] summary span{transform:rotate(180deg)}
+#app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{display:flex!important;align-items:center;gap:4px;color:#bce9ff;font:bold 12px system-ui;min-height:32px}
+.dockHead239:has(details[open]){grid-template-columns:1fr!important}
+.dockHead239:has(details[open])>:not(details),.dock239:has(details[open])>.worn239{display:none!important}
+.tools239,.links239{display:grid;gap:5px;margin-top:5px}
+.links239{grid-template-columns:1fr 1fr}
+.links239>*{min-height:44px!important}
+#homeForge .worn239{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;flex:none}
+#homeForge .gear239{
+ display:flex;position:relative;isolation:isolate;flex-direction:column;justify-content:center;align-items:center;
+ height:44px;padding:0;min-width:0;
+ background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--metal) 52%,#152138),#0b1424 88%);
+ border:1px solid var(--metal);border-radius:9px;color:#fff;cursor:pointer;box-shadow:inset 0 1px #ffffff38
+}
+#homeForge .gear239 img{max-height:62%;max-width:70%;filter:drop-shadow(0 2px 2px #030816)}
+#homeForge .gear239[data-arg=""] img{opacity:.42}
+#homeForge .gear239 span{font:800 11px/14px system-ui;white-space:nowrap;text-shadow:0 1px 3px #000}
+#homeForge .gear239:active{transform:scale(.96)}
+#app #screen #homeForge.dock239 .srForgeActions266{margin:0!important;height:44px!important;flex:0 0 44px!important;display:flex!important}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn,#app #screen #homeForge.dock239 .srForgeActions266 .tgl{min-height:44px!important;height:44px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{display:flex!important;align-items:center;justify-content:center;gap:7px}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 b{font-size:15px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 small{font-size:12px!important}
+#homeForge.dock239 .strike238{margin:0!important;position:relative;bottom:auto}
+#app.srHomeFullArena:has(.dock239){--srForgeH:198px!important}
+/* GO251: give the lower equipment banner a visible increase on tall
+   phones; keep the two compact tiers for constrained viewports. */
+@media(min-height:651px){
+ #app.srHomeFullArena:has(.dock239){--srForgeH:222px!important}
+ #app #screen #homeForge.dock239 .gear239{height:54px}
+}
+@media(min-height:760px){
+ #app.srHomeFullArena:has(.dock239){--srForgeH:270px!important}
+ #app #screen #homeForge.dock239 .gear239{height:76px}
+}
+.srForgeChoiceGO209 .compare239{grid-template-columns:1fr}
+.compare239 .srForgeChoiceCardGO209{grid-template-columns:44px repeat(3,minmax(0,1fr));align-items:center;gap:2px 6px;padding:5px}
+.compare239 .srForgeChoiceArtGO209{grid-row:1/4;grid-column:1;min-height:42px}
+.compare239 .srForgeChoiceArtGO209 img{max-width:42px;max-height:42px}
+.compare239 .srForgeChoiceCardGO209>small{grid-column:2/4;text-align:left}
+.compare239 .srForgeChoiceCardGO209>b{grid-column:4;font-size:11px}
+.compare239 .srForgeChoiceCardGO209>span{grid-column:2/5;text-align:left;font-size:13px;font-weight:bold}
+.compare239 .kv{display:flex;flex-direction:column;font-size:11px;gap:2px;min-width:0}
+.compare239 details{grid-column:1/-1}
+.compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#113952,#0d1b32)}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{flex-direction:row!important;white-space:nowrap}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn{flex:1 1 auto!important;min-width:0!important}
+#app #screen #homeForge.dock239 .srForgeActions266 .tgl{flex:0 0 84px!important}
+#app #screen #homeForge.dock239 .srForgeMineral266{align-self:center;justify-content:center}
+#app #screen #homeForge.dock239 .settings239 summary{height:44px;box-sizing:border-box}
+#app #screen #homeForge.dock239:before,#app #screen #homeForge.dock239:after{display:none!important}
+
+#app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:5px 8px!important;width:94%!important;max-height:82px!important}
+#app.srHomeFullArena #tutorialCard .td{grid-column:2;grid-row:1/3;margin:0!important}
+#app.srHomeFullArena #tutorialCard .ts{font-size:11px!important;line-height:1.2!important;margin:0!important}
+#app.srHomeFullArena #tutorialCard .tt{font-size:12px!important;margin:0!important}
+.compare239 .srForgeChoiceCardGO209>small{font-size:11px;letter-spacing:.04em}
+.compare239 .srForgeChoiceCardGO209 .kv b{color:#fff;font-size:12px}
+#app #screen #homeForge.dock239 .filter239{min-height:44px}
+#app #screen #homeForge.dock239 .gear239[data-arg=""]{background:#12243b}
+#app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#ccd9ed}
+#app #screen #homeForge.dock239 .gear239:focus-visible{outline:2px solid #ffdc72}
+#app #screen #homeForge.dock239 .settings239[open] summary{position:sticky;top:0;z-index:5}
+@media(max-height:650px){
+ #app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{bottom:auto!important;top:104px!important}
+ #app.srHomeFullArena #tutorialCard[data-tutorial-key="combat"] .tt{display:none}
+}
+@media(max-width:370px){
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266{flex-direction:column!important;gap:0!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266>.ico{display:none!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266 b{font-size:12px!important}
+}
+
+/* GO241: compact lower comparison sheet. Keep upper arena readable, and keep
+   the existing reversible equip/sell actions reachable on short screens. */
+#app #screen #homeForge.dock239{box-sizing:border-box!important;min-height:0!important}
+#app #screen #homeForge.dock239 .dockHead239{gap:4px;grid-template-columns:minmax(0,1fr) auto auto}
+#app #screen #homeForge.dock239 .dockHead239 summary{font-size:11px;padding-inline:5px}
+#app #screen #homeForge.dock239 .gear239 img{max-height:58%;max-width:70%}
+#app #screen #homeForge.dock239 .gear239 span{font-size:10px;line-height:12px}
+#app #screen #homeForge.dock239:has(.settings239[open]){justify-content:flex-start!important;min-height:100%!important}
+#overlay:has(.srForgeChoiceGO209){
+ align-items:flex-end!important;padding:0 8px var(--srForgeSheetBottom,calc(58px + env(safe-area-inset-bottom)))!important;
+ background:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card{
+ max-width:440px!important;max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 230px)))!important;min-height:0!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead{padding:3px 8px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mt{font-size:12px!important;letter-spacing:.25px!important}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mx{width:44px!important;height:44px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mbody{padding:5px 7px!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;overflow:hidden!important;min-height:0!important}
+.srForgeChoiceGO209{display:flex!important;flex-direction:column!important;min-height:0;gap:4px!important}
+.compareBody242{display:grid;align-content:start;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.comparisonSummary241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 5px}
+.comparisonSummary241>.b{font-size:13px!important;line-height:1.2}
+.comparisonSummary241>.tiny{font-size:10px!important}
+.compare239{gap:4px!important}
+.compare239 .srForgeChoiceCardGO209>span{font-size:12px;line-height:1.15}
+.compare239 .srForgeChoiceCardGO209 .kv{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px}
+.compare239 .srForgeAffixesGO226 summary{min-height:22px;padding:1px 0}
+.decisions241{flex:0 0 auto;background:#101d31;padding:3px 0}
+.decisions241>.btn{min-height:44px!important}
+@media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:var(--srForgeSheetBottom,calc(54px + env(safe-area-inset-bottom)))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 240px)))!important}}
