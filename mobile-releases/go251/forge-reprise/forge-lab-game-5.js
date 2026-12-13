@@ -1518,10 +1518,12 @@ function render() {
       !srForgeLive546.classList.contains("srForgePanel266")));
   render.__srForgeAction546=false;
   const settingsOpen239=srForgeLive546?.querySelector(".settings239")?.open;
+  const clanDetailsOpen259=route==='clan'&&sc.querySelector('.srClanWarDetails')?.open===true;
   const nextHTML=fn();
   const retainedHome=route==='accueil'&&reconcileHomeGO141(sc,nextHTML,srForgeRefresh546);
   const retainedDirect=!retainedHome&&route!=='accueil'&&render.__srRouteGO161===route&&render.__srCombatGO161===combat&&!!combat&&reconcileDirectArenaGO161(sc,nextHTML,arenaEl);
   if(!retainedHome&&!retainedDirect)sc.innerHTML=nextHTML;
+  if(clanDetailsOpen259){const details=sc.querySelector('.srClanWarDetails');if(details)details.open=true;}
   if(route==="accueil" && panelState238){
     const mounted=sc.querySelector("#homeForge");
     if(mounted)mounted.dataset.batchState=panelState238;
