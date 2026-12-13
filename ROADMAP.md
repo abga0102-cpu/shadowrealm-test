@@ -1,3 +1,9 @@
+## GO253 — 13 décembre 2026
+
+GO254 : obtenir capture GO251 et vérifier position réelle, compte/progression. Si défaut persistant, mesurer viewport/safe-area et version des ressources avant retouche, ne pas refaire livraison aveugle. Djordan : seule étape utile restante avant livraison est exécuter npm ci, npm test, npm run build et E2E Chromium/WebKit dans checkout autorisé complet; confirmer quota Actions gratuit ou reprendre poste local connecté. Ne pas déclencher CI payante ou modifier Render pour contourner recette. Pas de nouveaux candidats sans voie de livraison.
+
+---
+
 ## GO252 — 13 décembre 2026
 
 GO253 : vérifier GO251 installé et retour visuel sur téléphone actuel (combattants, compétences, panneau bas, compte intact). Si aucun changement, investiguer viewport réel, cache et géométrie calculée avant modification additionnelle; ne pas répéter publication aveugle. Djordan : priorité à compilation et recette sur environnement complet accessible, sans frais ni candidats supplémentaires non livrables; préserver Penaltys.

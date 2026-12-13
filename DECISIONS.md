@@ -1,3 +1,9 @@
+## GO253 — 13 décembre 2026
+
+GO253 : confirmer garde-fou de sauvegarde avant actualisation intégrée; actualisation seulement conditionnelle après export si profil intact, pas de reset. Conserver GO251 en attendant retour visuel.
+
+---
+
 ## GO252 — 13 décembre 2026
 
 GO251 publié après 87 tests verts et preuve de disponibilité amont. Deux routes permanentes seulement; conserver origine, protection, trois onglets, économie et sauvegarde. Aucun reset. Choix de 270px/76px sur hauteur >=760px à vérifier sur téléphone.
