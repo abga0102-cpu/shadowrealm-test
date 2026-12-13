@@ -795,6 +795,12 @@ function skillEffectLine(def, level) {
   }
   return "—";
 }
+/* GO196: read-only estimate based on the same cooldown formula as manual/automatic casting. */
+function skillCooldownDisplayGO196(base,cut){
+ if(!Number.isFinite(base)||base<0)return null;
+ const reduction=Number.isFinite(cut)?Math.max(0,Math.min(80,cut)):0;
+ return {base,seconds:base*(1-reduction/100),reduction};
+}
 function showSkillCard(id) {
   const def = SKILL_BY_ID[id];
   if (!def) return;
@@ -808,6 +814,7 @@ function showSkillCard(id) {
   const equipped = slotIdx >= 0;
   const openSlots = skillSlotCount(S);
   const freeSlot = S.skillSlots.slice(0, openSlots).indexOf(null);
+  const cooldown=skillCooldownDisplayGO196(def.cd,D.skillCdCut);
   const fmtSkillPowerChange = (pv) => pv
     ? "Puissance " + fmt(pv.before) + " → " + fmt(pv.after) +
       " (" + (pv.delta > 0 ? "+" : "") + fmt(pv.delta) + ")"
@@ -853,7 +860,8 @@ function showSkillCard(id) {
         (sk ? skillEffectLine(def, lv) : "—") + "</b></div>" +
       (sk && !maxed ? '<div class="kv"><span class="dim">Au niveau ' + (lv + 1) + '</span><b style="color:var(--greenLit)">' +
         skillEffectLine(def, lv + 1) + "</b></div>" : "") +
-      '<div class="kv"><span class="dim">Recharge</span><b class="row gap4">' + ic("clock", 12) + def.cd + "s</b></div>" +
+      '<div class="kv"><span class="dim">Recharge de base</span><b class="row gap4">' + ic("clock", 12) + def.cd + "s</b></div>" +
+      (cooldown&&cooldown.reduction>0?'<div class="kv"><span class="dim">Avec ton équipement (estimée)</span><b style="color:var(--greenLit)">'+cooldown.seconds.toFixed(1)+' s · −'+cooldown.reduction.toFixed(1)+'%</b></div>':'') +
       '<div class="kv"><span class="dim">Bonus de rareté</span><b style="color:' + rc + '">×' +
         skillRarityMul(def).toFixed(2) + "</b></div>" +
     "</div>" +
