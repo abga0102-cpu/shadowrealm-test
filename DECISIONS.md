@@ -1,3 +1,9 @@
+## GO252 — 13 décembre 2026
+
+GO251 publié après 87 tests verts et preuve de disponibilité amont. Deux routes permanentes seulement; conserver origine, protection, trois onglets, économie et sauvegarde. Aucun reset. Choix de 270px/76px sur hauteur >=760px à vérifier sur téléphone.
+
+---
+
 ## GO251 — 13 décembre 2026
 
 Retour utilisateur GO246 sans amélioration visible. Ajuster le rendu normal et agrandir la forge sur hauteur >=760px, préserver trois onglets, progression et économie. Ne pas publier sans test navigateur réussi.

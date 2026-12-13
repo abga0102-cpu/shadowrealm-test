@@ -1,3 +1,9 @@
+## GO252 — 13 décembre 2026
+
+GO253 : vérifier GO251 installé et retour visuel sur téléphone actuel (combattants, compétences, panneau bas, compte intact). Si aucun changement, investiguer viewport réel, cache et géométrie calculée avant modification additionnelle; ne pas répéter publication aveugle. Djordan : priorité à compilation et recette sur environnement complet accessible, sans frais ni candidats supplémentaires non livrables; préserver Penaltys.
+
+---
+
 ## GO251 — 13 décembre 2026
 
 GO252 : lire résultat et logs CI 49095717755; si échec, corriger la cause sans affaiblir les seuils. Si vert, vérifier cache-busters et copie exacte immuable Pages, preuve HTTP 200/octet/MIME, puis basculer seulement les deux routes de l'adresse permanente. Vérifier rendu normal sur téléphone et compte. Djordan : compilation complète + recette 24 parcours et collection sur environnement autorisé accessible, éviter frais et nouveaux candidats non livrables.

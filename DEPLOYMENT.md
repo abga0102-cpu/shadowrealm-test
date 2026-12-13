@@ -1,3 +1,10 @@
+## GO252 — 13 décembre 2026
+
+GO252 : candidat GO251 97de86f092e152ca38323b561a9338c5a66150f3 validé CI 49095717755/job 151022154618 : 53/53 unitaires et 34/34 navigateurs (Chromium/WebKit), incluant contrôles combat normal et comparaison basse. Cache-busters game-3/CSS v251 et meta build des deux HTML vérifiés. Snapshot immuable 493 blobs exacts, arbre f870d2f3bc8470047ee48e4e8192825b8c72320f, publication chatgpt/live-test 3455d2138a8e37b2470b8c21819a1c5d70492acd; 3874 blobs préexistants intacts; quatre fichiers runtime modifiés par rapport à GO246. Pages run 49096207477 build/deploy/report success. QA publique isolée b8793b66526e3e1a205a20ba9b0bc99f1465d0c4, run 49096230879/job 151023744942 success : un 404 transitoire puis 20/20 HTTP 200, octets/MIME exacts, sauvegarde/reprise incluses.
+GO252 livraison GO251 : deux seules règles 7e4c840c-c679-4add-a989-c5d8a03d606b et 8506c5e0-9c16-4ec9-b792-d31b1f520417 mises à jour, diff vérifié sur 7 règles, version Vercel 2d4720e5-de63-435d-8b81-2fa08d9ca3d8 promue et confirmée live, aucun staging restant. Origine https://shadowreach-test-mobile-ccercle.vercel.app, protection, host exact, méthodes GET/HEAD et cache no-store conservés; retour précédent 51266b1a-8a20-46f2-bbac-1f1139869ceb préservé. Main 52c0b2cff643ef4920c16bd9caac4d92b606316f inchangée. Aucun GET final authentifié sur mobile ni validation du profil réel; pas de lien de contournement ni build Vercel manuel. Ouvrir normalement l'application et vérifier version 251, profil, équipement, progression; ne pas autoriser actualisation forcée inconditionnelle. Dernier numéro confirmé par utilisateur 246. Contrôle visuel sur vrai iPhone encore requis.
+
+---
+
 ## GO251 — 13 décembre 2026
 
 GO251 non publié. GO246 version Vercel 51266b1a-8a20-46f2-bbac-1f1139869ceb confirmée live, aucun staging; publication Pages 4850d70fc5cbafc0554f30be65ed4aa97370335e. Main 52c0b2cff643ef4920c16bd9caac4d92b606316f. Ne pas forcer une mise à jour avant validation et livraison du GO251; adresse et profil à préserver. Version mobile 246 confirmée par utilisateur, profil non testé.
