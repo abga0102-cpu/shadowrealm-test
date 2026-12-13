@@ -873,6 +873,8 @@ function drawArena() {
 
   if (!c) { if(arenaNodes.layer.innerHTML)arenaNodes.layer.innerHTML = ""; paintArenaBannerGO182(arenaNodes.banner,null,null,C); return; }
 
+  const forgeHomeScene = !!homeScreen?.querySelector('#homeForge.dock239');
+  const forgeFocusEnemy = forgeHomeScene ? (c.enemies.find(e => e.alive && e.boss) || c.enemies.find(e => e.alive)) : null;
   // ---- header: title, floor-block track, status pills (sheet §4) ----
   const label = c.ctx === "campaign" ? "Étage " + fmtInt(c.floor)
     : c.ctx === "mega" ? "Méga " + megaLevelForFloor(c.floor) + " · Boss normal " + fmtInt(c.floor) + " ×10"
@@ -889,7 +891,9 @@ function drawArena() {
   let sub;
   if (c.ctx === "campaign") {
     sub = '<span class="fPill">' + ic("swords", 10) + "Vague " + c.step + "/" + campaignWaveCount(c.floor) + "</span>" +
-      '<span class="fPill">Ennemis ' + (total - alive) + "/" + total + "</span>" +
+      (forgeHomeScene
+        ? '<button type="button" class="fPill forgeEnemyList255" data-act="forgeEnemies255" aria-label="Voir les ennemis du combat">Ennemis ' + (total - alive) + "/" + total + ' <span aria-hidden="true">⌄</span></button>'
+        : '<span class="fPill">Ennemis ' + (total - alive) + "/" + total + "</span>") +
       (c.boss ? '<span class="fPill boss">' + ic("skull", 10) + "BOSS</span>"
         : c.elite ? '<span class="fPill elite">' + ic("crown", 10) + "ÉLITE</span>" : "");
   } else if (c.ctx === "mega") {
@@ -914,8 +918,13 @@ function drawArena() {
   if (lastSub !== sub) { arenaNodes.sub.innerHTML = sub; lastSub = sub; }
   const bgUrl = 'url("' + bgFor(c.bg) + '")';
   if (arenaNodes.bg.style.backgroundImage !== bgUrl) arenaNodes.bg.style.backgroundImage = bgUrl;
-  const dKey = c.bg + "|" + (c.ctx === "campaign" ? c.floor : c.raidId || c.ctx);
-  if (lastDecor !== dKey) { arenaNodes.decor.innerHTML = decorHTML(c.bg, c.floor || 1); lastDecor = dKey; }
+  // The Home arena backdrop already includes foreground and terrain. Keep
+  // the fight on that painted ground, without a second layer of loose props.
+  const dKey = forgeHomeScene ? 'forge-home:painted-scene' : c.bg + "|" + (c.ctx === "campaign" ? c.floor : c.raidId || c.ctx);
+  if (lastDecor !== dKey) {
+    arenaNodes.decor.innerHTML = forgeHomeScene ? '' : decorHTML(c.bg, c.floor || 1);
+    lastDecor = dKey;
+  }
 
   // smoothing toward the simulation snapshot
   // V154: slightly tighter visual follow reduces the last bit of skating without exposing simulation steps.
@@ -1016,15 +1025,17 @@ function drawArena() {
       (e.hitFlash > 0 ? sparkHTML(e.hitFlash, 0.15, size, '#FFFFFF') : '') +
       '<div class="hpMini foe" style="top:-12px"><i style="width:' + hpPct + '%;background:' +
       (e.boss ? "#E5484D" : "#ff7b3f") + '"></i></div>' +
-      // every enemy is named now, because the colour is the point
-      '<div class="foeTag" style="color:' + THREAT_C[threatOf(c, e)] + '">' +
-        esc(e.name || e.type.name) + "</div>" +
-      (() => {
+      // Avoid stacked labels at melee range; all names remain in the roster.
+      (!forgeHomeScene || e === forgeFocusEnemy
+        ? '<div class="foeTag" style="color:' + THREAT_C[threatOf(c, e)] + '">' +
+          esc(e.name || e.type.name) + "</div>"
+        : '') +
+      ((!forgeHomeScene || e === forgeFocusEnemy) ? (() => {
         return abilitiesOf(e).map((a) => {
           const st = a.state ? a.state(e) : "";
           return st ? '<div class="foeAbil" style="color:' + a.c + ";border-color:" + a.c + '">' + st + "</div>" : "";
         }).join("");
-      })() +
+      })() : '') +
       '</div>';
   });
 

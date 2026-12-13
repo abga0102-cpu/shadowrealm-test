@@ -2205,12 +2205,18 @@ function capRarityForForge(rarity, forgeLevel) {
    discarded rarities are recycled the moment the Forge strikes them. A rarity
    the current Forge level cannot roll is shown greyed, because turning it off
    would change nothing today and everything the day it unlocks. */
-function showForgeFilterPicker() {
+function showForgeFilterPicker(section) {
   const lv = S.forge.level;
   const batches = [1, 3, 5, 10];
   const unlockedBatch = Math.max(1, Math.floor(typeof forgeBatch === "function" ? forgeBatch(S) : 1));
   const selectedBatch = Math.max(1, Math.floor(Number(S.forge.autoBatch) || 1));
   const discarded = typeof forgeDiscarded === "function" ? forgeDiscarded(S) : [];
+  const cost = forgeCost(lv);
+  const manualCounts = unlockedBatch > 1 ? [1, unlockedBatch] : [1];
+  const manualButtons = manualCounts.map(n => btn(
+    (n === 1 ? "Forger" : "Forger ×" + n) + " · " + ic("minerai", 10) + fmt(cost * n),
+    {cls: "blue", small: true, act: "forgeFromAuto254", arg: n, dis: Number(S.minerai || 0) < cost * n}
+  )).join("");
   const rows = orderFor("forge").map((r) => {
     const c = RARITY[r].c;
     const kept = S.forge.keep[r] !== false;
@@ -2237,9 +2243,11 @@ function showForgeFilterPicker() {
           '<span class="pill" style="color:' + (S.forge.autoForge ? "var(--greenLit)" : "var(--dim)") +
           ';border-color:' + (S.forge.autoForge ? "var(--green)" : "var(--line)") + '">' +
           (S.forge.autoForge ? "ACTIF" : "INACTIF") + "</span></div>" +
+        '<div class="srForgeFilterHint458">Forge manuelle</div>' +
+        '<div class="srForgeFilterActions458">' + manualButtons + '</div>' +
         '<div class="srForgeAutoTop458">' +
-          '<div class="tgl ' + (S.forge.autoForge ? "on" : "off") + '" data-act="autoForge"><span>' +
-            (S.forge.autoForge ? "● AUTO" : "AUTO") + "</span><i></i></div>" +
+          '<button type="button" class="tgl ' + (S.forge.autoForge ? "on" : "off") + '" data-act="forgeAutoToggle254" aria-pressed="' + String(!!S.forge.autoForge) + '"><span>' +
+            (S.forge.autoForge ? "● AUTO" : "AUTO") + "</span><i></i></button>" +
           '<div class="srForgeAutoCycle458"><span>Pièces / cycle</span><b>×' + selectedBatch + "</b></div>" +
         "</div>" +
         '<div id="srAutoBatch266" class="srAutoBatch458">' +
@@ -2248,11 +2256,11 @@ function showForgeFilterPicker() {
         "</div>" +
       "</section>" +
 
-      '<section class="srForgeFilterSection458 filter">' +
-        '<div class="srForgeFilterSectionHead458"><div><b>VENTE AUTOMATIQUE</b><small>Choisis les raretés à comparer ou vendre</small></div>' +
+      '<details class="srForgeFilterSection458 filter forgeFilterDetails256"' + (section === "filter" ? " open" : "") + '>' +
+        '<summary class="srForgeFilterSectionHead458"><div><b>Filtre des objets</b><small>Choisis les raretés à comparer ou vendre</small></div>' +
           '<span class="pill" style="color:' + (S.forge.filter ? "var(--purpleLit)" : "var(--dim)") +
           ';border-color:' + (S.forge.filter ? "var(--purple)" : "var(--line)") + '">' +
-          (S.forge.filter ? discarded.length + " recyclée" + (discarded.length > 1 ? "s" : "") : "INACTIF") + "</span></div>" +
+          (S.forge.filter ? discarded.length + " recyclée" + (discarded.length > 1 ? "s" : "") : "INACTIF") + "</span></summary>" +
         '<div class="srForgeFilterActions458">' +
           btn(ic(S.forge.filter ? "check" : "cross", 13) + (S.forge.filter ? "Filtre actif" : "Activer le filtre"),
             { cls: S.forge.filter ? "purple" : "dark", small: true, act: "forgeFilterToggle" }) +
@@ -2260,10 +2268,10 @@ function showForgeFilterPicker() {
         "</div>" +
         '<div class="srForgeFilterHint458">Les raretés marquées <b>VENDU</b> rapportent automatiquement de l’or au prix fixe.</div>' +
         '<div class="srForgeRarityGrid458">' + rows + "</div>" +
-      "</section>" +
+      "</details>" +
     "</div>" +
     '<div class="srForgeFilterFooter458">' + btn("Fermer", { cls: "ghost", small: true, act: "closeModal" }) + "</div>",
-    "Auto-Forge & filtre");
+    "Options de forge");
 }
 /* GO113: forge planning is a read-only decision tool. It uses the actual
    gated roll distribution; no RNG, inventory, economy or save mutation. */

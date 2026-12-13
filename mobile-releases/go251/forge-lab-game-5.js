@@ -2109,19 +2109,48 @@ const ACT = {
   },
   forgeCollect: () => { collectForgeUpgrade(); toast("Forge améliorée !", true); },
   autoForge: () => { toggleAutoForge(); toast("Auto-forge " + (S.forge.autoForge ? "activée" : "désactivée"), S.forge.autoForge); },
-  forgeFilter: () => showForgeFilterPicker(),
+  forgeFilter: section => showForgeFilterPicker(section),
+  forgeEnemies255: () => {
+    const current = combat;
+    if (!current) return;
+    const alive = current.enemies.filter(e => e.alive);
+    const rows = alive.map(e => {
+      const hp = Math.round(arenaHealthPercentGO203(e.hp, e.maxHP));
+      const states = abilitiesOf(e).map(a => a.state ? a.state(e) : "").filter(Boolean);
+      return '<li><b>' + esc(e.name || e.type.name) + '</b><span>' + hp +
+        ' % PV</span>' + (states.length ? '<small>' + esc(states.join(' · ')) + '</small>' : '') + '</li>';
+    }).join('');
+    openModal('<div class="forgeEnemyRoster255"><p>' + (alive.length ? 'Ennemis encore en jeu' :
+      'Aucun ennemi en jeu pour le moment.') + '</p>' + (rows ? '<ul>' + rows + '</ul>' : '') +
+      btn('Fermer',{cls:'ghost',act:'closeModal'}) + '</div>', 'Ennemis');
+  },
+  forgeAutoToggle254: () => {
+    toggleAutoForge();
+    showForgeFilterPicker();
+  },
+  forgeFromAuto254: (a) => {
+    const n = Number(a);
+    const max = Math.max(1, Math.floor(forgeBatch(S)));
+    if (n !== 1 && n !== max) return;
+    if (Number(S.minerai || 0) < forgeCost(S.forge.level) * n) {
+      toast("Minerai insuffisant");
+      return;
+    }
+    closeModal();
+    startForgeBatch(n);
+  },
   forgeFilterToggle: () => {
     toggleForgeFilter();
     toast("Filtre de Forge " + (S.forge.filter ? "activé" : "désactivé"), S.forge.filter);
-    showForgeFilterPicker();
+    showForgeFilterPicker("filter");
   },
   forgeKeep: (a) => {
     const before = S.forge.keep[a] !== false;
     toggleForgeKeep(a);
     if (before && S.forge.keep[a] !== false) toast("Il faut garder au moins une rareté");
-    showForgeFilterPicker();
+    showForgeFilterPicker("filter");
   },
-  forgeKeepAll: () => { setForgeKeepAll(true); showForgeFilterPicker(); },
+  forgeKeepAll: () => { setForgeKeepAll(true); showForgeFilterPicker("filter"); },
 
   // stats
   alloc: (a, b) => { allocStat(a, b === "max" ? S.statPoints : parseInt(b, 10)); },

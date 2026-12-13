@@ -118,6 +118,11 @@
 #app #screen #homeForge.dock239 .settings239[open] summary{position:sticky;top:0;z-index:5}
 @media(max-height:650px){
  #app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{bottom:auto!important;top:104px!important}
+ /* The combat coach must not cover the wave and enemy controls on a short phone. */
+ #app.srHomeFullArena:has(.dock239) #tutorialCard[data-tutorial-route="accueil"][data-tutorial-key="combat"]{
+  top:auto!important;
+  bottom:calc(var(--srForgeH) + var(--srSkillH) + 60px + env(safe-area-inset-bottom))!important
+ }
  #app.srHomeFullArena #tutorialCard[data-tutorial-key="combat"] .tt{display:none}
 }
 @media(max-width:370px){
@@ -159,3 +164,43 @@
 .decisions241{flex:0 0 auto;background:#101d31;padding:3px 0}
 .decisions241>.btn{min-height:44px!important}
 @media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:var(--srForgeSheetBottom,calc(54px + env(safe-area-inset-bottom)))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 240px)))!important}}
+
+/* GO255 — Reserve the battlefield for the fight. The roster retains the detail. */
+#app.srHomeFullArena:has(.dock239) #arena .unit .ushadow{
+ height:6px;border-radius:50%;background:#0008;filter:blur(1.5px)
+}
+#app.srHomeFullArena:has(.dock239) #arena .unit .foeTag{
+ padding:2px 6px;border-radius:5px;background:#111c2de8;
+ border:1px solid #d5bd8570;line-height:1.2;font-size:10px;
+}
+#app.srHomeFullArena:has(.dock239) #arena .forgeEnemyList255{
+ pointer-events:auto;min-height:28px;cursor:pointer;font:800 12px/1.1 system-ui;color:#f5e8ca;
+ border:1px solid #d5bd8590;white-space:nowrap;touch-action:manipulation;
+}
+.forgeEnemyList255:focus-visible{outline:2px solid #ffdc72;outline-offset:2px}
+.forgeEnemyRoster255{color:#e8effb;display:grid;gap:12px}
+.forgeEnemyRoster255 p{margin:0;color:#d4dfef}
+.forgeEnemyRoster255 ul{display:grid;gap:7px;list-style:none;padding:0;margin:0}
+.forgeEnemyRoster255 li{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px;
+ border:1px solid #47617d;border-radius:9px;background:#14263c;
+}
+.forgeEnemyRoster255 li small{grid-column:1/-1;color:#e3c88f}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn{
+ letter-spacing:.02em;box-shadow:inset 0 1px #ffffff42;outline-offset:2px
+}
+/* GO256 — Manual controls first, rarity details only on request. */
+#app:has(.srForgeFilterModal458)>#srSystemInfoBtn{visibility:hidden!important}
+.forgeFilterDetails256 summary{cursor:pointer;min-height:44px;list-style:none}
+.forgeFilterDetails256 summary::-webkit-details-marker{display:none}
+.forgeFilterDetails256 summary::after{content:"⌄";font-size:17px;color:#e3c88f}
+.forgeFilterDetails256[open] summary::after{content:"⌃"}
+.forgeFilterDetails256[open] summary{margin-bottom:8px}
+.srForgeFilterModal458 .srBatchBtns266{display:flex;flex-wrap:wrap;gap:6px}
+.srForgeFilterModal458 .srBatch266{
+ min-width:42px;min-height:42px;padding:4px 7px;border-radius:8px;
+ border:1px solid #6c849d;background:#233a53;color:#f8edda;font:700 12px system-ui
+}
+.srForgeFilterModal458 .srBatch266.on{background:#d6ad66;color:#131d2b;border-color:#ffe0a2}
+.srForgeFilterModal458 .srBatch266:disabled{opacity:.55;color:#d4dfeb}
+.srForgeFilterModal458 .srBatch266:focus-visible,.forgeFilterDetails256 summary:focus-visible{outline:2px solid #ffdc72}

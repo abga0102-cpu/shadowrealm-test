@@ -1159,3 +1159,53 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 .srHeroPortraitGO207{position:relative;isolation:isolate;width:min(100%,240px);aspect-ratio:1;margin:10px auto;background:radial-gradient(ellipse at 50% 70%,#273957,#0a1427 70%);border:1px solid #53688b;border-radius:12px;overflow:hidden}
 .srHeroPortraitPlaneGO207{position:absolute;inset:0;pointer-events:none}
 .srHeroPortraitBaseGO207{position:absolute;inset:0;width:100%;height:100%;z-index:4;object-fit:contain}
+
+/* GO254: progressive disclosure for the Forge Lab progression screens. */
+.srProg254 { padding-block-end: 16px; }
+.srProg254 h2,.srProg254 h3,.srProg254 p { margin: 0; }
+.srProg254 h2 { font-size: 17px; line-height: 1.25; color: #fbf5e6; }
+.srProg254 h3 { font-size: 15px; line-height: 1.3; color: #fbf5e6; }
+.srProg254 h2 .pill { font: 800 12px system-ui; vertical-align: middle; }
+.srProg254 .srProgHero254,.srProg254 .srProgBlock254.card { padding: 12px; }
+.srProg254 .srProgHero254 { border-color: #9c7d52; background: radial-gradient(ellipse at 98% 0%, #353359, transparent 70%), linear-gradient(150deg,#1c2941,#0e1728); }
+.srProg254.srMount254 .srProgHero254 { background: radial-gradient(ellipse at 98% 0%, #4b3b2c, transparent 70%), linear-gradient(150deg,#1c2941,#0e1728); }
+.srProg254 .srProgHead254 { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.srProg254 .srProgHead254>div { min-width:0; }
+.srProg254 .srProgHead254>.btn { width:auto; flex:none; }
+.srProg254 .srProgKicker254 { margin-bottom:4px; font-size:11px; color:#e7c68b; font-weight:800; letter-spacing:.04em; }
+.srProg254 .srProgHint254 { color:#b9c9de; font-size:13px; line-height:1.45; }
+.srProg254 .srProgBlock254,.srProg254 .srProgDetails254 { margin-top:10px; }
+.srProg254 .srProgBlock254 h2,.srProg254 .srProgHero254 .srProgHead254,.srProg254 .srSkillSlots254 { margin-bottom:8px; }
+.srProg254 .btn,.srProg254 summary { min-height:44px; }
+.srProg254 button,.srProg254 summary { touch-action:manipulation; }
+.srProg254 button:focus-visible,.srProg254 summary:focus-visible { outline:2px solid #ffd188; outline-offset:2px; }
+.srProg254 .srSkillSlots254 { display:flex; flex-wrap:wrap; }
+.srProg254 .srSkillSlots254 .slot { width:48px; height:48px; color:#e8e1ff; flex:none; cursor:pointer; }
+.srProg254 .seg { display:flex; gap:5px; flex-wrap:wrap; overflow:visible; height:auto; }
+.srProg254 .seg>button { flex:1 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; min-height:44px; padding:4px 8px; border:1px solid #526481; border-radius:8px; color:#d5e0ef; background:#142138; font:700 12px system-ui; }
+.srProg254 .seg>button.on { color:#f7ecff; background:#3a2b60; border-color:#be9bed; }
+.srProg254 .seg>button b { color:#c0b9d6; font-size:10px; }
+.srProg254 .skTile { color:#f3eeff; cursor:pointer; }
+.srProg254 .srSkillCollectionGO158 .skTile .skNm { font-size:12px; line-height:1.2; }
+.srProg254 .srSkillCollectionGO158 .skTile.locked { opacity:.9; }
+.srProg254 .srSkillCollectionGO158 .skTile.locked .skNm { color:#c1cde0!important; }
+.srProg254 .srProgDetails254 { box-sizing:border-box; border:1px solid #435574; border-radius:9px; background:#101c2d; color:#e6edf9; }
+.srProg254 .srProgDetails254>summary { display:flex; align-items:center; gap:8px; justify-content:space-between; box-sizing:border-box; padding:6px 9px; cursor:pointer; font:750 13px system-ui; list-style:none; }
+.srProg254 .srProgDetails254>summary::-webkit-details-marker { display:none; }
+.srProg254 .srProgDetails254>summary::after { content:'+'; color:#e7c68b; font:700 19px system-ui; }
+.srProg254 .srProgDetails254[open]>summary::after { content:'−'; }
+.srProg254 .srProgDetailsBody254 { padding:0 9px 9px; overflow-wrap:anywhere; }
+.srProg254 .srProgDetailsBody254 p { margin:5px 0; }
+.srProg254 .srProgDetails254:not([open]) .srProgDetailsBody254 { display:none; }
+.srProg254 .srMountCard254 { padding:10px; margin-top:8px; }
+.srProg254 .srMountCard254.active { border-color:#f1c778; }
+.srProg254 .srMountCardTop254 { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; }
+.srProg254 .srMountCardTop254 p { font-size:13px; color:#f3d9a7; margin-top:4px; }
+.srProg254 .srMountCardTop254>img { max-width:76px; filter:drop-shadow(0 3px 4px #000b); }
+.srProg254 .srMountCardTop254>.pill { align-self:start; white-space:normal; text-align:center; }
+.srProg254 .srMountCta254 { display:flex; gap:6px; margin-top:7px; }
+@media(max-width:355px) {
+ .srProg254 .srMountCardTop254 { grid-template-columns:58px minmax(0,1fr); }
+ .srProg254 .srMountCardTop254>img { max-width:58px; }
+ .srProg254 .srMountCardTop254>.pill { grid-column:2; justify-self:start; }
+}
