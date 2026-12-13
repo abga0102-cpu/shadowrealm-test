@@ -113,11 +113,22 @@ function getEquipBodyHTML(equipped) {
   return cachedEquipBody;
 }
 
+/* GO202: reuse decoded equipment planes until their actual markup changes.
+   Pose transforms remain per-frame; loadout art and its layering remain unchanged. */
+function makeEquipmentPlaneReaderGO202(parse=JSON.parse){
+  let previous=null,body=null;
+  return raw=>{
+    if(!raw){previous=null;body=null;return null;}
+    if(raw!==previous){const decoded=parse(raw);previous=raw;body=decoded;}
+    return body;
+  };
+}
+const readEquipmentPlanesGO202=makeEquipmentPlaneReaderGO202();
 function heroEquipmentLayersHTML(equipped, tilt, sc) {
   if (!HERO_EQUIP_V410_ENABLED) return "";
   const raw = getEquipBodyHTML(equipped);
-  if (!raw) return "";
-  const body = JSON.parse(raw);
+  const body = readEquipmentPlanesGO202(raw);
+  if (!body) return "";
   if (!body.back && !body.front && !body.legs) return "";
   const tf = "rotate(" + tilt + "deg) scale(" + sc + ")";
   /* Legs render before the front torso plane at the same stack level so
