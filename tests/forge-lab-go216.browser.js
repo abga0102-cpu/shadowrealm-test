@@ -43,24 +43,33 @@ test('corrupt laboratory save refuses startup and preserves exact bytes',async({
  expect(await page.evaluate(key=>localStorage.getItem(key),playerKey)).toBe(sentinel);
 });
 
-test('retired infusion never loads and replacing gear credits the old piece once',async({page})=>{
+test('retired infusion never loads and reversible swaps persist until explicit sale',async({page})=>{
  const requested=[];page.on('request',r=>requested.push(r.url()));
  await page.goto('/forge-lab.html?labPersist=1');await ready(page);
  await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('familiars-scroll-natural-v246.js')));
  expect(requested.some(s=>s.includes('equipment-recycle-infusion-v239.js'))).toBe(false);
  const setup=await page.evaluate(()=>{
   S.forge.autoForge=false;S.forge.filter=false;
+  for(const slot of ShadowreachForgeFlow.SLOT_LIST)if(!S.equipped[slot])S.equipped[slot]=makeItem(slot,'RARE',S.forge.level);
   const out=forgeSummon(1);if(!out.length)throw Error('no forge result');
   const first=forgePendingGO209()[0];const seq=S.forgeFlowGO208.sequence;
   const before=S.gold;const worn=S.equipped[first.slot]||null;
-  const price=worn?ShadowreachForgeFlow.salePrice(worn):0;
+  const price=ShadowreachForgeFlow.salePrice(first);
   showForgeResult([]);
-  return {id:first.id,slot:first.slot,seq,before,price};
+  return {id:first.id,slot:first.slot,seq,before,price,wornId:worn.id};
  });
  await expect(page.locator('[data-act="forgeEquipGO209"]').first()).toBeVisible();
  await page.locator('[data-act="forgeEquipGO209"]').first().click();
  const saved=await page.evaluate(({id,seq})=>({state:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),duplicate:forgeResolveGO209(id,'equip',seq).ok}),setup);
- expect(saved.duplicate).toBe(false);expect(saved.state.equipped[setup.slot].id).toBe(setup.id);expect(saved.state.gold).toBe(setup.before+setup.price);expect(saved.state.inventory).toEqual([]);expect(saved.state.poussiere).toBe(0);
+ expect(saved.duplicate).toBe(false);expect(saved.state.equipped[setup.slot].id).toBe(setup.id);expect(saved.state.gold).toBe(setup.before);expect(saved.state.forgeFlowGO208.pending[0].id).toBe(setup.wornId);expect(saved.state.inventory).toEqual([]);expect(saved.state.poussiere).toBe(0);
+ await page.reload();await ready(page);
+ await page.locator('[data-act="forgeEquipGO209"]').first().click();
+ await expect(page.locator('[data-act="forgeSellGO209"]').first()).toBeVisible();
+ const restored=await page.evaluate(()=>({id:forgePendingGO209()[0].id,gold:S.gold}));
+ expect(restored.id).toBe(setup.id);expect(restored.gold).toBe(setup.before);
+ await page.locator('[data-act="forgeSellGO209"]').first().click();
+ const final=await page.evaluate(()=>JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')));
+ expect(final.equipped[setup.slot].id).toBe(setup.wornId);expect(final.gold).toBe(setup.before+setup.price);expect(final.forgeFlowGO208.pending).toEqual([]);
 });
 
 test('legacy file import preserves source bytes, equipment and progression before any restart',async({page,context})=>{

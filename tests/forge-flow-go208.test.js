@@ -29,18 +29,21 @@ test("manual and automatic filtered batches use the same fixed sale value, with 
  const direct=api.stageDrops(s,[drops[0]]);const sold=api.resolveDrop(direct.state,"a","sell",direct.state.forgeFlowGO208.sequence);assert.equal(sold.state.gold,r.state.gold);assert.equal(sold.state.poussiere,0);
  const all=api.stageDrops(s,drops,()=>false);assert.equal(all.pending,0);assert.equal(all.credited,267);assert.equal(all.state.gold,1267);
 });
-test("equip sells the previous piece exactly once; sell keeps current gear; repeated clicks fail",()=>{
+test("equip swaps reversibly, sell settles once, empty slot equips directly and stale clicks fail",()=>{
  let s=api.stageDrops(migrated(),[item("new","armure","DIVIN"),item("new2","arme","MYTHIQUE")]).state;
  const seq=s.forgeFlowGO208.sequence;
  assert.equal(api.resolveDrop(s,"new2","sell",seq).reason,"stale-decision");
  assert.equal(api.resolveDrop(s,"new","keep",seq).reason,"invalid-action");
  const r=api.resolveDrop(s,"new","equip",seq);
- assert.equal(r.ok,true);assert.equal(r.credited,20);assert.equal(r.soldId,"old");assert.equal(r.state.gold,1020);assert.equal(r.state.equipped.armure.id,"new");assert.equal(r.state.equipped.armure.upgradeLevel,9);
+ assert.equal(r.ok,true);assert.equal(r.credited,0);assert.equal(r.soldId,null);assert.equal(r.swappedId,"old");assert.equal(r.state.gold,1000);assert.equal(r.state.equipped.armure.id,"new");assert.deepEqual(r.state.forgeFlowGO208.pending.map(i=>i.id),["old","new2"]);
  assert.equal(api.resolveDrop(r.state,"new","equip",seq).reason,"stale-decision");
  const resumed=api.migrateLegacy(JSON.parse(JSON.stringify(r.state)));assert.equal(resumed.changed,false);assert.deepEqual(resumed.state,r.state);
- const r2=api.resolveDrop(resumed.state,"new2","equip",resumed.state.forgeFlowGO208.sequence);assert.equal(r2.credited,0);assert.equal(r2.state.equipped.arme.id,"new2");assert.equal(r2.pending,0);
+ const back=api.resolveDrop(resumed.state,"old","equip",resumed.state.forgeFlowGO208.sequence);assert.deepEqual(back.state.equipped.armure,old);assert.equal(back.state.gold,1000);assert.equal(back.state.forgeFlowGO208.pending[0].id,"new");
+ const sale=api.resolveDrop(back.state,"new","sell",back.state.forgeFlowGO208.sequence);assert.equal(sale.credited,250);assert.equal(sale.state.gold,1250);assert.deepEqual(sale.state.equipped.armure,old);
+ assert.equal(api.resolveDrop(sale.state,"new","sell",back.state.forgeFlowGO208.sequence).reason,"stale-decision");
+ const r2=api.resolveDrop(sale.state,"new2","equip",sale.state.forgeFlowGO208.sequence);assert.equal(r2.credited,0);assert.equal(r2.state.equipped.arme.id,"new2");assert.equal(r2.pending,0);
  const r3=api.stageDrops(r2.state,[item("last","armure","INFERNAL")]);const r4=api.resolveDrop(r3.state,"last","sell",r3.state.forgeFlowGO208.sequence);
- assert.equal(r4.credited,125);assert.equal(r4.state.equipped.armure.id,"new");assert.equal(r4.state.gold,1145);assert.equal(r4.state.poussiere,0);assert.deepEqual(r4.state.inventory,[]);
+ assert.equal(r4.credited,125);assert.deepEqual(r4.state.equipped.armure,old);assert.equal(r4.state.gold,1375);assert.equal(r4.state.poussiere,0);assert.deepEqual(r4.state.inventory,[]);
 });
 test("reject malformed drops, duplicates including worn IDs, unknown slot, overflow and filter errors",()=>{
  const s=migrated(),before=JSON.stringify(s);
@@ -68,9 +71,10 @@ test("long deterministic sequence conserves worn equipment and credits each disp
   const drops=Array.from({length:5},(_,i)=>item("batch"+batch+"-"+i,api.SLOT_LIST[(batch+i)%8],rarities[(batch+i)%rarities.length]));
   const r=api.stageDrops(s,drops,it=>it.rarity!=="COMMUN");assert.equal(r.ok,true);
   expected+=drops.filter(it=>it.rarity==="COMMUN").reduce((n,it)=>n+api.salePrice(it),0);s=r.state;
+  let stepNo=0;
   while(s.forgeFlowGO208.pending.length){
-   const head=s.forgeFlowGO208.pending[0],action=(batch+s.forgeFlowGO208.pending.length)%2?"equip":"sell";
-   const sold=action==="equip"?s.equipped[head.slot]:head;expected+=sold?api.salePrice(sold):0;
+   const head=s.forgeFlowGO208.pending[0],action=(batch+stepNo++)%2?"equip":"sell";
+   const sold=action==="sell"?head:null;expected+=sold?api.salePrice(sold):0;
    const step=api.resolveDrop(s,head.id,action,s.forgeFlowGO208.sequence);assert.equal(step.ok,true);
    s=JSON.parse(JSON.stringify(step.state));assert.equal(s.gold,expected);assert.equal(s.poussiere,0);assert.equal(s.inventory.length,0);assert.equal(api.inspect(s,true),null);
   }

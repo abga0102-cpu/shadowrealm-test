@@ -91,13 +91,18 @@
   if(!head||head.id!==id||sequence!==flow.sequence)return reject("stale-decision");
   if(action!=="equip"&&action!=="sell")return reject("invalid-action");
   const next=clone(state),item=next.forgeFlowGO208.pending.shift();
-  const sold=action==="equip"?next.equipped[item.slot]||null:item;
+  // Equipping swaps the two pieces. Only an explicit sale disposes of a piece.
+  const replaced=action==="equip"?next.equipped[item.slot]||null:null;
+  const sold=action==="sell"?item:null;
   const credited=sold?salePrice(sold):0;
   if(!addGold(next,credited))return reject("gold-overflow");
-  if(action==="equip")next.equipped[item.slot]=item;
+  if(action==="equip"){
+   next.equipped[item.slot]=item;
+   if(replaced)next.forgeFlowGO208.pending.unshift(replaced);
+  }
   if(!nonnegative(next.forgeFlowGO208.sequence+1))return reject("sequence-overflow");
   next.forgeFlowGO208.sequence++;
-  return accept(next,{credited,soldId:sold?sold.id:null,equippedId:action==="equip"?item.id:null,pending:next.forgeFlowGO208.pending.length});
+  return accept(next,{credited,soldId:sold?sold.id:null,equippedId:action==="equip"?item.id:null,swappedId:replaced?replaced.id:null,pending:next.forgeFlowGO208.pending.length});
  }
  // A caller must stop further writes on uncertain storage; never retry a decision blindly.
  // expectedRaw comes from the same save key immediately before the caller prepares a candidate.
