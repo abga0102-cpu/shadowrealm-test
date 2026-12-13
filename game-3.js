@@ -665,7 +665,15 @@ function reconcileArenaGO141(layer,html){
   // GO199: keep the effect layer and its flat sprite masks when the structure matches.
   // Changed effect structures take the original fresh-node path.
   const currentVfx=old.find(n=>n.hasAttribute("data-skill-vfx-go199"));
+  const projectiles=new Map(old.filter(n=>n.hasAttribute("data-projectile-go203")).map(n=>[n.getAttribute("data-projectile-go203"),n]));
   const next=Array.from(template.content.children).map(fresh=>{
+    if(fresh.hasAttribute("data-projectile-go203")){
+      const key=fresh.getAttribute("data-projectile-go203"),live=projectiles.get(key);
+      projectiles.delete(key);
+      // Preserve same-art images; changed projectile artwork uses a fresh node.
+      if(live&&live.children.length===fresh.children.length&&Array.from(live.children).every((n,i)=>n.getAttribute("src")===fresh.children[i].getAttribute("src")))return patchArenaEffectGO183(live,fresh);
+      return fresh;
+    }
     if(fresh.hasAttribute("data-skill-vfx-go199"))return patchArenaEffectGO183(currentVfx,fresh);
     if(fresh.hasAttribute("data-float-go183")){
       const key=fresh.getAttribute("data-float-go183"),live=floats.get(key);
@@ -736,6 +744,10 @@ function paintArenaBannerGO182(b,c,flash,colors){
   }catch(_){/* The readable static banner is the fallback. */}
 }
 
+/* GO203: bound visual health percentages without touching combat HP. */
+function arenaHealthPercentGO203(hp,max){
+ return Number.isFinite(hp)&&Number.isFinite(max)&&max>0?Math.max(0,Math.min(100,hp/max*100)):0;
+}
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -840,12 +852,13 @@ function drawArena() {
   // projectiles
   c.projs.forEach((p) => {
     const pa = ASSETS["proj_" + (p.kind || "arrow")];
+    const key=p.id==null?"":' data-projectile-go203="'+esc(String(p.id))+'"';
     html += pa
-      ? '<div class="proj" style="left:' + (p.x * scale - 11) + "px;top:" + (groundY - 30 * vs) +
+      ? '<div class="proj"'+key+' style="left:' + (p.x * scale - 11) + "px;top:" + (groundY - 30 * vs) +
         'px;width:22px;height:10px;background:none;box-shadow:none"><img src="' + pa +
         '" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px ' +
         p.color + ')"></div>'
-      : '<div class="proj" style="left:' + (p.x * scale - 5) + "px;top:" + (groundY - 26 * vs) + "px;" +
+      : '<div class="proj"'+key+' style="left:' + (p.x * scale - 5) + "px;top:" + (groundY - 26 * vs) + "px;" +
         "background:" + p.color + ";box-shadow:0 0 7px " + p.color + '"></div>';
   });
 
@@ -863,7 +876,7 @@ function drawArena() {
     const knock = c.heroHit > 0 ? -Math.min(5, c.heroHit * 16) : 0;
     const sc = 1;   // the hero holds one size: no breathing, no attack punch
     const auraPulse = 1 + Math.sin(t * 0.006) * 0.06;
-    const hpPct = Math.max(0, (c.heroHP / c.heroMaxHP) * 100);
+    const hpPct = arenaHealthPercentGO203(c.heroHP,c.heroMaxHP);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
 
     html += '<div class="unit" data-fighter-go141="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
@@ -898,7 +911,7 @@ function drawArena() {
     const enemyAttackP = e.attacking > 0 ? Math.max(0, Math.min(1, 1 - e.attacking / ATTACK_WINDOW)) : 0;
     const lunge = (e.attacking > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? e.recoil * 44 : 0);
     const knock = e.hitFlash > 0 ? Math.min(5, e.hitFlash * 18) : 0;
-    const hpPct = Math.max(0, (e.hp / e.maxHP) * 100);
+    const hpPct = arenaHealthPercentGO203(e.hp,e.maxHP);
     html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
