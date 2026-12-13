@@ -1,3 +1,9 @@
+## GO242 — bilan final, 13 décembre 2026
+
+GO242 livraison achevée : candidat e413df76e3dddbe3036197dc88cbeea2003d1092, CI 49088046507/job 150998002788 success, 53/53 unitaires + 32/32 navigateurs (Chromium/WebKit), 85 réussis. Publication chatgpt/live-test 10ad99d0f2fb7672a89df703e30d1bba161c6667, snapshot f3d6b727bee0d0915dbeefe9dbe367e6b3ab6647 (493 blobs exacts, anciens blobs intacts), Pages 49088431725/job 150999252287 succès SHA exact. QA publique isolée 3f4b65e8ede43da6f665b5135cacf041860c58f2 run 49088463475/job 150999298456 : 20 HTTP 200, octets/MIME exacts, 8 fichiers modifiés et modules de sauvegarde/reprise vérifiés. Deux routes permanentes seules GO239→GO242 promues, live confirmé 34386147-6b50-4427-84dd-db01228f4f3e sans staging, cache no-store, protection/origine inchangées. GO239 rollback 7bc9894b-a9d5-4008-b381-1a08c2a2cf71 conservé. Aucun GET authentifié final possible sans partage temporaire; numéro sur téléphone non confirmé. Ouvrir normalement l'application et vérifier GO242, profil, équipements, progression; ne pas autoriser MAJ forcée tant que livraison à cette adresse et sécurité du profil ne sont pas confirmées. Aucun nouveau build Vercel manuel, pas de réinstallation. Djordan GO240 b90a0f0 Render live, GO242 tests seuls 4763be7, syntaxe corrigée, E2E complet non exécuté.
+
+---
+
 ## GO242 — 13 décembre 2026
 
 Échec GO241 : assertion de limites stage/viewport sur deux moteurs. Le CSS pourcentage pouvait couvrir la progression à petite hauteur; correction mesurée GO242, fixture isolée positive, gate complète pas encore terminée. Ne pas assimiler fixture à recette réelle. Aucun accès authentifié final sans création de lien partageable par outils disponibles; respecter refus de ce mécanisme. Aucun changement d'origine ni reset de sauvegarde.

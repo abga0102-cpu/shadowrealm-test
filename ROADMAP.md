@@ -1,3 +1,9 @@
+## GO242 — bilan final, 13 décembre 2026
+
+GO243 : vérifier rendu GO242 sur téléphone, numéro, profil et équipements; pas de nouveau déploiement sans défaut constaté. Poursuivre la simplicité mobile et les tests Djordan 24 parcours FR/EN, hors Penaltys. Ne pas refaire la livraison GO242 déjà effectuée.
+
+---
+
 ## GO242 — 13 décembre 2026
 
 GO243 : vérifier CI 49088046507/job 150998002788; si succès, publier candidat e413df7 exact sous mobile-releases/go242 via circuit GO240, vérifier amont puis route permanente sans toucher la protection. Si échec, corriger la cause avec rectangles diagnostiques, ne pas affaiblir les tests. Confirmer retour utilisateur, conserver origine et profil. Djordan : E2E corrigé, exécuter sur environnement autorisé.
