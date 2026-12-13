@@ -1,0 +1,2 @@
+# GO217
+The GO216 browser gate passed (28 unit tests and four Playwright cases). Its network logs exposed the V239 dynamic loader, which would reintroduce retired infusion actions and catalyst rewards. The laboratory now loads the same familiar modules in order without V239. The live original loader remains unchanged. Added a real UI equip/replay guard and retired-network-request check on both browser projects. No player profile or live hosting changed. The new browser cases must pass before promotion.

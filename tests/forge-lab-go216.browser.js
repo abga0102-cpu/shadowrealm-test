@@ -42,3 +42,23 @@ test('corrupt laboratory save refuses startup and preserves exact bytes',async({
  expect(await page.evaluate(key=>localStorage.getItem(key),labKey)).toBe('invalid-lab-json');
  expect(await page.evaluate(key=>localStorage.getItem(key),playerKey)).toBe(sentinel);
 });
+
+test('retired infusion never loads and replacing gear credits the old piece once',async({page})=>{
+ const requested=[];page.on('request',r=>requested.push(r.url()));
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('familiars-scroll-natural-v246.js')));
+ expect(requested.some(s=>s.includes('equipment-recycle-infusion-v239.js'))).toBe(false);
+ const setup=await page.evaluate(()=>{
+  S.forge.autoForge=false;S.forge.filter=false;
+  const out=forgeSummon(1);if(!out.length)throw Error('no forge result');
+  const first=forgePendingGO209()[0];const seq=S.forgeFlowGO208.sequence;
+  const before=S.gold;const worn=S.equipped[first.slot]||null;
+  const price=worn?ShadowreachForgeFlow.salePrice(worn):0;
+  showForgeResult([]);
+  return {id:first.id,slot:first.slot,seq,before,price};
+ });
+ await expect(page.locator('[data-act="forgeEquipGO209"]').first()).toBeVisible();
+ await page.locator('[data-act="forgeEquipGO209"]').first().click();
+ const saved=await page.evaluate(({id,seq})=>({state:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),duplicate:forgeResolveGO209(id,'equip',seq).ok}),setup);
+ expect(saved.duplicate).toBe(false);expect(saved.state.equipped[setup.slot].id).toBe(setup.id);expect(saved.state.gold).toBe(setup.before+setup.price);expect(saved.state.inventory).toEqual([]);expect(saved.state.poussiere).toBe(0);
+});
