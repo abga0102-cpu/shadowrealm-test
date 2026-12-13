@@ -162,3 +162,18 @@ test('GO225 explicit resume preference survives classic entry and can be turned 
  expect(await page.evaluate(()=>localStorage.getItem('shadowreach.forge-laboratory.go225.resume.v1'))).toBeNull();
  const saved=(await context.storageState()).origins.flatMap(o=>o.localStorage);expect(saved.find(x=>x.name==='shadowreach.forge-laboratory.go222.cutover.v1.original')?.value).toBe(raw);
 });
+
+test('GO226 verified force refresh preserves pending gear and original profile',async({page})=>{
+ await page.goto('/forge-lab.html');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Refresh fixture');s.migrations={campaign800V322:true};s.level=37;s.floor=21;s.recordFloor=25;s.checkpoint=20;s.gold=12345;s.minerai=987;s.forge.level=27;s.poussiere=321;s.power=computePower(s);return JSON.stringify(s);});
+ await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:playerKey,raw});
+ await page.goto('/forge-lab.html?labCutover=1');await page.getByRole('button',{name:'Lire une copie du profil de cette adresse'}).click();await page.getByRole('button',{name:'Convertir la copie de test'}).click();await ready(page);
+ const pending=await page.evaluate(()=>{S.forge.autoForge=false;S.forge.filter=false;forgeSummon(1);return forgePendingGO209()[0]?.id;});
+ expect(pending).toBeTruthy();
+ const refresh=page.waitForNavigation();await page.evaluate(()=>forceFreshReload());await refresh;await ready(page);
+ expect(await page.evaluate(()=>forgePendingGO209()[0]?.id)).toBe(pending);expect(await page.evaluate(()=>ShadowreachForgeScopeGO223.readOriginal())).toBe(raw);
+ expect(await page.evaluate(()=>new URL(location.href).searchParams.get('labCutover'))).toBe('1');
+ const observed=[];await page.route('**/*__sr_probe=*',async r=>{observed.push(r.request().url());await r.fulfill({status:200,contentType:'text/html',body:'<meta name="shadowreach-build" content="2026.12.13.go226-forge-lab">'})});
+ await page.evaluate(()=>checkForFreshBuild(true));expect(observed.length).toBeGreaterThan(0);
+ expect(await page.evaluate(()=>S.playerName)).toBe('Refresh fixture');
+});

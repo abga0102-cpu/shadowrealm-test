@@ -21,7 +21,7 @@ function cacheBustedGameURL(build) {
   return u.toString();
 }
 async function checkForFreshBuild(force) {
-  if (SMOKE || freshnessCheckBusy) return false;
+  if (!forgeLabOwnerGO215 || saveLoadGuardV430.blocked || freshnessCheckBusy) return false;
   const now = Date.now();
   if (!force && now - lastFreshnessCheck < 15000) return false;
   lastFreshnessCheck = now; freshnessCheckBusy = true;
@@ -31,7 +31,7 @@ async function checkForFreshBuild(force) {
     const res = await fetch(probe.toString(), { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
     if (!res.ok) return false;
     const remote = remoteBuildFromHTML(await res.text());
-    if (remote && remote !== APP_BUILD) {
+    if (remote && remote !== APP_BUILD && /^2026\.\d{2}\.\d{2}\.go\d+-forge-lab$/.test(remote)) {
       if(!persistBeforeReloadGO160())return false;
       location.replace(cacheBustedGameURL(remote));
       return true;
@@ -3181,7 +3181,7 @@ function boot() {
     window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) saveNow();
+    if (document.hidden) { if(forgeLabOwnerGO215)flushRewards();saveNow(); }
     else checkForFreshBuild(false);
   });
   // Home-screen shortcuts / standalone WebViews can keep an old document alive
