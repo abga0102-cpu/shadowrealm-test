@@ -7,9 +7,9 @@ test("GO210 isolated sources compile and retire legacy reward paths",()=>{
  assert.doesNotMatch(g1,/effect:\s*"dust"|refund\.poussiere/);assert.doesNotMatch(g3,/a:"poussiere"|b:"poussiere"/);assert.doesNotMatch(g4,/st\.poussiere\s*\+=/);
  assert.ok(g4.includes("function scrInventaire() { return scrEquipement(); }"));assert.ok(g5.includes("upgradeItem: () => false"));assert.ok(g5.includes("forgeEquipGO209: (id,seq)"));
 });
-test("GO210 sales and replacement only credit fixed gold and stale decisions fail",()=>{
+test("GO231 reversible replacement preserves gold until explicit sale and stale decisions fail",()=>{
  const f=require("../forge-flow-go208.js"),s={gold:100,inventory:[],poussiere:0,equipped:{arme:{id:"old",slot:"arme",rarity:"RARE"}},forgeFlowGO208:{version:1,sequence:0,pending:[]}},drop={id:"new",slot:"arme",rarity:"EPIQUE"};
  const staged=f.stageDrops(s,[drop]);assert.ok(staged.ok);const seq=staged.state.forgeFlowGO208.sequence;
  const a=f.resolveDrop(staged.state,"new","equip",seq),b=f.resolveDrop(staged.state,"new","sell",seq),c=f.stageDrops(s,[drop],()=>false);
- assert.equal(a.state.gold,112);assert.equal(a.state.equipped.arme.id,"new");assert.equal(b.state.gold,120);assert.equal(b.state.equipped.arme.id,"old");assert.equal(c.state.gold,120);assert.equal(c.pending,0);assert.equal(a.state.poussiere,0);assert.equal(s.gold,100);assert.equal(f.resolveDrop(a.state,"new","equip",seq).ok,false);
+ assert.equal(a.state.gold,100);assert.equal(a.state.forgeFlowGO208.pending[0].id,"old");const settled=f.resolveDrop(a.state,"old","sell",a.state.forgeFlowGO208.sequence);assert.equal(settled.state.gold,112);assert.equal(settled.pending,0);assert.equal(a.state.equipped.arme.id,"new");assert.equal(b.state.gold,120);assert.equal(b.state.equipped.arme.id,"old");assert.equal(c.state.gold,120);assert.equal(c.pending,0);assert.equal(a.state.poussiere,0);assert.equal(s.gold,100);assert.equal(f.resolveDrop(a.state,"new","equip",seq).ok,false);
 });

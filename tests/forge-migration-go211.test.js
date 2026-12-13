@@ -33,6 +33,6 @@ test("uncertain main write retains original backup and blocks further writes",()
 test("interrupted pending decisions survive reload, stale clicks cannot credit twice",()=>{
  const p=migration.prepare(raw()),r=flow.stageDrops(p.state,[item("new","arme","DIVIN"),item("next","casque","RARE")]);
  const reloaded=migration.prepare(JSON.stringify(r.state));assert.ok(reloaded.ok);assert.equal(reloaded.changed,false);assert.deepEqual(reloaded.state,r.state);
- const seq=r.state.forgeFlowGO208.sequence,a=flow.resolveDrop(reloaded.state,"new","equip",seq);assert.ok(a.ok);assert.equal(a.state.gold,1012);assert.equal(flow.resolveDrop(a.state,"new","equip",seq).ok,false);
- const b=flow.resolveDrop(a.state,"next","sell",a.state.forgeFlowGO208.sequence);assert.equal(b.state.gold,1024);assert.equal(b.pending,0);
+ const seq=r.state.forgeFlowGO208.sequence,a=flow.resolveDrop(reloaded.state,"new","equip",seq);assert.ok(a.ok);assert.equal(a.state.gold,1000);assert.equal(a.state.forgeFlowGO208.pending[0].id,"worn");assert.equal(flow.resolveDrop(a.state,"new","equip",seq).ok,false);
+ const restored=migration.prepare(JSON.stringify(a.state));assert.ok(restored.ok);const sold=flow.resolveDrop(restored.state,"worn","sell",restored.state.forgeFlowGO208.sequence);assert.equal(sold.state.gold,1012);assert.equal(flow.resolveDrop(sold.state,"worn","sell",restored.state.forgeFlowGO208.sequence).ok,false);const b=flow.resolveDrop(sold.state,"next","sell",sold.state.forgeFlowGO208.sequence);assert.equal(b.state.gold,1024);assert.equal(b.pending,0);
 });
