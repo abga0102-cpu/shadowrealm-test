@@ -1,3 +1,9 @@
+## GO248 — 13 décembre 2026
+
+GO246 maintenu en ligne sans changement en l’absence de nouveau défaut constaté. Pas de nouvelle publication ni reset. Djordan : test exhaustif de progression uniquement, aucun changement de règles.
+
+---
+
 ## GO247 — 13 décembre 2026
 
 GO246 exact livré après 87 tests verts et preuve de disponibilité amont. Deux routes permanentes seulement; conserver origine, protection, trois onglets, économie et sauvegarde. Aucun frais engagé manuellement.
