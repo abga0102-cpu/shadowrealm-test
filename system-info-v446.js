@@ -53,6 +53,9 @@
       btn.setAttribute('aria-label','Informations sur ce système');
       document.body.appendChild(btn);
     }
+    var app=document.getElementById('app');
+    var host=currentKey()==='accueil'&&app&&app.querySelector('.dock239')?app:document.body;
+    if(btn.parentNode!==host)host.appendChild(btn);
     btn.title = 'Comprendre : ' + info.title;
   }
 

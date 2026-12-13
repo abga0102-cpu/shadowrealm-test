@@ -1575,12 +1575,12 @@ function renderHUD() {
         '<div class="curr" data-act="resInfo" data-arg="gems" style="cursor:pointer">' + ic("gem", 15) + "<b>" + fmt(S.gems) + "</b>" +
           '<span class="plus" data-act="go" data-arg="boutique">' + ic("plus", 10) + "</span></div>" +
       "</div>" +
-      '<div class="row gap4">' +
+      '<div class="row gap4 homeShortcuts243">' +
         '<div class="curr" data-act="resInfo" data-arg="minerai" style="cursor:pointer">' + ic("minerai", 15) + "<b>" + fmt(S.minerai) + "</b>" +
           '<span class="plus" data-act="go" data-arg="accueil">' + ic("plus", 10) + "</span></div>" +
-        '<div class="hudBtn' + (harvestNotify(S) ? " ready" : "") + '" data-act="harvest" title="Récolte automatique">' +
+        '<div class="hudBtn' + (harvestNotify(S) ? " ready" : "") + '" role="button" aria-label="Récolte automatique" data-act="harvest" title="Récolte automatique">' +
           ic("moon", 14) + (harvestNotify(S) ? '<span class="dot"></span>' : "") + "</div>" +
-        '<div class="hudBtn" data-act="go" data-arg="chat" title="Chat Monde &amp; Clan">' + ic("chat", 14) + "</div>" +
+        '<div class="hudBtn" role="button" aria-label="Chat Monde et Clan" data-act="go" data-arg="chat" title="Chat Monde &amp; Clan">' + ic("chat", 14) + "</div>" +
         '<div class="menuBtn" data-act="go" data-arg="parametres">' + ic("menu", 15) + "</div>" +
       "</div>" +
     "</div>";

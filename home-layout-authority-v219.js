@@ -100,6 +100,36 @@ style.textContent += `
 #app.srHomeFullArena #screen.fixed>.pad.mt4>.homeForge{height:auto!important;max-height:none!important;min-height:100%!important;overflow:visible!important;flex-shrink:0!important}
 #app.srHomeFullArena #homeForge .srRomanMasteryV525{display:block!important;visibility:visible!important;flex:0 0 auto!important}
 `;
+style.textContent += `
+/* GO243: single compact resource row, preserve the test-banner clearance.
+   Shortcut controls float at the arena edges, not in a second header row. */
+#app.srHomeFullArena:has(.dock239){--srHudH:72px!important}
+#app.srHomeFullArena:has(.dock239)>#hud{padding:20px 5px 3px!important;gap:4px!important;align-items:flex-start!important;background:linear-gradient(180deg,#0b2035 0%,#0b2035dd 82%,transparent)!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+#app.srHomeFullArena:has(.dock239)>#hud::before,#app.srHomeFullArena:has(.dock239)>#hud::after{display:none!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox,#app.srHomeFullArena:has(.dock239)>#hud>.col{transform:none!important;margin:0!important;pointer-events:auto!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox{height:44px!important;min-height:44px!important;max-height:44px!important;padding:2px 4px!important;overflow:hidden!important}
+#app.srHomeFullArena:has(.dock239)>#hud .avatar{width:30px!important;height:30px!important;min-width:30px!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox>.flex1{margin-left:5px!important;min-width:0}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox .row{flex-direction:column!important;align-items:flex-start!important;gap:2px!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox .pname{font-size:11px!important;line-height:12px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox .power{font-size:10px!important;line-height:13px!important;padding:0 3px!important;white-space:nowrap}
+#app.srHomeFullArena:has(.dock239)>#hud>.pbox .mute.tiny{display:none!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.col{flex:0 0 auto!important;position:static!important;padding-top:5px!important}
+#app.srHomeFullArena:has(.dock239)>#hud>.col>.row:first-child{gap:3px!important}
+#app.srHomeFullArena:has(.dock239)>#hud .curr{height:32px!important;min-height:32px!important;gap:2px!important;padding:1px 2px!important}
+#app.srHomeFullArena:has(.dock239)>#hud .curr>b{font-size:11px!important;padding:0!important;white-space:nowrap}
+#app.srHomeFullArena:has(.dock239)>#hud .curr>.plus{width:19px!important;height:19px!important;min-width:19px!important;max-height:19px!important;flex:0 0 19px!important}
+#app.srHomeFullArena:has(.dock239)>#hud .homeShortcuts243{position:absolute!important;left:4px!important;right:auto!important;top:calc(var(--srHudH) + 4px)!important;display:flex!important;flex-direction:column!important;gap:3px!important;pointer-events:none!important}
+#app.srHomeFullArena:has(.dock239)>#hud .homeShortcuts243 .menuBtn{display:none!important}
+#app.srHomeFullArena:has(.dock239)>#hud .homeShortcuts243 .hudBtn,#app.srHomeFullArena:has(.dock239)>#srSystemInfoBtn{width:40px!important;height:44px!important;min-width:40px!important;max-width:40px!important;min-height:44px!important;flex:0 0 44px!important;background:#0b2035b8!important;border:1px solid #97c5eb77!important;border-radius:12px!important;box-shadow:none!important;color:#e3efff!important;pointer-events:auto!important}
+#app.srHomeFullArena:has(.dock239)>#srSystemInfoBtn{position:absolute!important;right:4px!important;top:calc(var(--srHudH) + 4px)!important;z-index:71!important;font-size:17px!important}
+#app.srHomeFullArena:has(.dock239) #arena .floorTag{top:calc(var(--srHudH) + 5px)!important;left:46px!important;right:46px!important;gap:3px!important}
+#app.srHomeFullArena:has(.dock239) #arena .floorTxt{font-size:14px!important;letter-spacing:.5px!important;min-width:0!important;max-width:100%;padding:2px 5px!important}
+#app.srHomeFullArena:has(.dock239) #arena .floorTag .fTrack{margin:0!important}
+#app.srHomeFullArena:has(.dock239)>#toast{top:auto!important;bottom:calc(var(--srForgeH) + var(--srSkillH) + 64px + env(safe-area-inset-bottom))!important;right:8px!important;left:auto!important;max-width:min(170px,48%)!important}
+#app.srHomeFullArena:has(.dock239) #rewardFeed{top:auto!important;bottom:calc(var(--srForgeH) + var(--srSkillH) + 100px + env(safe-area-inset-bottom))!important}
+@media(max-width:370px){#app.srHomeFullArena:has(.dock239) #arena .floorTag{left:44px!important;right:44px!important}#app.srHomeFullArena:has(.dock239) #arena .floorTag .pill{font-size:9px!important;padding-inline:4px!important}#app.srHomeFullArena:has(.dock239)>#hud .curr>b{font-size:10px!important}}
+`;
 document.head.appendChild(style);
 var app=document.getElementById('app'),screen=document.getElementById('screen');
 function important(el,prop,value){if(el)el.style.setProperty(prop,value,'important');}

@@ -415,3 +415,27 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
   for(const detail of await bonuses.all()){await detail.evaluate(el=>{el.open=false});}
  }
 });
+
+test('GO243 resource row and discreet arena shortcuts preserve early stage band',async({page})=>{
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ await page.waitForFunction(()=>window.__srHomeLayoutAuthorityV219&&document.getElementById('srSystemInfoBtn'));
+ for(const [width,height] of [[320,568],[375,812],[390,844]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>page.evaluate(()=>{
+   const rect=s=>document.querySelector(s)?.getBoundingClientRect();
+   const hud=rect('#hud'),hero=rect('#hud>.pbox'),gold=rect('#hud [data-arg="gold"]'),gems=rect('#hud [data-arg="gems"]'),arena=rect('#arena'),stage=rect('#arena .floorTag');
+   const shortcuts=[rect('#hud [data-act="harvest"]'),rect('#hud [data-arg="chat"]'),rect('#srSystemInfoBtn')];
+   if(!hud||!hero||!gold||!gems||!arena||!stage||shortcuts.some(x=>!x))return {ready:false};
+   const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+   const safe=hud.height<=73&&hero.top>=hud.top+18&&hero.bottom<=hud.bottom&&gold.bottom<=hud.bottom&&gems.right<=innerWidth+1&&stage.top-arena.top<=90&&stage.top>=hud.bottom-1&&shortcuts.every(x=>x.height>=43&&x.top>=hud.bottom-1&&x.bottom<=arena.bottom+1&&!overlap(x,stage))&&!overlap(shortcuts[0],shortcuts[1]);
+   return safe?{safe:true}:{safe:false,hud:hud.toJSON(),hero:hero.toJSON(),gold:gold.toJSON(),gems:gems.toJSON(),arena:arena.toJSON(),stage:stage.toJSON(),shortcuts:shortcuts.map(x=>x.toJSON())};
+  })).toEqual({safe:true});
+ }
+ await expect(page.locator('#hud .homeShortcuts243 .menuBtn')).toBeHidden();
+ await page.locator('#srSystemInfoBtn').click();
+ await expect(page.locator('#srSystemInfoCard')).toBeVisible();
+ await page.locator('#srSystemInfoClose').click();
+ await expect(page.locator('#srSystemInfoCard')).toHaveCount(0);
+ await page.locator('#hud [data-act="harvest"]').click();
+ await expect(page.locator('#overlay')).toBeVisible();
+});
