@@ -1152,3 +1152,6 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 /* GO195: distinguish upgrade-ready and equipped skills without relying on color alone. */
 .srSkillCollectionGO158 .srSkillStateGO195{font-size:9px;line-height:1.15;text-align:center;font-weight:800;color:var(--greenLit);overflow-wrap:anywhere;max-width:100%}
 .srSkillCollectionGO158 [data-skill-status-go195="ready"],.srSkillCollectionGO158 [data-skill-status-go195="max"]{color:var(--greenLit);font-weight:900}
+/* GO206: make critical damage unmistakable, without adding moving layers. */
+.float[data-critical-go206="1"] .fLbl{display:inline-block;padding:1px 5px;border:1px solid #ffc83d;border-radius:4px;background:#432812;color:#ffe7a2!important;font-size:10px;letter-spacing:.35px;-webkit-text-stroke:0;text-shadow:0 1px 2px #000;white-space:nowrap}
+.float[data-critical-go206="1"] .fVal{color:#ffe27b!important;text-shadow:0 1px 3px #000,0 0 6px #f4a32788}

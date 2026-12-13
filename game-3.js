@@ -958,7 +958,7 @@ function drawArena() {
     const lbl = f.text || (f.blocked ? "BLOCK !" : f.dodged ? "DODGE !" : f.crit ? "CRITIQUE !" : "");
     const lblCol = f.text ? f.color : f.blocked ? "#FF5A5F" : f.dodged ? "#4AA8FF" : "#FFC83D";
     const val = f.text || f.blocked || f.dodged ? "" : (f.heal ? "+" : "-") + fmt(f.val);
-    html += '<div class="float"'+(floatKey===null?'':' data-float-go183="'+esc(floatKey)+'"')+' style="left:' + damageFloatLeftGO205(f.x,scale,w,f.crit) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
+    html += '<div class="float"' + (f.crit&&!f.text&&!f.blocked&&!f.dodged?' data-critical-go206="1"':'') + ''+(floatKey===null?'':' data-float-go183="'+esc(floatKey)+'"')+' style="left:' + damageFloatLeftGO205(f.x,scale,w,f.crit) + 'px;top:' + (groundY - (52 + age * 46) * vs) + 'px;' +
       'width:80px;opacity:' + (1 - age) + ';transform:scale(' + (f.crit ? 1.16 : 1) + ')">' +
       (lbl ? '<span class="fLbl" style="color:' + lblCol + '">' + lbl + "</span>" : "") +
       (val ? '<span class="fVal" style="color:' + (f.heal ? "#57E07A" : f.color) +
