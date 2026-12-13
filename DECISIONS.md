@@ -1,3 +1,9 @@
+## GO245 — 13 décembre 2026
+
+Remonter les combattants et les effets et dégager la comparaison, conserver trois onglets. Ajustement de 24px sur hauteurs >650px choisi pour donner plus de place aux cases, sans prétendre reproduire exactement le trait annoté absent. Aucune économie/progression ni stockage touchés.
+
+---
+
 ## GO244 — 13 décembre 2026
 
 GO244 : publier le candidat GO243 exact après tests verts, sans changement des règles ni de l'origine mobile. Conserver 3 tabs et choix latéraux validés. Pas d'ajout de déplacement des acteurs sans observation du rendu; ne pas confondre déplacement du titre avec déplacement des personnages. Pas de lien temporaire.

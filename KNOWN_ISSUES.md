@@ -1,3 +1,9 @@
+## GO245 — 13 décembre 2026
+
+CI navigateur et rendu réel non prouvés. Vérifier particulièrement les petites hauteurs et les positions du héros/ennemis en comparaison. Le calcul conserve la ligne d'origine si espace insuffisant; la remontée n'est donc pas garantie partout. GET final authentifié et profil réel toujours non vérifiés. GO245 Djordan : main 6e1e733b82061911fd59d9f86478096835e7ae5d, chatgpt/live-test 093a13b37a5f2162966efb0751b82c4cf1656f96 inchangés. PR ouvertes consultées. Render dep-dcf53ll6e07s73bk19ug confirmé live au SHA b90a0f049c54385866af1ad029fdad09ddeb8f22 (GO240). Tentative curl HEAD /jeux/mots?mode=campaign échoue DNS code 6; pas de checkout local ni 24 E2E exécutés, pas de nouveau code ni de déploiement, Penaltys intacts. Pas de CI privée potentiellement facturable sans budget confirmé. URL https://djordan-interactive-preview.onrender.com.
+
+---
+
 ## GO244 — 13 décembre 2026
 
 GO243 CI verte et livraison/routage vérifiés; restent le GET final authentifié et contrôle profil réel. Le déplacement des personnages n'est pas inclus dans ce lot; observation sur téléphone requise. Dernier numéro confirmé dans échanges antérieurs 232, interface trois onglets visible dans capture récente, numéro inconnu. Ne pas annoncer installation ni sauvegarde privée vérifiée.

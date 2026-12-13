@@ -1,3 +1,9 @@
+## GO245 — 13 décembre 2026
+
+GO246 : lire résultat exact CI 49091410058 sur f04fb04; examiner les rectangles si échec et corriger sans affaiblir les contrôles. Si vert, suivre le circuit immuable Pages puis preuves HTTP/MIME/octets et deux routes permanentes seulement, sans lien temporaire ni build Vercel manuel. Vérifier rendu téléphone et profil. Djordan : 24 parcours FR/EN et suite Node sur environnement autorisé accessible; ne pas refaire contrôles source déjà effectués, conserver Penaltys.
+
+---
+
 ## GO244 — 13 décembre 2026
 
 GO245 : vérifier retour visuel du propriétaire sur GO243 (bandeau, arène, raccourcis, comparaison) et numéro installé. Si nécessaire remonter les acteurs et FX via propriétaire de rendu sans changer simulation ni économie; tests de géométrie des personnages. Djordan: reprendre E2E sur environnement autorisé accessible et poursuivre UX hors Penaltys. Ne pas refaire publication GO243.
