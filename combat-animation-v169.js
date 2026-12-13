@@ -89,6 +89,12 @@
   function setPoseStyleGO184(node,key,value){
     if(node&&node.style[key]!==value)node.style[key]=value;
   }
+  /* GO198: retire visual gait for enemies no longer rendered, even in small waves. */
+  function pruneEnemyGaitGO198(states,rendered){
+    if(!states.size)return;
+    const visible=new Set(rendered.map(e=>e.id));
+    for(const id of states.keys())if(!visible.has(id))states.delete(id);
+  }
   function resetVisualGaitGO184(state,enemies){
     Object.assign(state,{init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false});
     enemies.clear();
@@ -191,7 +197,7 @@
       if(!c||!arenaEl||!arenaNodes||!arenaNodes.layer)return;
       const scale=(arenaEl.clientWidth||360)/AW;
       const units=Array.from(arenaNodes.layer.querySelectorAll(":scope > .unit"));
-      if(!units.length)return;
+      if(!units.length){pruneEnemyGaitGO198(enemyState,[]);return;}
       const fighters=fighterNodesGO164(units);
       const hero=fighters.get("hero");
       if(isHeroUnit(hero)){
@@ -282,7 +288,7 @@
           const shadow=unit.querySelector(":scope > .ushadow");if(shadow){const b=e.boss?0.985:0.972,r=e.boss?0.015:0.028;shadow.style.transform="scaleX("+(b+p.contact*r).toFixed(3)+")";shadow.style.opacity=(0.52+p.contact*0.09).toFixed(3);}
         }else disableLegs(unit,img);
       });
-      if(enemyState.size>32){const live=new Set(c.enemies.map(e=>e.id));Array.from(enemyState.keys()).forEach(id=>{if(!live.has(id))enemyState.delete(id);});}
+      pruneEnemyGaitGO198(enemyState,rendered);
     }catch(err){if(typeof window!=="undefined")window.__srWalkV169Error=String(err&&err.message||err);}
   };
 
