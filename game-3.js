@@ -351,7 +351,7 @@ function skillVfxHTML(c, scale, groundY, uni, vs) {
   if (c.bursts && c.bursts.length) c.bursts = c.bursts.filter((b) => now - b.born < b.max * 1000);
   const burst = (c.bursts || []).map((b) => oneBurstHTML(b, scale, groundY, vs, uni)).join("");
   if (!cast && !burst) return "";
-  return '<div class="vfx" style="position:absolute;inset:0;pointer-events:none;z-index:6">' +
+  return '<div class="vfx" data-skill-vfx-go199="1" style="position:absolute;inset:0;pointer-events:none;z-index:6">' +
     cast + burst + "</div>";
 }
 /* Painted VFX are pure white with an alpha falloff, so they are used as CSS
@@ -650,7 +650,11 @@ function reconcileArenaGO141(layer,html){
   const template=document.createElement("template");template.innerHTML=html;
   const old=Array.from(layer.children),fighters=new Map(old.filter(n=>n.hasAttribute("data-fighter-go141")).map(n=>[n.getAttribute("data-fighter-go141"),n]));
   const floats=new Map(old.filter(n=>n.hasAttribute("data-float-go183")).map(n=>[n.getAttribute("data-float-go183"),n]));
+  // GO199: keep the effect layer and its flat sprite masks when the structure matches.
+  // Changed effect structures take the original fresh-node path.
+  const currentVfx=old.find(n=>n.hasAttribute("data-skill-vfx-go199"));
   const next=Array.from(template.content.children).map(fresh=>{
+    if(fresh.hasAttribute("data-skill-vfx-go199"))return patchArenaEffectGO183(currentVfx,fresh);
     if(fresh.hasAttribute("data-float-go183")){
       const key=fresh.getAttribute("data-float-go183"),live=floats.get(key);
       floats.delete(key);
