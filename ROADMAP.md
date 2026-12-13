@@ -1,6 +1,6 @@
-# Priorités après GO234
+# Priorités après GO235
 
-1. P0 : rendre le GO233 testé accessible sur l'origine mobile permanente sans nouveau build Vercel, sans changer l'adresse, sans écraser Pages officiel. Valider amont statique et relais host-only avant activation.
-2. P0 : vérifier copie de sauvegarde, reprise explicite, échange réversible et rechargement sur l'adresse réelle. Ne pas demander de forcer avant validation. Ajouter le test comparaison GO232 à la suite CI lorsque lot runtime justifie relance, sans affaiblir les tests.
-3. P1 : forge ergonomique, portrait, comparaison, stabilité mobile. Aucun changement de balance sans autorisation.
-4. Actualiser documentation des deux projets après chaque GO. Prochain GO : 235.
+1. P0 : vérifier retour réel de l'utilisateur après MAJ forcée sur l'app actuelle ; version runtime GO232, profil et équipements, aucune réinstallation. Si problème, préserver les données, reproduire sur copie isolée.
+2. P0 : conserver la livraison immuable Pages + rewrite host-only détaillée dans DEPLOYMENT.md ; ne pas revenir au quota Vercel comme prérequis. À chaque lot tester candidat exact, publier nouveau sous-répertoire, valider probe puis routes et vrais chemins.
+3. P1 : compléter la liste explicite CI avec le test comparaison GO232 au prochain lot pertinent, sans affaiblir les contrôles. Continuer forge simple, ergonomique, portrait, comparaison, stabilité mobile. Aucun changement de balance non autorisé.
+4. Passage Codex proposé après GO235 : même dépôt/branche, lire les six fichiers et AGENTS.md applicables, confirmer responsabilités et HEAD ; ne pas engager en parallèle un autre agent sur mêmes fichiers. Prochain GO commun 236. Rapport sur les deux projets et MAJ documentaire même bloqué.

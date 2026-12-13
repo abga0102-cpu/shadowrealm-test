@@ -1,3 +1,13 @@
+# Problèmes, causes et solutions — GO235
+
+- **Résolu : livraison bloquée par quota Vercel / Pages GO207.** Le GO235 a publié le snapshot exact GO233 sous mobile-releases/go233, sans modifier la racine GO207, puis activé deux réécritures limitées à l'hôte permanent. Contrôles HTTP exacts positifs. Ne plus réactiver les anciennes destinations racine Pages ni utiliser GO103. Voir DEPLOYMENT.md.
+- L'alias Vercel indique encore GO225 mais ne définit plus le contenu réel. Le jeu sert GO232 (GO233 tests uniquement). Toujours vérifier le HTML et les scripts à l'adresse mobile. Un build Vercel automatique est intervenu, sans dépendance de livraison.
+- Réglages /pages toujours indisponibles par connecteur ; publication vérifiée par contenu exact. Aucune modification des réglages Pages ou de la production officielle.
+- Téléphone physique et sauvegarde personnelle non inspectés ; tests WebKit isolés et HTTP ne sont pas un test de l'iPhone de l'utilisateur. Retour joueur nécessaire. Préserver profil original et copie, aucune réinitialisation.
+- Test de comparaison GO232 absent de la liste CI explicite ; 4 scénarios exécutés séparément. Intégrer au prochain lot pertinent.
+- GO233 correction du test probe codant GO230 : 49/49 + 22/22 ; ne pas changer moteur pour masquer défaut fixture.
+
+## Historique GO234
 # Problèmes, causes et solutions — GO234
 
 - GO233 : échec navigateur 21/22 au GO232. Cause : test probe codait GO230, déclenchait une navigation pendant page.evaluate. Correction 68b9a46 : lire meta build dynamique, vérifier absence de reload et conservation profil/pending/original. CI 49/49 + 22/22 succès. Ne pas changer le moteur pour masquer ce défaut de fixture.

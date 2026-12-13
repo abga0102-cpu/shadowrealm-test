@@ -1,3 +1,17 @@
+# État vérifié — GO235 — 13 décembre 2026
+
+Branche documentaire : docs/chatgpt-continuity. Branche runtime forge : feature/forge-master-no-inventory-go208, HEAD 68b9a46cdd6825ef46430065d370ff934d09e8a7 (GO233 tests, runtime GO232). Aucun changement de code jeu ni merge dans main au GO235. Main vérifié à 52c0b2cff643ef4920c16bd9caac4d92b606316f.
+
+## Livraison mobile rétablie
+- Adresse permanente inchangée : https://shadowreach-test-mobile-ccercle.vercel.app. L'alias reste dpl_FTXnVN97voqwtbNgBQCDthrhWKfJ (GO225 sous-jacent) mais le routage sert désormais le GO233 testé, et NON GO225 : preuve HTTP directe.
+- Publication isolée sur la branche de livraison chatgpt/live-test, commit 7348dac837a587277a64a11a79c55fcf4d4f32c5, nouveau sous-arbre mobile-releases/go233 (SHA 7d7a20ecee42cd2f7c338d94abad5ca68c158ad9), 160 entrées runtime à la racine dont art/assets, 338 blobs art/assets, aucun ancien fichier GO207 modifié. Arbre parent c46b0dd501d4b1be6b02fd54aa8334baa69a9107. Source Pages vérifiée par réponse exacte du relais. Ne pas modifier le snapshot publié.
+- GitHub Pages : https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go233/. Vercel réécriture interne host-only active, version 1b53f722-4d14-4370-8be4-94d2a638638c. Aucun nouveau build Vercel déclenché manuellement ni requis pour le relais ; la publication Git a toutefois déclenché automatiquement un déploiement READY dpl_Fn3umV6fur3bYYFpg289fvLydTan sur chatgpt/live-test. La livraison ne dépend PAS de ce déploiement.
+- 13 réponses HTTP 200 vérifiées byte-à-byte (contenu texte exact) via le préfixe de diagnostic, puis 14 réponses HTTP 200 exactes sur les chemins mobiles réels dont /, /index.html?refresh=go235, /forge-lab.html?labCutover=1, scripts modifiés avec query versionnée, modules de stockage/reprise/persistance, CSS, recovery.html, manifest équipement. MIME attendus et Cache-Control:no-store pour chacune. Routes assets couvrent tous les 338 blobs art/assets d'après contrôle de chemins.
+- Méta HTML 2026.12.13.go232-forge-entry / 2026.12.13.go232-forge-lab. GO233 est un correctif de test, donc pas de méta GO233. 49/49 unitaires + 22/22 Chromium/WebKit sur le candidat exact [CI 49071549298](https://github.com/abga0102-cpu/shadowrealm-test/actions/runs/49071549298) ; 4 scénarios comparaison GO232 ciblés séparément. Pas de nouveau test navigateur physique ni lecture de sauvegarde personnelle au GO235. MAJ forcée désormais techniquement autorisée dans les paramètres de l'app actuelle, surveiller la progression après recharge ; ne pas réinstaller ni changer d'origine. Si anomalie, arrêter les manipulations et préserver les deux profils.
+- Dernières fonctionnalités livrées : GO230 stats principales ordonnées et portrait ; GO231 échange réversible et vente explicite Or ; GO232 comparaison puissance et ATQ/PV. Aucun rééquilibrage additionnel.
+- Prochain GO236 : vérifier retour utilisateur de l'app, intégrer les 4 tests GO232 à la liste CI explicite au prochain lot pertinent ; transfert Codex possible, même compteur et branche documentaire, sans lancer deux agents sur mêmes fichiers.
+
+## Historique GO234 (avant bascule)
 # État vérifié — GO234 — 13 décembre 2026
 
 Branche documentaire : docs/chatgpt-continuity. Branche code : feature/forge-master-no-inventory-go208. HEAD code contrôlé : 68b9a46cdd6825ef46430065d370ff934d09e8a7. Aucun merge ni changement de main effectué par GO234.
