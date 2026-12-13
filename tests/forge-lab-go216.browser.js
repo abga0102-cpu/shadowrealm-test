@@ -68,7 +68,7 @@ test('legacy file import preserves source bytes, equipment and progression befor
  await page.goto('/forge-lab.html?labPersist=1');await ready(page);
  await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('familiars-scroll-natural-v246.js')));
  const raw=await page.evaluate(()=>{
-  const legacy=defaultState('Migration fixture');legacy.level=37;legacy.floor=21;legacy.recordFloor=25;legacy.checkpoint=20;legacy.gems=456;legacy.gold=12345;legacy.minerai=987;legacy.poussiere=321;
+  const legacy=defaultState('Migration fixture');legacy.migrations={campaign800V322:true};legacy.level=37;legacy.floor=21;legacy.recordFloor=25;legacy.checkpoint=20;legacy.gems=456;legacy.gold=12345;legacy.minerai=987;legacy.poussiere=321;
   legacy.forge.level=27;legacy.forge.lifetimeCount=140;legacy.equipped.arme=makeItem('arme','RARE',27);legacy.inventory=[makeItem('casque','RARE',27)];legacy.power=computePower(legacy);
   return JSON.stringify(legacy,null,2);
  });
@@ -78,5 +78,15 @@ test('legacy file import preserves source bytes, equipment and progression befor
  const result=await page.evaluate(()=>({state:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')),backup:localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1.legacy-source.v1'),real:localStorage.getItem('shadowreach.save.local')}));
  const old=JSON.parse(raw);
  expect(result.backup).toBe(raw);expect(result.real).toBe(sentinel);expect(result.state.inventory).toEqual([]);expect(result.state.poussiere).toBe(0);
- for(const key of ['level','floor','recordFloor','checkpoint','gems','gold','minerai','forge','equipped','stats','raids','tree','skills','pets'])expect(result.state[key]).toEqual(old[key]);
+ for(const key of ['level','floor','recordFloor','checkpoint','gems','gold','minerai','forge','equipped','stats','raids','tree','skills','pets'])expect(result.state[key],key).toEqual(old[key]);
+});
+
+test('unmarked campaign profile is rejected rather than silently doubled',async({page})=>{
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Unmarked fixture');s.floor=21;s.recordFloor=25;s.checkpoint=20;delete s.migrations;return JSON.stringify(s);});
+ const chooserPromise=page.waitForEvent('filechooser');await page.evaluate(()=>ACT.importSave());const chooser=await chooserPromise;
+ await chooser.setFiles({name:'unmarked-fixture.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ await expect(page.getByText('Import de test refusé : campaign-800-version-unconfirmed',{exact:true})).toBeVisible();
+ const state=await page.evaluate(()=>({name:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')).playerName,source:localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1.legacy-source.v1')}));
+ expect(state.name).not.toBe('Unmarked fixture');expect(state.source).toBeNull();
 });

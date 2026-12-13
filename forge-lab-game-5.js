@@ -2389,6 +2389,7 @@ const ACT = {
           if(!plan.ok)throw Error(plan.reason);
           // The laboratory imports a copy only. Do not run broad legacy rebalance migrations here.
           const candidate=plan.state;
+          if(candidate.migrations?.campaign800V322!==true)throw Error("campaign-800-version-unconfirmed");
           const defaults=defaultState("Héros");
           // Reject incomplete legacy profiles instead of inventing progress or overwriting current lab state.
           for(const k of Object.keys(defaults))if(!Object.hasOwn(candidate,k))throw Error("missing-field:"+k);
@@ -2401,6 +2402,7 @@ const ACT = {
           const saved=forgeCheckpointGO214(candidate);if(!saved.ok)throw Error(saved.reason);
           S=candidate;
           D=derived;
+          rewardAcc={gold:0,exp:0};floorRewardPaid={floor:null,gold:0,exp:0};
           dirty=false;
           startCampaign();
           nav("accueil");
@@ -2623,7 +2625,7 @@ async function startPersistentForgeLabGO215(){
   const owner=await ShadowreachForgeLabPersistence.open(navigator.locks,window.localStorage);
   if(!owner.ok){forgeLabStartupErrorGO215(owner.reason);return;}
   forgeLabOwnerGO215=owner;forgeLabRestoredGO215=owner.state;
-  if(owner.state){const defaults=defaultState("Héros");for(const k of Object.keys(defaults))if(!Object.hasOwn(owner.state,k))throw Error("missing-field:"+k);}
+  if(owner.state){if(owner.state.migrations?.campaign800V322!==true)throw Error("campaign-800-version-unconfirmed");const defaults=defaultState("Héros");for(const k of Object.keys(defaults))if(!Object.hasOwn(owner.state,k))throw Error("missing-field:"+k);}
   launchForgeLabGO215();
  }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e&&e.message||e));}
 }

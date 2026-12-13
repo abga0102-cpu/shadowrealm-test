@@ -3030,6 +3030,7 @@ function resetGame() {
   if(saveLoadGuardV430.blocked)return false;
   const fresh=ShadowreachForgeFlow.migrateLegacy(defaultState("Héros"));
   if(!fresh.ok)return false;
+  fresh.state.migrations={...(fresh.state.migrations||{}),campaign800V322:true};
   fresh.state.power=computePower(fresh.state);
   const saved=forgeCheckpointGO214(fresh.state);if(!saved.ok)return false;
   S=fresh.state;
@@ -3118,7 +3119,7 @@ function boot() {
   const loaded = loadSave();
   S = loaded || defaultState("Test Forge");
   const migrated=ShadowreachForgeFlow.migrateLegacy(S);if(!migrated.ok)throw Error(migrated.reason);S=migrated.state;
-  if(!loaded){S.level=30;S.floor=20;S.recordFloor=20;S.checkpoint=20;S.minerai=10000;S.gold=10000;S.forge.level=25;S.forge.autoForge=false;}
+  if(!loaded){S.migrations={...(S.migrations||{}),campaign800V322:true};S.level=30;S.floor=20;S.recordFloor=20;S.checkpoint=20;S.minerai=10000;S.gold=10000;S.forge.level=25;S.forge.autoForge=false;}
   resetForgeJournalGO214();
   applyDailyReset(S);
   applyOffline(S);
