@@ -46,7 +46,7 @@
  padding:2px 6px!important;background:linear-gradient(180deg,#142c42,#091426)!important;
  border:1px solid #536a84!important;border-radius:12px!important
 }
-#homeForge.dock239 .dockHead239{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:start;position:relative;flex:none}
+#homeForge.dock239 .dockHead239{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;position:relative;flex:none}
 .dockHead239 summary,.dockHead239 button,.links239 a{
  color:#e4efff;font:bold 12px system-ui;background:#1a334e;border:1px solid #465d79;border-radius:8px;
  display:flex;justify-content:center;align-items:center;text-decoration:none;min-height:32px;padding:0 9px;cursor:pointer
@@ -111,7 +111,6 @@
 #app.srHomeFullArena #tutorialCard .tt{font-size:12px!important;margin:0!important}
 .compare239 .srForgeChoiceCardGO209>small{font-size:11px;letter-spacing:.04em}
 .compare239 .srForgeChoiceCardGO209 .kv b{color:#fff;font-size:12px}
-#app #screen #homeForge.dock239 .filter239{min-height:44px}
 #app #screen #homeForge.dock239 .gear239[data-arg=""]{background:#12243b}
 #app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#ccd9ed}
 #app #screen #homeForge.dock239 .gear239:focus-visible{outline:2px solid #ffdc72}
@@ -134,7 +133,7 @@
 /* GO241: compact lower comparison sheet. Keep upper arena readable, and keep
    the existing reversible equip/sell actions reachable on short screens. */
 #app #screen #homeForge.dock239{box-sizing:border-box!important;min-height:0!important}
-#app #screen #homeForge.dock239 .dockHead239{gap:4px;grid-template-columns:minmax(0,1fr) auto auto}
+#app #screen #homeForge.dock239 .dockHead239{gap:4px;grid-template-columns:minmax(0,1fr) auto}
 #app #screen #homeForge.dock239 .dockHead239 summary{font-size:11px;padding-inline:5px}
 #app #screen #homeForge.dock239 .gear239 img{max-height:58%;max-width:70%}
 #app #screen #homeForge.dock239 .gear239 span{font-size:10px;line-height:12px}
