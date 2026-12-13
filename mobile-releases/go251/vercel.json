@@ -1,0 +1,44 @@
+{
+  "redirects": [
+    {
+      "source": "/forge-lab.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "labCutover",
+          "value": "1"
+        }
+      ],
+      "destination": "/forge-go257/forge-lab.html?labCutover=1",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/forge-lab.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/forge-go257/forge-lab.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}
