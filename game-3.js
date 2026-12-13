@@ -441,8 +441,9 @@ function skillVfxTargetsGO172(c,fx){
  return [found||selected];
 }
 /* GO197: each targeted effect uses its own sprite center, including mixed boss waves. */
-function skillVfxAnchorsGO197(foes,positions,scale,groundY,unitSize){
- return foes.map(e=>({x:(positions[e.id]!=null?positions[e.id]:e.x)*scale,y:groundY-unitSize*(e.boss?1.45:1)/2}));
+function skillVfxAnchorsGO197(foes,positions,scale,groundY,unitSize,verticalScale=1){
+ // GO201: match the actual small and airborne sprite geometry.
+ return foes.map(e=>({x:(positions[e.id]!=null?positions[e.id]:e.x)*scale,y:groundY-unitSize*(e.boss?1.45:e.small?0.5:1)/2-(e.flying>0?44*verticalScale:0)}));
 }
 function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   const kind = fx.fx || "impact";
@@ -458,7 +459,7 @@ function oneVfxHTML(c, fx, scale, groundY, uni, vs) {
   // it was supposed to be hitting.
   const hx = P.hero * scale;
   const foes = skillVfxTargetsGO172(c, fx);
-  const anchors = skillVfxAnchorsGO197(foes,P.en,scale,groundY,uni||CHAR);
+  const anchors = skillVfxAnchorsGO197(foes,P.en,scale,groundY,uni||CHAR,vs||1);
   const fxs = anchors.map(a=>a.x);
   const cx = fxs.length ? fxs.reduce((a, b) => a + b, 0) / fxs.length : hx + 120;
   const foeSize = foes.some((e) => e.boss) ? (uni || CHAR) * 1.45 : (uni || CHAR);
