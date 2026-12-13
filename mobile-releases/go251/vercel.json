@@ -104,6 +104,19 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/forge-reprise/forge-lab-game-3.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

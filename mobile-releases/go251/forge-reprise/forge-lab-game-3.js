@@ -814,7 +814,8 @@ function forgeHomeGroundGO245(height,width,stageBottom){
   // GO251: reserve readable nameplates, but do not anchor the fight at
   // the bottom just because the comparison sheet is closed.
   const clearance=unit*1.45*.78+36;
-  return Math.min(normal,Math.max(height*.50,stageBottom+clearance));
+  // On Home, leave the foreground visible but set the fighters on the front terrace.
+  return Math.min(normal,Math.max(height*.81,stageBottom+clearance));
 }
 
 /* Keep the foot line above the actual panel, including shake/bob clearance.
