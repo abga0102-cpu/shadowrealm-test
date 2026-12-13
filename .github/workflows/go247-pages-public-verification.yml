@@ -1,0 +1,38 @@
+name: GO247 public Pages release verification
+on:
+  push:
+    branches:
+      - qa/go247-pages-public-verification
+permissions:
+  contents: read
+jobs:
+  verify-public-pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: df184dfc469ae1576c7ff1938e1f9db3a881eed2
+          persist-credentials: false
+      - name: Compare exact public GO246 files with tested commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go246
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          for p in index.html forge-lab.html forge-lab-game-3.js forge-visuals-go238.css home-layout-authority-v219.js system-info-v446.js tutorial-auto-v100.js forge-lab-game-2.js forge-lab-game-4.js forge-lab-game-5.js forge-lab-panel.js forge-flow-go208.js forge-primary-go230.js forge-storage-scope-go223.js forge-resume-route-go225.js forge-lab-persistence-go215.js style.css recovery.html art/equipment/manifest.json art/ui/minerai.png; do
+            git show HEAD:"$p" > "$temp/expected"
+            code=$(curl --silent --show-error --retry 8 --retry-all-errors --retry-delay 4 --max-time 25 --fail -H 'Cache-Control: no-cache' -D "$temp/headers" -o "$temp/actual" -w '%{http_code}' "$base/$p?verify=go247")
+            test "$code" = 200
+            cmp "$temp/expected" "$temp/actual"
+            case "$p" in
+              *.html) grep -Eiq '^content-type: text/html' "$temp/headers" ;;
+              *.js) grep -Eiq '^content-type: (application|text)/javascript' "$temp/headers" ;;
+              *.css) grep -Eiq '^content-type: text/css' "$temp/headers" ;;
+              *.json) grep -Eiq '^content-type: application/json' "$temp/headers" ;;
+              *.png) grep -Eiq '^content-type: image/png' "$temp/headers" ;;
+            esac
+            echo "MATCH HTTP 200 $p"
+          done
+          echo '20 exact public files verified without bypass or secrets.'
