@@ -89,7 +89,7 @@
     if(typeof SCREENS.parametres==='function'){
       var nativeMenu=SCREENS.parametres;
       SCREENS.parametres=function(){return composeHub(nativeMenu(),'Menu',[
-        {label:'Clan',route:'clan',icon:'banner',locked:(typeof S!=='undefined'&&!heroFeatureUnlockedGO120(S,'clan'))?10:0},
+        {label:(typeof LAB_CUTOVER_GO222!=='undefined'&&LAB_CUTOVER_GO222)?'Guerre de clan':'Clan',route:'clan',icon:'banner',locked:(typeof S!=='undefined'&&!heroFeatureUnlockedGO120(S,'clan'))?10:0},
         {label:'Boutique',route:'boutique',icon:'shop'},
         {label:'Événement',route:'evenement',icon:'gift'},
         {label:'Classement',route:'classement',icon:'trophy'},

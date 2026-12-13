@@ -825,7 +825,7 @@ const SCREENS = {
     ["GET /api/chat?channel=clan", "messages du clan"], ["POST /api/chat", "envoyer"],
     ["POST /api/chat/report", "signaler"]],
     "Le chat Monde et Clan fonctionne par sondage HTTP contre le backend, avec blocage, signalement et anti-spam."),
-  clan: () => new URLSearchParams(window.location.search).get('clanDemo') === '1'
+  clan: () => LAB_CUTOVER_GO222 || new URLSearchParams(window.location.search).get('clanDemo') === '1'
     ? clanDemoScreen()
     : scrServerOnly("Clan", [["GET /api/clans", "liste des clans"], ["POST /api/clans", "créer"],
     ["POST /api/clans/join", "rejoindre"], ["POST /api/clans/leave", "quitter"],
@@ -835,7 +835,7 @@ const SCREENS = {
 
 
 /* Clan bot beta: canonical native route. Simulation-only. */
-const clanDemoUI={tab:'explore',selected:'aube',crest:'🛡️',name:'',message:'',load:'idle'};
+const clanDemoUI={tab:LAB_CUTOVER_GO222?'war':'explore',selected:'aube',crest:'🛡️',name:'',message:'',load:'idle'};
 function clanDemoReady(){
  if(window.ShadowreachBotClans&&window.ShadowreachClanWarRules)return true;
  if(clanDemoUI.load==='pending'||clanDemoUI.load==='error')return false;
@@ -924,7 +924,9 @@ function clanDemoOrders(d){
   '<button class="btn dark mt10" data-clan-cmd="resetTraining">Réinitialiser les rondes</button></section>';
 }
 function clanDemoWar(d){
- if(!d.mine)return '<section class="card"><b>Rejoins un clan depuis Explorer pour combattre.</b></section>';
+ if(!d.mine)return '<section class="card srClanToday"><div class="srClanSect">GUERRE DE CLAN · DÉMO</div>'+
+  '<h2>Ta première guerre</h2><p>Joue contre des bots pendant une semaine fictive. Aucune ressource de ta partie n’est utilisée.</p>'+
+  '<button class="btn green srClanFull" type="button" data-clan-cmd="joinWar">Rejoindre la guerre fictive</button></section>';
  const {C,W,membership,mine}=d,w=C.readExhibition(localStorage,membership.memberOf);
  const s=C.exhibitionSummary(w,membership.memberOf,W),finished=s.day===7;
  const verdict=s.verdict||{status:'pending',homeVictoryPoints:0,awayVictoryPoints:0};
@@ -938,30 +940,35 @@ function clanDemoWar(d){
  }).join('');
  const options=C.rivalCandidates(membership.memberOf).map(c=>
   '<option value="'+c.id+'"'+(c.id===s.rivalId?' selected':'')+'>'+esc(c.name)+'</option>').join('');
- const banner=finished?(verdict.status==='home'?'🏆 Victoire !':verdict.status==='away'?'💀 Défaite':'⚖️ Match nul'):
-  'JOUR '+s.day+(s.day===6?' · ASSAUTS':' · CONTRIBUTIONS');
  const journal=w.journal.slice(-8).reverse().map(e=>{
   const b=mine.members.find(m=>m.id===e.id);
   return '<div class="srClanLog">J'+e.day+' · '+esc(b?b.name:'Bot')+' · '+
    esc(C.ACTIVITY_LABEL[e.action])+' · +'+e.points+' points fictifs</div>';
  }).join('')||'<p class="dim small">Pas encore de mission.</p>';
- return '<section class="card"><div class="srClanSect">GUERRE D’ENTRAÎNEMENT · BOTS</div>'+
-  '<div class="srClanVs"><div><b>'+esc(mine.name)+'</b><strong>'+verdict.homeVictoryPoints+' PV</strong></div>'+
-  '<span>VS</span><div><b>'+esc(s.rivalName)+'</b><strong>'+verdict.awayVictoryPoints+' PV</strong></div></div>'+
-  '<div class="srClanWarBanner">'+banner+'</div><div class="srClanDays mt12">'+days+'</div>'+
-  '<div class="srClanStats"><div><b>'+fmt(finished?s.scores[5]:s.scores[s.day-1])+'</b><small>Score clan</small></div>'+
-  '<div><b>'+(finished?'Terminé':fmt(s.rivalScore))+'</b><small>Score rival</small></div></div>'+
-  (s.day===6||finished?'<p class="dim tiny">🛡️ Bouclier de défense : -'+s.shield+' points ennemis.</p>':'')+
-  '<label class="srClanChoose">Adversaire <select data-clan-rival'+
-  (s.day!==1||s.scores[0]>0?' disabled':'')+'>'+options+'</select></label>'+
-  '<div class="srClanAuto"><div><b>Activité automatique</b><small>Une ronde/heure écoulée, 8 maximum au retour. Jours non terminés automatiquement.</small></div>'+
-  '<button class="srClanMode '+(w.auto?'on':'')+'" data-clan-cmd="auto"'+(finished?' disabled':'')+'>'+
-  (w.auto?'Auto ON':'Auto OFF')+'</button></div>'+
-  (finished?'<button class="btn green srClanFull" data-clan-cmd="restart">Nouvelle guerre</button>':
-   '<div class="srClanWarActions"><button class="btn green" data-clan-cmd="warRound">▶ Exécuter les ordres</button>'+
-   '<button class="btn dark" data-clan-cmd="closeDay">Clôturer J'+s.day+'</button></div>')+
-  '<p class="dim tiny mt8">Les bots suivent leurs ordres. Aucun point ou butin réel.</p>'+
-  '<div class="srClanSect mt12">DERNIÈRES MISSIONS</div>'+journal+'</section>';
+ const score='<div class="srClanVs"><div><b>'+esc(mine.name)+'</b><strong>'+verdict.homeVictoryPoints+' PV</strong></div>'+
+  '<span>VS</span><div><b>'+esc(s.rivalName)+'</b><strong>'+verdict.awayVictoryPoints+' PV</strong></div></div>';
+ const dayCfg=W.dayConfig(s.day);
+ const actions=finished?'':dayCfg.actions.map(a=>esc(C.ACTIVITY_LABEL[a]||a)).join(' · ');
+ const order=esc(C.ORDERS[C.readOrders(localStorage,membership.memberOf).global]||C.ORDERS.auto);
+ const finishTitle=verdict.status==='home'?'Victoire !':verdict.status==='away'?'Défaite':'Match nul';
+ return '<section class="card srClanToday"><div class="srClanSect">GUERRE DE CLAN · DÉMO</div>'+
+  (finished?'<h2>Bilan J7 · '+finishTitle+'</h2>'+score+
+   '<button class="btn green srClanFull" data-clan-cmd="restart">Nouvelle guerre fictive</button>':
+   '<h2>Aujourd’hui · J'+s.day+'</h2><p><b>Ce qui rapporte</b><br>'+actions+'</p>'+
+   '<p><b>Consigne du clan</b><br>'+order+' <button class="srClanMode" data-clan-cmd="tab" data-arg="orders">Changer</button></p>'+
+   '<p>'+fmt(s.scores[s.day-1])+' points fictifs · '+dayCfg.victoryPoints+' PV en jeu</p>'+
+   '<div class="srClanWarActions"><button class="btn green" data-clan-cmd="warRound">Jouer une ronde</button>'+
+   '<button class="btn dark" data-clan-cmd="holdWar">Garder mes ressources</button></div>')+
+  '<details class="srClanWarDetails"><summary>Détails de la guerre</summary>'+
+  (finished?'':score)+'<div class="srClanDays mt12">'+days+'</div>'+
+  (s.day===6||finished?'<p class="dim small">Bouclier : -'+s.shield+' points ennemis · 5 tickets par bot à J6.</p>':'')+
+  (finished?'':'<label class="srClanChoose">Adversaire <select data-clan-rival'+
+   (s.day!==1||s.scores[0]>0?' disabled':'')+'>'+options+'</select></label>'+
+   '<div class="srClanAuto"><div><b>Activité automatique</b><small>Jusqu’à 8 rondes au retour. Ne clôture pas la journée.</small></div>'+
+   '<button class="srClanMode '+(w.auto?'on':'')+'" data-clan-cmd="auto">'+(w.auto?'Auto ON':'Auto OFF')+'</button></div>'+
+   '<button class="btn dark srClanFull" data-clan-cmd="closeDay">Clôturer J'+s.day+'</button>')+
+  '<div class="srClanSect mt12">JOURNAL</div>'+journal+'</details>'+
+  '<p class="dim small">Simulation : aucun point ni butin réel.</p></section>';
 }
 function clanDemoScreen(){
  const title=topbar('Clan');
@@ -1024,6 +1031,15 @@ function clanDemoCatchUp(){
   }
   if(action==='select'){if(clans.some(c=>c.id===arg)){clanDemoUI.selected=arg;render();}return;}
   if(action==='crest'){if(C.CRESTS.includes(arg)){clanDemoUI.crest=arg;render();}return;}
+  if(action==='holdWar'){
+   clanDemoUI.message='Aucune ronde jouée. Tes ressources sont intactes.';render();return;
+  }
+  if(action==='joinWar'){
+   const res=C.join(membership,'aube');
+   clanDemoSave(res,'member','Clan fictif rejoint.');
+   if(res.ok&&clanDemoState().membership.memberOf){clanDemoUI.tab='war';render();}
+   return;
+  }
   if(action==='join')clanDemoSave(C.join(membership,clanDemoUI.selected),'member','Clan rejoint.');
   else if(action==='leave'){
    if(confirm('Quitter ton clan fictif ?'))clanDemoSave(C.leave(membership),'member','Clan quitté.');

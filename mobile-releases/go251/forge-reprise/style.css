@@ -1209,3 +1209,13 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
  .srProg254 .srMountCardTop254>img { max-width:58px; }
  .srProg254 .srMountCardTop254>.pill { grid-column:2; justify-self:start; }
 }
+
+/* Mobile clan exhibition: presentation only; use the existing rule engine. */
+.srClanToday h2{color:#ffdc91;font:800 clamp(19px,5vw,25px)/1.2 system-ui;margin:8px 0}
+.srClanToday p{margin:8px 0;line-height:1.45}
+.srClanToday .srClanWarActions{display:grid;grid-template-columns:1fr;gap:8px}
+.srClanToday button,.srClanWarDetails summary{min-height:44px}
+.srClanWarDetails{margin-top:12px;border-top:1px solid #536988;padding-top:5px}
+.srClanWarDetails summary{cursor:pointer;color:#f2d594;font-weight:750;padding:10px 0;box-sizing:border-box}
+.srClanWarDetails .srClanDays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.srClanWarDetails .srClanWarDay{min-width:0;padding:4px 2px}

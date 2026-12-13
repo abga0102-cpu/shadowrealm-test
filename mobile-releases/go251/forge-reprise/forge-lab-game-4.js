@@ -191,7 +191,7 @@ function scrAccueil() {
   // Les systèmes secondaires restent accessibles sans ajouter de système retiré
   // dans la navigation principale de campagne.
   const sysBtns = [
-    { label: "Clan", icon: "banner", color: "#B0862C", go: "clan", lock: !heroFeatureUnlockedGO120(S,"clan") ? 10 : 0 },
+    { label: LAB_CUTOVER_GO222 ? "Guerre de clan" : "Clan", icon: "banner", color: "#B0862C", go: "clan", lock: !heroFeatureUnlockedGO120(S,"clan") ? 10 : 0 },
     { label: "Boutique", icon: "shop", color: "#3B7FC4", go: "boutique" },
     { label: "Ascension", icon: "star", color: "#6B3AC4", go: "ascension", badge: heroAscensionReadyGO121(S) },
     { label: "Événement", icon: "gift", color: "#C22127", go: "evenement", badge: (typeof eventDone === "function" && typeof EVENT_MISSIONS !== "undefined" && EVENT_MISSIONS.some((m) => eventDone(m.id) && !S.eventClaims[m.id])) },
