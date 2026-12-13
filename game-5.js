@@ -438,6 +438,7 @@ function scrParametres() {
           '<span class="dim">' + r[0] + '</span><b style="' + r[2] + '">' + r[1] + "</b></div></div>").join("") + "</div>" +
       "</div>" +
       '<div class="card frame mt8"><b>Apparence du héros · aperçu</b><div class="tiny mute mt4">Armures et accessoires superposés au personnage. Mode expérimental : des problèmes d’alignement peuvent subsister. Aucun effet sur les statistiques.</div><div class="mt8">'+btn(window.__srEquipV410Enabled?"Revenir au héros classique":"Tester les équipements sur le héros",{cls:"blue",act:"equipmentPreviewGO206",arg:window.__srEquipV410Enabled?"0":"1"})+'</div><div class="tiny mt4">Mode actuel : '+(window.__srEquipV410Enabled?"Équipements (expérimental)":"Classique")+'</div></div>' +
+      '<div class="card frame mt8"><b>Nouvelle forge · essai séparé</b><div class="tiny mute mt4">Teste une copie de ta partie sur cette même adresse. Les deux progressions ne sont pas synchronisées. Ce mode ne remplace pas ta sauvegarde actuelle.</div><div class="mt8">'+btn("Ouvrir la copie de test",{cls:"blue",act:"openForgeCopyGO224"})+'</div></div>' +
       fold("save", "Sauvegarde", '<div class="card"><div class="dim small" style="line-height:1.5">Progression enregistrée dans le ' +
         "<b>localStorage</b> du navigateur (clé <code>" + SAVE_KEY + "</code>), toutes les 8 s et à la fermeture. " +
         "Pas de sauvegarde cloud sans le serveur.</div>" +
@@ -2523,6 +2524,10 @@ const ACT = {
   },
   askReset: () => askReset(),
   doReset: () => { closeModal(); resetGame(); nav("accueil"); toast("Progression réinitialisée", true); },
+  openForgeCopyGO224: () => {
+    if(!persistBeforeReloadGO160()){toast("Copie annulée : sauvegarde originale non vérifiée.",false);return;}
+    location.assign(new URL("./forge-lab.html?labCutover=1",location.href).href);
+  },
   exportSave: () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
     const a = document.createElement("a");

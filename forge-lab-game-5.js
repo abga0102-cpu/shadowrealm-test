@@ -418,7 +418,7 @@ function switchEquipmentPreviewGO206(enabled){
  location.replace(equipmentPreviewURLGO206(location.href,enabled));return true;
 }
 function scrParametres() {
-  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">Profil fictif. La progression n’est pas sauvegardée. Aucun accès à ta partie actuelle.</div></div>';
+  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">'+(LAB_CUTOVER_GO222?"Copie convertie, indépendante de la partie originale. Les progressions ne sont pas synchronisées.":forgeLabOwnerGO215?"Profil de test persistant, séparé du jeu original.":"Profil temporaire. La progression disparaît au rechargement.")+'</div><div class="card mt8"><b>Version '+esc(APP_BUILD)+'</b><div class="mt8">'+btn("Exporter la copie de test",{act:"exportSave",cls:"ghost"})+'</div>'+(forgeLabOwnerGO215?'<div class="mt8">'+btn("Sauvegarder et vérifier",{act:"saveNow",cls:"green"})+'</div>':'')+(LAB_CUTOVER_GO222?'<div class="mt8">'+btn("Exporter le fichier original intact",{act:"exportOriginalGO224",cls:"ghost"})+'</div><div class="mt8">'+btn("Retour à la partie originale",{act:"leaveForgeCopyGO224",cls:"blue"})+'</div><p class="tiny mute">Le retour ne transfère pas les progrès effectués dans la copie.</p>':'')+'</div></div>';
   return topbar("Réglages") +
     '<div class="pad mt6">' +
       '<div class="card frame"><div class="between"><div class="row gap10">' +
@@ -2367,6 +2367,15 @@ const ACT = {
   },
   askReset: () => askReset(),
   doReset: () => { closeModal(); if(!resetGame()){toast("Réinitialisation de test refusée",false);return;} nav("accueil"); toast("Progression de test réinitialisée", true); },
+  exportOriginalGO224: () => {
+    if(!LAB_CUTOVER_GO222||!forgeLabOwnerGO215)return;
+    try{const raw=ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP);const plan=ShadowreachForgeProfileCheck.prepare(raw,Object.keys(defaultState("Héros")));if(!plan.ok||!plan.changed)throw Error("original unavailable");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"application/json"}));a.download="shadowreach-original-avant-forge.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Original exporté",true);}catch(_){toast("Original non disponible",false);}
+  },
+  leaveForgeCopyGO224: () => {
+    if(!LAB_CUTOVER_GO222||!persistBeforeReloadGO160()){toast("Retour annulé : copie non vérifiée.",false);return;}
+    if(!window.confirm("La copie est enregistrée. Revenir à la partie originale sans transférer les nouveaux progrès ?"))return;
+    location.assign(new URL("./index.html",location.href).href);
+  },
   exportSave: () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -2646,7 +2655,7 @@ async function startCutoverLabGO222(){
   }
   const box=document.createElement("section");box.id="forgeCutoverGO222";box.style.cssText="position:fixed;inset:0;z-index:100001;background:#101b2c;color:white;padding:28px;display:grid;align-content:center;gap:12px";
   const title=document.createElement("h2");title.textContent="Répétition de migration";
-  const note=document.createElement("p");note.textContent="Copie de test uniquement. L'inventaire et la poussière seront retirés. Les équipements portés seront conservés.";
+  const note=document.createElement("p");note.textContent="Copie de test uniquement. L'inventaire et la poussière seront retirés. Les équipements portés seront conservés. Les progrès effectués ici ne seront pas transférés automatiquement à la partie originale.";
   const file=document.createElement("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-label","Fichier de sauvegarde de test");file.disabled=raw!==null;
   const copy=document.createElement("button");copy.type="button";copy.textContent="Lire une copie du profil de cette adresse";copy.disabled=raw!==null;
   const status=document.createElement("p");status.setAttribute("role","status");

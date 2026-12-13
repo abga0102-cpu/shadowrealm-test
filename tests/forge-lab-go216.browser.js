@@ -125,3 +125,22 @@ test('GO223 same-origin source is copied explicitly and ordinary legacy storage 
  expect(get('shadowreach.forge-laboratory.go222.cutover.v1.original')).toBe(raw);
  expect(JSON.parse(get('shadowreach.forge-laboratory.go222.cutover.v1')).playerName).toBe('Local fixture');
 });
+
+test('GO224 classic settings bridge flushes the original and opens isolated migration without conversion',async({page})=>{
+ await page.goto('/forge-lab.html');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Bridge fixture');s.migrations={campaign800V322:true};s.level=37;s.floor=21;s.recordFloor=25;s.checkpoint=20;s.gold=12345;s.poussiere=321;s.power=computePower(s);return JSON.stringify(s);});
+ await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:playerKey,raw});
+ await page.goto('/index.html');
+ await page.waitForFunction(()=>typeof S!=='undefined'&&typeof ACT!=='undefined'&&typeof ACT.openForgeCopyGO224==='function'&&S.playerName==='Bridge fixture'&&document.getElementById('screen')?.children.length>0);
+ await page.evaluate(()=>nav('parametres'));
+ await expect(page.getByText('Ouvrir la copie de test',{exact:true})).toBeVisible();
+ await page.getByText('Ouvrir la copie de test',{exact:true}).click();
+ await expect(page).toHaveURL(/forge-lab\.html\?labCutover=1/);
+ await expect(page.getByRole('button',{name:'Convertir la copie de test'})).toBeDisabled();
+ const actual=await page.evaluate(()=>({original:JSON.parse(ShadowreachForgeScopeGO223.readOriginal()),copy:ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.KEY)}));
+ expect(actual.original.playerName).toBe('Bridge fixture');expect(actual.copy).toBeNull();
+ await page.getByRole('button',{name:'Lire une copie du profil de cette adresse'}).click();await page.getByRole('button',{name:'Convertir la copie de test'}).click();await ready(page);
+ await page.evaluate(()=>nav('parametres'));
+ await expect(page.getByText('Exporter le fichier original intact',{exact:true})).toBeVisible();
+ await expect(page.getByText('Retour à la partie originale',{exact:true})).toBeVisible();
+});

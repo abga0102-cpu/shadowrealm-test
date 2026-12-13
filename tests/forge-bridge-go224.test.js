@@ -1,0 +1,4 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+test("classic bridge requires verified save before same-origin navigation",()=>{const c=read("game-5.js");assert.ok(c.includes('if(!persistBeforeReloadGO160()){toast("Copie annulée'));assert.ok(c.includes('new URL("./forge-lab.html?labCutover=1",location.href)'));assert.ok(read("index.html").includes("go224-forge-copy"));});
+test("experimental settings export original and require verified return with explicit warning",()=>{const c=read("forge-lab-game-5.js");assert.ok(c.includes("checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP)"));assert.ok(c.includes("!LAB_CUTOVER_GO222||!persistBeforeReloadGO160()"));assert.ok(c.includes("sans transférer les nouveaux progrès"));});
