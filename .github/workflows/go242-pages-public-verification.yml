@@ -1,0 +1,38 @@
+name: GO242 public Pages release verification
+on:
+  push:
+    branches:
+      - qa/go242-pages-public-verification
+permissions:
+  contents: read
+jobs:
+  verify-public-pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e413df76e3dddbe3036197dc88cbeea2003d1092
+          persist-credentials: false
+      - name: Verify published GO242 runtime bytes and MIME
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go242
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          for p in index.html forge-lab.html forge-lab-game-3.js forge-lab-game-5.js forge-lab-panel.js forge-visuals-go238.css bottom-nav-layout-v183.js home-layout-authority-v219.js forge-lab-game-2.js forge-lab-game-4.js forge-flow-go208.js forge-primary-go230.js forge-storage-scope-go223.js forge-resume-route-go225.js forge-lab-persistence-go215.js forge-migration-go211.js style.css recovery.html art/equipment/manifest.json art/ui/minerai.png; do
+            git show HEAD:"$p" > "$temp/expected"
+            code=$(curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 4 --max-time 25 -H 'Cache-Control: no-cache' -D "$temp/headers" -o "$temp/actual" -w '%{http_code}' "$base/$p?verify=go242")
+            test "$code" = 200
+            cmp "$temp/expected" "$temp/actual"
+            case "$p" in
+              *.html) grep -Eiq '^content-type: text/html' "$temp/headers" ;;
+              *.js) grep -Eiq '^content-type: (application|text)/javascript' "$temp/headers" ;;
+              *.css) grep -Eiq '^content-type: text/css' "$temp/headers" ;;
+              *.json) grep -Eiq '^content-type: application/json' "$temp/headers" ;;
+              *.png) grep -Eiq '^content-type: image/png' "$temp/headers" ;;
+            esac
+            echo "MATCH HTTP 200 $p"
+          done
+          echo '20 exact public files verified; no temporary access links or secrets used.'
