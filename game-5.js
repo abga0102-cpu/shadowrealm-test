@@ -1870,7 +1870,7 @@ function newCollectedPetGO173(before,pets){
 function showHatchedPetGO173(p){
  const rarity=RARITY[p.rarity],species=petSpecies(p),element=petElement(p);
  const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
- openModal('<section class="srHatchRevealGO173" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p><p class="mute small">Familier ajouté à ta collection.</p>'+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Éclosion réussie");
+ openModal('<section class="srHatchRevealGO173 srPetRevealGO194" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p><p class="mute small">Familier ajouté à ta collection.</p>'+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Éclosion réussie");
 }
 /* GO174: show only the familiar created by the existing fusion operation. */
 function petFusionRevealGO174(before,pets,result,source,order){
@@ -1881,7 +1881,7 @@ function petFusionRevealGO174(before,pets,result,source,order){
 function showFusedPetGO174(p,source,refund){
  const rarity=RARITY[p.rarity],previous=RARITY[source],species=petSpecies(p),element=petElement(p);
  const color=rarity?rarity.c:"#FFC29B",art=petArt(p);
- openModal('<section class="srHatchRevealGO173 srFusionRevealGO174" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srFusionRarityGO174"><span>'+esc(previous?previous.label:source)+'</span><span aria-hidden="true">→</span><strong class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</strong></div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p>'+(refund>0?'<p class="mute small">+'+fmt(refund)+' 🍎 remboursées</p>':'')+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Fusion réussie");
+ openModal('<section class="srHatchRevealGO173 srFusionRevealGO174 srPetRevealGO194" style="--hatchColor:'+color+'"><div class="srHatchStageGO173"><div class="srHatchRingGO173" aria-hidden="true"></div>'+(art?'<img class="srHatchArtGO173" src="'+esc(art)+'" alt="">':ic("paw",48))+'</div><h3>'+esc(species.label)+'</h3><div class="srFusionRarityGO174"><span>'+esc(previous?previous.label:source)+'</span><span aria-hidden="true">→</span><strong class="srHatchRarityGO173">'+esc(rarity?rarity.label:p.rarity)+'</strong></div><p style="color:'+element.c+'">'+ic(element.icon,14)+' '+esc(element.label)+'</p>'+(refund>0?'<p class="mute small">+'+fmt(refund)+' 🍎 remboursées</p>':'')+btn("Continuer",{cls:"green",act:"closeModal"})+'</section>',"Fusion réussie");
 }
 /* GO175: evolution feedback uses the actual before/after mount values. */
 function mountEvolutionRevealGO175(before,after,ok){

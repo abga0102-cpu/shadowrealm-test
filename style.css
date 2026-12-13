@@ -1136,3 +1136,16 @@ button:disabled, [aria-disabled="true"] { opacity: .48; cursor: not-allowed; fil
 [data-equip-inventory-id] .srInventoryArtGO178 img{max-width:100%;max-height:100%;object-fit:contain}
 [data-equip-inventory-id]>.flex1{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){[data-equip-inventory-id] .srInventoryArtGO178{width:36px!important;height:36px!important;flex-basis:36px!important}}
+
+/* GO194: short, compositor-friendly familiar reveal; keep all controls visible and usable. */
+.srPetRevealGO194 .srHatchStageGO173{width:min(180px,75vw);height:clamp(104px,28vh,150px)}
+.srPetRevealGO194 .srHatchArtGO173{width:min(132px,60vw);height:clamp(96px,25vh,132px)}
+.srPetRevealGO194 .srHatchRingGO173{width:clamp(88px,22vh,118px);height:clamp(88px,22vh,118px)}
+.srPetRevealGO194 .srFusionRarityGO174{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .srPetRevealGO194 .srHatchArtGO173{animation:srPetRevealGO194 .48s cubic-bezier(.15,.7,.25,1) both}
+ .srPetRevealGO194 .srHatchRarityGO173{animation:srPetLabelGO194 .22s ease-out .12s both}
+}
+@keyframes srPetRevealGO194{from{transform:translateY(8px) scale(.86);opacity:.55}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes srPetLabelGO194{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.srPetRevealGO194 .srHatchArtGO173,.srPetRevealGO194 .srHatchRarityGO173,.srPetRevealGO194 .srHatchRingGO173{animation:none!important}}
