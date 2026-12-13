@@ -26,7 +26,7 @@ const TREE_TYPES = {
   COMBAT:      { label: "Combat",      c: "#E5484D", icon: "sword",   desc: "Augmente ta puissance offensive." },
   SURVIE:      { label: "Survie",      c: "#3FB950", icon: "heart",   desc: "Prolonge ton autonomie de récolte." },
   VITESSE:     { label: "Vitesse",     c: "#4A90D9", icon: "haste",   desc: "Réduit les temps d'attente." },
-  RESSOURCES:  { label: "Ressources",  c: "#B15CF6", icon: "poussiere", desc: "Améliore tes gains et ton économie." },
+  RESSOURCES:  { label: "Ressources",  c: "#B15CF6", icon: "gold", desc: "Améliore tes gains et ton économie." },
   FAMILIERS:   { label: "Familiers",   c: "#F5C542", icon: "crown",   desc: "Renforce tes familiers et l'éclosion." },
   COMPETENCES: { label: "Compétences", c: "#3FE0C0", icon: "sparkle", desc: "Renforce tes compétences." },
   SPECIAL:     { label: "Nœuds spéciaux", c: "#FFD65E", icon: "key",  desc: "Gros bonus uniques et structurants." },
@@ -1567,7 +1567,6 @@ const TREE_EFFECT_INFO = {
   minerai:     "Minerais obtenus (Forge et Raid Minerai)",
   essence:     "Essence animale obtenue",
   skillPts:    "Éclats de Compétence obtenus",
-  dust:        "Poussière obtenue au recyclage",
   raidMinerai: "Minerais gagnés spécifiquement au Raid Minerai",
   research:    "Réduit la durée des recherches de l’Arbre",
   forgeTime:   "Réduit le temps d’amélioration de la Forge",
@@ -2098,39 +2097,11 @@ const ACT = {
 
   // items
   itemDetail: (a, b) => showItemDetail(a, b),
-  previewEquip: (a) => {
-    const it = S.inventory.find((x) => x.id === a); if (!it) return;
-    equipPreviewSet[it.slot] = it.id; render();
-  },
-  suggestEquipmentBuild: (mode) => {
-    if(route!=="equipement"||recycleSelectMode) return;
-    const candidate=suggestEquipmentBuild(S,SLOTS,mode,computeDerived,equipCompareScores);
-    if(!candidate||!Object.keys(candidate).length){toast("Aucune amélioration trouvée pour cet objectif.");return;}
-    equipPreviewSet=candidate;
-    render();
-  },
-  clearEquipPreview: () => { equipPreviewSet = {}; render(); },
-  equipPreviewSet: () => {
-    const ids = Object.values(equipPreviewSet); equipPreviewSet = {};
-    ids.forEach((id) => equipItem(id)); closeModal(); toast(ids.length > 1 ? "Set équipé" : "Équipé", true);
-  },
-  equip: (a) => { equipPreviewSet = {}; equipItem(a); closeModal(); toast("Équipé", true); },
-  unequip: (a) => { unequipItem(a); closeModal(); toast("Déséquipé"); },
-  recycle: (a) => { const d = recycleItem(a); toast(d ? "+" + d + " poussière" : "Objet introuvable", !!d); },
-  upgradeItem: (a) => {
-    const r=upgradeItem(a);
-    if (!r.ok) { toast(r.reason==="dust" ? "Poussière insuffisante" : "Objet introuvable"); return; }
-    showItemDetail(a, null);
-    toast(r.success ? "Amélioration réussie · " + (r.statLabel || "Stat") + " +" + (r.statGain || 0).toLocaleString("fr-FR", {minimumFractionDigits:2, maximumFractionDigits:2}) + (Number(r.globalPowerGain)>0 ? " · Puissance +" + fmt(r.globalPowerGain) : "") : "Échec · objet conservé", r.success);
-  },
-  itemSealMinus: (a) => { itemSealPlan[a]=Math.max(0,itemSealCount(a)-1); showItemDetail(a,null); },
-  itemSealPlus: (a) => {
-    const it=Object.values(S.equipped).find(x=>x&&x.id===a)||S.inventory.find(x=>x.id===a);
-    if(!it)return;
-    const maxNeed=Math.ceil((100-itemUpgradeChance(it))/5);
-    const owned=(S.sanctuary&&S.sanctuary.stabilitySeals)||0;
-    itemSealPlan[a]=Math.min(maxNeed,owned,itemSealCount(a)+1); showItemDetail(a,null);
-  },
+  // GO210: stale UI events cannot revive the old bag or enhancement actions.
+  previewEquip: () => false, suggestEquipmentBuild: () => false,
+  clearEquipPreview: () => false, equipPreviewSet: () => false,
+  equip: () => false, unequip: () => false, recycle: () => false,
+  upgradeItem: () => false, itemSealMinus: () => false, itemSealPlus: () => false,
   rarityInfo: () => showRarityInfo(),
   autoSkills: () => {
     update((s) => { s.autoSkills = !s.autoSkills; });
@@ -2141,27 +2112,14 @@ const ACT = {
     const why = castSkill(a);
     if (why) toast(why);
   },
-  invFilter: (a) => { invFilter = a; if(recycleSelectMode) recycleSelectedIds.clear(); render(); },
-  equipInventorySort: (a) => { if(a==='rarity'||a==='power'){equipInventorySort=a;render();} },
-  toggleRecycleSelect: () => { recycleSelectMode=!recycleSelectMode; recycleSelectedIds.clear(); render(); },
-  toggleRecycleItem: (a) => { if(!recycleSelectMode||!visibleInventoryGO190(S.inventory,invFilter,route==='equipement'?equipRarityFilterGO190:'ALL').some(it=>it.id===a))return; recycleSelectedIds.has(a)?recycleSelectedIds.delete(a):recycleSelectedIds.add(a); render(); },
-  pickInventoryRarityGO190: () => { if(route==='equipement')showInventoryRarityGO190(); },
-  setInventoryRarityGO190: (a) => { if(route!=='equipement'||!validInventoryRarityGO190(a,EQUIP_RARITY_ORDER))return; if(a!==equipRarityFilterGO190){equipRarityFilterGO190=a;recycleSelectedIds.clear();}closeModal();render(); },
-  selectVisibleRecycle: () => { if(!recycleSelectMode)return; const list=visibleInventoryGO190(S.inventory,invFilter,route==='equipement'?equipRarityFilterGO190:'ALL'); list.forEach(x=>recycleSelectedIds.add(x.id)); render(); },
-  askRecycleSelected: () => { if(!recycleSelectMode)return; askRecycleIds(selectedRecycleItems().map(it=>it.id),'Recycler la sélection'); },
-  doRecycleSelected: (a) => { const ids=String(a||'').split(',').filter(Boolean); const r=recycleItemsByIds(ids); recycleSelectedIds.clear(); recycleSelectMode=false; recycleSlots.clear(); closeModal(); toast(r.n?r.n+' objet'+(r.n>1?'s':'')+' recyclé'+(r.n>1?'s':'')+' · +'+fmt(r.dust)+' poussière':'Rien à recycler',!!r.n); render(); },
-  recycleSlotsPicker: () => { recycleSlots.clear(); showRecycleSlotsPicker(); },
-  toggleRecycleSlot: (a) => { recycleSlots.has(a)?recycleSlots.delete(a):recycleSlots.add(a); showRecycleSlotsPicker(); },
-  askRecycleSlots: () => { const ids=S.inventory.filter(x=>recycleSlots.has(x.slot)).map(x=>x.id); askRecycleIds(ids,'Recycler les catégories'); },
-  pickRecycleRarity: () => showRecyclePicker(),
-  setRecycleRarity: (a) => { recycleRarity = a; closeModal(); render(); },
-  askRecycleBatch: () => askRecycleBatch(),
-  doRecycleBatch: () => {
-    const r = recycleBatch(recycleRarity);
-    closeModal();
-    toast(r.n ? r.n + " objet" + (r.n > 1 ? "s" : "") + " recyclé" + (r.n > 1 ? "s" : "") + " · +" + fmt(r.dust) + " poussière" : "Rien à recycler", !!r.n);
-    render();
-  },
+  invFilter: () => false, equipInventorySort: () => false,
+  toggleRecycleSelect: () => false, toggleRecycleItem: () => false,
+  pickInventoryRarityGO190: () => false, setInventoryRarityGO190: () => false,
+  selectVisibleRecycle: () => false, askRecycleSelected: () => false,
+  doRecycleSelected: () => false, recycleSlotsPicker: () => false,
+  toggleRecycleSlot: () => false, askRecycleSlots: () => false,
+  pickRecycleRarity: () => false, setRecycleRarity: () => false,
+  askRecycleBatch: () => false, doRecycleBatch: () => false,
   showSkillBuildGO115: (mode) => showSkillBuildGO115(mode),
   applySkillBuildGO115: (mode) => {
     const plan=skillBuildPendingGO115;skillBuildPendingGO115=null;

@@ -273,10 +273,10 @@ function equipmentMasteryInfoFromCount(count) {
     : 100;
   return {
     count:n, rank:current.rank, roman:current.roman, bonusPct:current.bonusPct,
-    rewardDust:current.rewardDust || 0,
+    rewardDust:0, // historical ladder metadata is not a payable reward
     currentNeed:current.need, nextNeed:next ? next.need : null,
     nextRoman:next ? next.roman : null,
-    nextRewardDust:next ? (next.rewardDust || 0) : 0,
+    nextRewardDust:0,
     progressPct, maxed:!next
   };
 }
@@ -1401,7 +1401,7 @@ function ascensionPreview(s, sys) {
     label: "Forge",
     reset: [["Niveau de Forge", s.forge.level + " → 1"],
             ["Équipement (sac + porté)", fmt(s.inventory.length + SLOTS.filter((k) => s.equipped[k]).length)]],
-    keep: [["Minerai", fmt(s.minerai)], ["Poussière", fmt(s.poussiere)]],
+    keep: [["Minerai", fmt(s.minerai)]],
     gain: "Puissance de base des équipements ×" + mul });
   return Object.assign(common, {
     label: "Compétence",
@@ -1429,8 +1429,7 @@ function doAscendMastery(sys) {
       st.forge.upgradeEnd = 0; st.forge.masteryLevel = 0; st.forge.masteryProgress = 0;
       st.inventory = [];
       SLOTS.forEach((k) => { st.equipped[k] = null; });
-      // Minerai and Poussiere both survive: one buys the forging, the other buys
-      // the upgrading. Section 2 spares the currency, not just the one it names.
+      // Minerai survives. Equipment sales are gold-only; the retired currency stays inert.
     } else {
       st.skillMastery = { level: 0, count: 0, progress: 0 };
       st.skills = {};
@@ -3012,12 +3011,12 @@ function migrate(s, name) {
   if (!Object.prototype.hasOwnProperty.call(s, "sanctuaryMergeRefundV31")) {
     const oldSanct = (s.sanctuary && typeof s.sanctuary === "object") ? s.sanctuary : {};
     const disc = (oldSanct.discovered && typeof oldSanct.discovered === "object") ? oldSanct.discovered : {};
-    const refund = { minerai: 0, poussiere: 0, eclat: 0, essence: 0 };
+    const refund = { minerai: 0, eclat: 0, essence: 0 };
     if (disc.r1) refund.minerai += 200;
     if (disc.r2) { refund.eclat += 20; refund.essence += 20; }
-    if (disc.r3) { refund.poussiere += 150; refund.minerai += 250; }
+    if (disc.r3) refund.minerai += 250;
     if (disc.r4) { refund.eclat += 50; refund.essence += 50; }
-    if (disc.r5) { refund.poussiere += 500; refund.essence += 100; }
+    if (disc.r5) refund.essence += 100;
     Object.keys(refund).forEach((k) => { merged[k] = Math.max(0, Number(merged[k]) || 0) + refund[k]; });
     const discoveredCount = ["r1","r2","r3","r4","r5"].filter((id) => !!disc[id]).length;
     const totalFusions = Math.max(0, Math.floor(Number(oldSanct.fusions) || 0));
@@ -3450,7 +3449,7 @@ function computeDerived(s) {
     mineraiBonus: treeSum(s, "minerai"),
     essenceBonus: treeSum(s, "essence"),
     eclatBonus: treeSum(s, "skillPts"),
-    dustBonus: treeSum(s, "dust"),
+    dustBonus: 0, // legacy derived field, no active effect
     raidMineraiBonus: treeSum(s, "raidMinerai"),
     forgeFree: treeSum(s, "forgeFree"),
     eggFree: treeSum(s, "eggFree"),

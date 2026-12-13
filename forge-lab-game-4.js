@@ -291,9 +291,9 @@ function scrAccueil() {
         ic("trash", 12) +
         '<span class="flex1 tiny b">' +
           (!S.forge.filter || !forgeDiscarded(S).length
-            ? "Filtre · tout est conservé"
+            ? "Filtre · tout comparer"
             : "Filtre · " + forgeDiscarded(S).map((r) => RARITY[r].label).join(", ") +
-              " → poussière") + "</span>" +
+              " → vente en or") + "</span>" +
         '<span class="pill" style="color:' + (S.forge.filter ? "var(--purpleLit)" : "var(--dim)") +
           ";border-color:" + (S.forge.filter ? "var(--purple)" : "var(--line)") + '">' +
           (S.forge.filter ? "ACTIF" : "INACTIF") + "</span>" +
@@ -405,56 +405,11 @@ function combatBarHTML() {
    the item into S.equipped and pushes the replaced one back -- so this can
    never eat what the hero is wearing. It still confirms first: it is the only
    irreversible action in the game that can touch dozens of items at once. */
-function recycleValue(it) { return dustValue(S, it); }
-function recycleBatch(rarity) {
-  const hit = S.inventory.filter((x) => x.rarity === rarity);
-  if (!hit.length) return { n: 0, dust: 0 };
-  const dust = hit.reduce((a, x) => a + recycleValue(x), 0);
-  const gold = hit.reduce((a,x)=>a+Math.max(0,Number(x.srForgeRecycleGoldV547)||0),0);
-  update((st) => {
-    st.inventory = st.inventory.filter((x) => x.rarity !== rarity);
-    st.poussiere += dust;
-    st.gold += gold;
-  });
-  return { n: hit.length, dust: dust, gold: gold };
-}
-function showRecyclePicker() {
-  const rows = EQUIP_RARITY_ORDER.map((r) => {
-    const hit = S.inventory.filter((x) => x.rarity === r);
-    const dust = hit.reduce((a, x) => a + recycleValue(x), 0);
-    const c = RARITY[r].c;
-    return '<div class="itemRow" style="border-left-color:' + c + ";opacity:" + (hit.length ? 1 : 0.4) +
-      '" data-act="setRecycleRarity" data-arg="' + r + '">' +
-      '<div class="imini" style="width:22px;height:22px;border-color:' + c + '80">' + ic("bag", 12) + "</div>" +
-      '<div class="flex1"><div class="b small" style="color:' + c + '">' + RARITY[r].label + "</div>" +
-      '<div class="mute tiny b">' + hit.length + " objet" + (hit.length > 1 ? "s" : "") +
-        (hit.length ? " · +" + fmt(dust) + " poussière" : "") + "</div></div>" +
-      (recycleRarity === r ? '<span class="pill" style="color:var(--greenLit);border-color:#3FB950">Choisi</span>' : "") +
-      "</div>";
-  }).join("");
-  openModal(rows + '<div class="mt6">' + btn("Fermer", { cls: "ghost", small: true, act: "closeModal" }) + "</div>",
-    "Choisir une rareté");
-}
-function askRecycleBatch() {
-  const hit = S.inventory.filter((x) => x.rarity === recycleRarity);
-  const c = RARITY[recycleRarity].c;
-  if (!hit.length) { toast("Aucun objet " + RARITY[recycleRarity].label); return; }
-  const dust = hit.reduce((a, x) => a + recycleValue(x), 0);
-  const best = hit.slice().sort((a, b) => b.power - a.power)[0];
-  openModal('<div class="center" style="margin-bottom:6px">' + ic("trash", 30) + "</div>" +
-    '<div class="modalT center" style="color:' + c + '">' + hit.length + " OBJET" + (hit.length > 1 ? "S" : "") + "</div>" +
-    '<div class="dim small center" style="margin:4px 0 8px;line-height:1.5">Recycler tous tes objets <b style="color:' +
-      c + '">' + RARITY[recycleRarity].label + "</b> ?<br>Tu récupères <b style=\"color:var(--purpleLit)\">" +
-      fmt(dust) + '</b> poussière.</div>' +
-    '<div class="card" style="padding:7px 9px"><div class="kv"><span class="dim">Meilleur objet concerné</span><b>' +
-      esc(SLOT_LABEL[best.slot] || best.slot) + " · " + fmt(best.power) + "</b></div>" +
-    '<div class="kv"><span class="dim">Équipement porté</span><b style="color:var(--greenLit)">jamais touché</b></div></div>' +
-    '<div class="mute tiny center mt6">Action irréversible.</div>' +
-    '<div class="row gap6 mt8">' +
-      btn("Annuler", { cls: "ghost", small: true, act: "closeModal" }) +
-      btn(ic("trash", 13) + "Recycler", { cls: "red", small: true, act: "doRecycleBatch" }) +
-    "</div>", "Recyclage groupé");
-}
+// GO210: historical entry points deliberately cannot mutate or pay a retired bag.
+function recycleValue(it) { return 0; }
+function recycleBatch(rarity) { return {n:0,gold:0}; }
+function showRecyclePicker() { return false; }
+function askRecycleBatch() { return false; }
 /* ---------------- INVENTAIRE ---------------- */
 let invFilter = "ALL";
 /* GO190: display rarity is independent from the destructive recycle rarity picker. */
@@ -484,25 +439,9 @@ function visibleRecycleSelectionGO191(items,slot,rarity,ids){
 function selectedRecycleItems() {
  return visibleRecycleSelectionGO191(S.inventory,invFilter,typeof route!=="undefined"&&route==="equipement"?equipRarityFilterGO190:"ALL",recycleSelectedIds);
 }
-function recycleItemsByIds(ids) {
-  const set = new Set(ids);
-  const hit = S.inventory.filter((x) => set.has(x.id));
-  const dust = hit.reduce((a,x)=>a+recycleValue(x),0);
-  const gold = hit.reduce((a,x)=>a+Math.max(0,Number(x.srForgeRecycleGoldV547)||0),0);
-  if (!hit.length) return {n:0,dust:0,gold:0};
-  update((st)=>{ st.inventory=st.inventory.filter((x)=>!set.has(x.id)); st.poussiere+=dust; st.gold+=gold; });
-  return {n:hit.length,dust,gold};
-}
-function showRecycleSlotsPicker() {
-  const rows=SLOTS.map((slot)=>{ const hit=S.inventory.filter(x=>x.slot===slot); const on=recycleSlots.has(slot); return '<div class="itemRow" data-act="toggleRecycleSlot" data-arg="'+slot+'" style="cursor:pointer;border-left-color:'+(on?'var(--purple)':'var(--line)')+'"><div class="flex1"><div class="b small">'+SLOT_LABEL[slot]+'</div><div class="mute tiny">'+hit.length+' objet'+(hit.length>1?'s':'')+'</div></div><span class="pill" style="color:'+(on?'var(--greenLit)':'var(--textMute)')+';border-color:'+(on?'#3FB950':'var(--line)')+'">'+(on?'Sélectionnée':'Choisir')+'</span></div>'; }).join('');
-  const hit=S.inventory.filter(x=>recycleSlots.has(x.slot)); const dust=hit.reduce((a,x)=>a+recycleValue(x),0);
-  openModal(rows+'<div class="notice mt6">'+hit.length+' objet'+(hit.length>1?'s':'')+' · +'+fmt(dust)+' poussière</div><div class="row gap6 mt8">'+btn('Fermer',{cls:'ghost',small:true,act:'closeModal'})+btn(ic('trash',12)+' Recycler catégories',{cls:'red',small:true,act:'askRecycleSlots',dis:!hit.length})+'</div>','Recycler par catégories');
-}
-function askRecycleIds(ids,title) {
-  const hit=S.inventory.filter(x=>ids.includes(x.id)); if(!hit.length){toast('Aucun objet sélectionné');return;}
-  const dust=hit.reduce((a,x)=>a+recycleValue(x),0);
-  openModal('<div class="center">'+ic('trash',30)+'</div><div class="modalT center mt6">'+hit.length+' OBJET'+(hit.length>1?'S':'')+'</div><div class="dim small center mt6">Tu récupères <b style="color:var(--purpleLit)">'+fmt(dust)+'</b> poussière.<br>L’équipement porté ne sera jamais touché.</div><div class="mute tiny center mt6">Action irréversible.</div><div class="row gap6 mt8">'+btn('Annuler',{cls:'ghost',small:true,act:'closeModal'})+btn(ic('trash',12)+' Recycler',{cls:'red',small:true,act:'doRecycleSelected',arg:ids.join(',')})+'</div>',title);
-}
+function recycleItemsByIds(ids) { return {n:0,gold:0}; }
+function showRecycleSlotsPicker() { return false; }
+function askRecycleIds(ids,title) { return false; }
 /* GO189: rank each rarity once per inventory render, preserving order and selection. */
 function sortInventoryGO189(list,mode,rank,legacyPower=false){
  const ranks=new Map();
@@ -511,70 +450,7 @@ function sortInventoryGO189(list,mode,rank,legacyPower=false){
  const byPower=legacyPower?(a,b)=>b.power-a.power:(a,b)=>(Number(b.power)||0)-(Number(a.power)||0);
  return list.slice().sort(mode==="power"?(a,b)=>byPower(a,b)||byRarity(a,b):(a,b)=>byRarity(a,b)||byPower(a,b));
 }
-function scrInventaire() {
-  const list = invFilter === "ALL" ? S.inventory : S.inventory.filter((i) => i.slot === invFilter);
-  const sorted = sortInventoryGO189(list,"rarity",equipRank,true);
-  const res = [
-    { icon: "gold", label: "Or", v: S.gold, c: C.gold },
-    { icon: "minerai", label: "Minerai", v: S.minerai, c: C.blue },
-    { icon: "poussiere", label: "Poussière", v: S.poussiere, c: "#B15CF6" },
-    { icon: "eclat", label: "Éclat", v: S.eclat, c: "#9B5CF6" },
-    { icon: "essence", label: "Essence", v: S.essence, c: "#FF7A3D" },
-    { icon: "gem", label: "Rubis", v: S.gems, c: "#FF4D8D" },
-    { icon: "chart", label: "PE", v: S.pe || 0, c: "#3FCFD6" },
-  ];
-  const filters = ["ALL"].concat(SLOTS);
-
-  return topbar("Inventaire", '<span class="pill">' + S.inventory.length + " objets</span>") +
-    '<div class="pad mt6">' +
-      '<div class="card frame"><div class="row" style="flex-wrap:wrap">' + res.map((r) =>
-        '<div class="row gap6" style="width:33.33%;padding:6px 0">' + ic(r.icon, 20) +
-        '<div><div class="mute tiny b" style="letter-spacing:.3px">' + r.label.toUpperCase() +
-        '</div><div class="bb" style="font-size:13px;color:' + r.c + '">' + fmt(r.v) + "</div></div></div>").join("") + "</div></div>" +
-      '<div class="seg mt10">' + filters.map((f) =>
-        '<span class="' + (invFilter === f ? "on" : "") + '" data-act="invFilter" data-arg="' + f + '">' +
-        (f === "ALL" ? "Tout" : SLOT_LABEL[f]) + "</span>").join("") + "</div>" +
-      // pick a rarity, then clear every unequipped item of it in one go
-      (() => {
-        const n = S.inventory.filter((x) => x.rarity === recycleRarity).length;
-        const c = RARITY[recycleRarity].c;
-        return '<div class="row gap6 mt6">' +
-          btn('<span class="row gap4" style="min-width:0"><i class="rdot" style="background:' + c + ";color:" + c +
-              '"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-              RARITY[recycleRarity].label + "</span></span>" +
-              '<span class="mute" style="font-weight:700">' + n + "</span>",
-            { small: true, cls: "ghost", act: "pickRecycleRarity",
-              style: "flex:1;justify-content:space-between;padding:5px 9px" }) +
-          btn(ic("trash", 12) + "Recycler tout",
-            { small: true, cls: "dark", act: "askRecycleBatch", dis: n === 0,
-              style: "width:auto;padding:5px 9px" }) +
-        "</div>";
-      })() +
-      '<div class="sect" style="margin:16px 0 9px">Objets<div class="iBtn" data-act="rarityInfo" title="Raretés">i</div></div>' +
-      (sorted.length === 0 ? '<div class="notice center">Aucun objet. Forge de l\'équipement depuis l\'Accueil.</div>'
-        : sorted.map((it) =>
-        '<div class="itemRow" style="border-left-color:' + RARITY[it.rarity].c + '">' +
-          '<div class="imini" style="width:32px;height:32px;border-color:' + RARITY[it.rarity].c +
-          '80;box-shadow:0 0 10px ' + RARITY[it.rarity].c + '3d">' + slotIcon(it.slot, 20, it) + "</div>" +
-          '<div class="flex1"><div class="b small">' + esc(equipmentDisplayName(it)) + "</div>" +
-          '<div class="mute tiny b row gap4">' +
-          (MASTERY_STAT[it.slot] === "dmg" ? ic("sword", 9) + "+" + fmtEquipStat(it.damage)
-            : ic("heart", 9) + "+" + fmtEquipStat(it.hp)) +
-          (it.weaponType ? ' <span style="opacity:.8">· ' + WEAPON_TYPES[it.weaponType].name + "</span>" : "") + "</div>" +
-          (it.affixes && it.affixes.length
-            ? '<div class="row gap4 mt6" style="flex-wrap:wrap">' + it.affixes.map((a) =>
-                '<span class="tag" style="color:' + affixColor(a) + ";border-color:" + affixColor(a) +
-                '66;background:#0A101Ccc">' + affixText(a) + "</span>").join("") + "</div>"
-            : "") + "</div>" +
-          rtag(it.rarity) +
-          '<div class="col gap4">' +
-            btn("Équiper", { small: true, cls: "green", act: "equip", arg: it.id, style: "padding:5px 8px;font-size:10.5px" }) +
-            btn(ic("cycle", 10) + Math.floor((equipRank(it.rarity) + 1) * 5 + it.power * 0.2),
-              { small: true, cls: "dark", act: "recycle", arg: it.id, style: "padding:5px 8px;font-size:10.5px" }) +
-          "</div></div>").join("")) +
-    '<div style="height:2px"></div></div>';
-}
-
+function scrInventaire() { return scrEquipement(); }
 
 /* ---------------- ÉQUIPEMENT UNIFIÉ ---------------- */
 function scrHerosStats() {

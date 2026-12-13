@@ -2496,14 +2496,7 @@ function equipItem(id){return false;}
 function unequipItem(slot){return false;}
 /* What a piece is worth as Poussiere. The Inventory and the Forge filter must
    pay the same, so the formula lives here and takes the state it reads. */
-function dustValue(s, it) {
-  /* Le recyclage se base sur la puissance originale, jamais sur la puissance
-     gonflée par les améliorations Poussière : aucune boucle de remboursement. */
-  const original = Math.max(0, it.originalPower != null ? it.originalPower :
-    ((it.baseDamage || 0) + (it.baseHp || 0)) || it.power || 0);
-  return Math.floor(((equipRank(it.rarity) + 1) * 5 + original * 0.2)
-    * (1 + treeSum(s, "dust") / 100));
-}
+function dustValue(s, it) { return 0; } // compatibility only; direct forge sale owns all prices
 function recycleItem(id){return 0;}
 /* V456 fallback: Equipment Mastery rank and Dust enhancement level are
    separate. Dust economy reads upgradeLevel only. */
