@@ -109,7 +109,7 @@
       wrappedScrFamiliers.__srV322A=true;
       wrappedScrFamiliers.__srPrevious=previousScrFamiliers;
       scrFamiliers=wrappedScrFamiliers;
-      try{if(typeof SCREENS!=='undefined'&&SCREENS&&typeof SCREENS.familiers==='function')SCREENS.familiers=wrappedScrFamiliers;}catch(_){ }
+      try{if(typeof SCREENS!=='undefined'&&SCREENS&&SCREENS.familiers===previousScrFamiliers)SCREENS.familiers=wrappedScrFamiliers;}catch(_){ }
     }
   }catch(_){ }
 
