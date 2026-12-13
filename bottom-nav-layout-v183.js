@@ -245,7 +245,7 @@
 
     imp(tabs,'box-sizing','border-box');
     imp(tabs,'display','grid');
-    imp(tabs,'grid-template-columns','repeat(4,minmax(0,1fr))');
+    imp(tabs,'grid-template-columns','repeat('+Math.max(1,tabs.querySelectorAll(':scope > .tab').length)+',minmax(0,1fr))');
     imp(tabs,'grid-template-rows',row);
     imp(tabs,'align-items','start');
     imp(tabs,'height','calc('+row+' + env(safe-area-inset-bottom))');

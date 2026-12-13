@@ -1136,7 +1136,6 @@ let arenaMatrixRun = null;
 
 const TABS = [
   { id: "accueil",       label: "Accueil",       icon: "castle" },
-  { id: "equipement",    label: "Équipement",    icon: "swords" },
   { id: "developpement", label: "Développement", icon: "tree" },
   { id: "parametres",    label: "Réglages",      icon: "gear" },
 ];

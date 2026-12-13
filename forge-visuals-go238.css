@@ -42,7 +42,7 @@
 
 /* GO239 — keep the two rows and the primary action inside the existing home slot. */
 #app #screen #homeForge.dock239{
- display:flex!important;flex-direction:column!important;gap:4px!important;justify-content:center!important;
+ display:flex!important;flex-direction:column!important;gap:3px!important;justify-content:center!important;
  padding:2px 6px!important;background:linear-gradient(180deg,#142c42,#091426)!important;
  border:1px solid #536a84!important;border-radius:12px!important
 }
@@ -60,10 +60,10 @@
 .tools239,.links239{display:grid;gap:5px;margin-top:5px}
 .links239{grid-template-columns:1fr 1fr}
 .links239>*{min-height:44px!important}
-#homeForge .worn239{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+#homeForge .worn239{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;flex:none}
 #homeForge .gear239{
  display:flex;position:relative;isolation:isolate;flex-direction:column;justify-content:center;align-items:center;
- height:clamp(44px,calc((var(--srForgeH,228px) - 121px)/2),64px);padding:0;min-width:0;
+ height:44px;padding:0;min-width:0;
  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--metal) 52%,#152138),#0b1424 88%);
  border:1px solid var(--metal);border-radius:9px;color:#fff;cursor:pointer;box-shadow:inset 0 1px #ffffff38
 }
@@ -77,11 +77,11 @@
 #app #screen #homeForge.dock239 .srForgeActionLabel266 b{font-size:15px!important}
 #app #screen #homeForge.dock239 .srForgeActionLabel266 small{font-size:12px!important}
 #homeForge.dock239 .strike238{margin:0!important;position:relative;bottom:auto}
-#app.srHomeFullArena:has(.dock239){--srForgeH:clamp(209px,27svh,230px)!important}
+#app.srHomeFullArena:has(.dock239){--srForgeH:198px!important}
 .srForgeChoiceGO209 .compare239{grid-template-columns:1fr}
-.compare239 .srForgeChoiceCardGO209{grid-template-columns:60px 1fr 1fr 1fr;align-items:center;gap:4px}
-.compare239 .srForgeChoiceArtGO209{grid-row:1/4;grid-column:1;min-height:48px}
-.compare239 .srForgeChoiceArtGO209 img{max-width:52px;max-height:52px}
+.compare239 .srForgeChoiceCardGO209{grid-template-columns:44px repeat(3,minmax(0,1fr));align-items:center;gap:2px 6px;padding:5px}
+.compare239 .srForgeChoiceArtGO209{grid-row:1/4;grid-column:1;min-height:42px}
+.compare239 .srForgeChoiceArtGO209 img{max-width:42px;max-height:42px}
 .compare239 .srForgeChoiceCardGO209>small{grid-column:2/4;text-align:left}
 .compare239 .srForgeChoiceCardGO209>b{grid-column:4;font-size:11px}
 .compare239 .srForgeChoiceCardGO209>span{grid-column:2/5;text-align:left;font-size:13px;font-weight:bold}
@@ -115,3 +115,36 @@
  #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266>.ico{display:none!important}
  #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266 b{font-size:12px!important}
 }
+
+/* GO241: compact lower comparison sheet. Keep upper arena readable, and keep
+   the existing reversible equip/sell actions reachable on short screens. */
+#app #screen #homeForge.dock239{box-sizing:border-box!important;min-height:0!important}
+#app #screen #homeForge.dock239 .dockHead239{gap:4px;grid-template-columns:minmax(0,1fr) auto auto}
+#app #screen #homeForge.dock239 .dockHead239 summary{font-size:11px;padding-inline:5px}
+#app #screen #homeForge.dock239 .gear239 img{max-height:58%;max-width:70%}
+#app #screen #homeForge.dock239 .gear239 span{font-size:10px;line-height:12px}
+#app #screen #homeForge.dock239:has(.settings239[open]){justify-content:flex-start!important;min-height:100%!important}
+#overlay:has(.srForgeChoiceGO209){
+ align-items:flex-end!important;padding:0 8px calc(58px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(to bottom,transparent 0%,#02040a22 30%,#02040abb 100%)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card{
+ max-width:440px!important;max-height:min(65%,390px)!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead{padding:3px 8px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mt{font-size:12px!important;letter-spacing:.25px!important}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mx{width:44px!important;height:44px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mbody{padding:5px 7px!important;overflow:auto!important;min-height:0;overscroll-behavior:contain}
+.srForgeChoiceGO209{gap:4px!important}
+.comparisonSummary241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 5px}
+.comparisonSummary241>.b{font-size:13px!important;line-height:1.2}
+.comparisonSummary241>.tiny{font-size:10px!important}
+.compare239{gap:4px!important}
+.compare239 .srForgeChoiceCardGO209>span{font-size:12px;line-height:1.15}
+.compare239 .srForgeChoiceCardGO209 .kv{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px}
+.compare239 .srForgeAffixesGO226 summary{min-height:22px;padding:1px 0}
+.decisions241{position:sticky;bottom:0;background:#101d31;z-index:2;padding:3px 0}
+.decisions241>.btn{min-height:44px!important}
+@media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:calc(54px + env(safe-area-inset-bottom))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:68%!important}}

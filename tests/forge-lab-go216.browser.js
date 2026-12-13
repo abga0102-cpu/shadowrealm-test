@@ -366,3 +366,45 @@ test('GO239 eight live slots and forge controls fit above navigation without scr
  await expect(page.locator('.srForgeChoiceCardGO209').first()).toBeVisible();
  expect(await page.evaluate(()=>S.equipped.arme.id)).toBe(worn);
 });
+
+test('GO241 three permanent tabs and lower forge comparison keep stage readable',async({page})=>{
+ await page.goto('/forge-lab.html?labPersist=1');await ready(page);
+ await page.evaluate(()=>{
+  S.forge.autoForge=false;S.forge.filter=false;
+  for(const slot of ShadowreachForgeFlow.SLOT_LIST)S.equipped[slot]=makeItem(slot,'EPIQUE',S.forge.level);
+  scheduleRender();
+ });
+ const tabs=page.locator('#tabs>.tab'),dock=page.locator('#homeForge.dock239');
+ await expect(tabs).toHaveCount(3);
+ await expect(page.locator('#tabs [data-arg="equipement"]')).toHaveCount(0);
+ await expect(dock.locator('.gear239')).toHaveCount(8);
+ const saved=await page.evaluate(()=>JSON.stringify(S.equipped));
+ for(const [width,height] of [[320,568],[375,812],[390,844]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>dock.evaluate(el=>{
+   const host=el.parentElement.getBoundingClientRect(),skill=document.getElementById('skillbar').getBoundingClientRect(),nav=document.getElementById('tabs').getBoundingClientRect();
+   return host.height<=200&&host.top>=skill.bottom-1&&host.bottom<=nav.top+1;
+  })).toBe(true);
+  await expect.poll(()=>tabs.evaluateAll(items=>items.every((item,i)=>i===0||Math.abs(item.getBoundingClientRect().width-items[0].getBoundingClientRect().width)<1))).toBe(true);
+ }
+ await dock.locator('summary').click();
+ await expect(dock.locator('[data-arg="equipement"]')).toBeVisible();
+ await dock.locator('[data-arg="equipement"]').click();
+ await expect(page.locator('.srHeroPortraitGO230')).toBeVisible();
+ expect(await page.evaluate(()=>JSON.stringify(S.equipped))).toBe(saved);
+ await page.evaluate(()=>{nav('accueil');forgeSummon(1);showForgeResult([])});
+ const sheet=page.locator('#overlay>.card'),stage=page.locator('#arena .floorTag');
+ await expect(sheet).toBeVisible();
+ for(const [width,height] of [[320,568],[375,812],[390,844]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(async()=>{
+   const a=await sheet.boundingBox(),b=await stage.boundingBox();
+   return !!a&&!!b&&a.y>=b.y+b.height-1&&a.y+a.height<=height;
+  }).toBe(true);
+  for(const act of ['forgeEquipGO209','forgeSellGO209']){
+   const button=sheet.locator('[data-act="'+act+'"]');
+   await expect(button).toBeVisible();await expect(button).toBeInViewport({ratio:.99});
+   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+ }
+});

@@ -46,7 +46,7 @@ function forgeHTML(){
   '<div class="tools239">'+upgradeHTML()+
   (upgrading>Date.now()&&speedOpen()?'<div class="srForgeInlineAccels511" role="region" aria-label="Runes de forge"><div class="srForgeSpeedList266">'+forgeAccelHTML()+'</div></div>':'')+
   '<div class="mastery239"></div>'+ascendCta('forge')+
-  '<div class="links239"><button data-act="rarityInfo">Raretés</button><a class="srArmoryGalleryLink" href="armurerie.html" target="_blank" rel="noopener">Armurerie ↗</a></div></div></details>';
+  '<div class="links239"><button data-act="go" data-arg="equipement">Détails du héros</button><button data-act="rarityInfo">Raretés</button><a class="srArmoryGalleryLink" href="armurerie.html" target="_blank" rel="noopener">Armurerie ↗</a></div></div></details>';
  return '<div class="card frame homeForge srForgePanel266 dock239" id="homeForge">'+
   '<div class="dockHead239">'+settings+'<span class="srForgeMineral266" aria-label="Minerai">'+ic('minerai',14)+'<b>'+ore+'</b></span>'+filter+'</div>'+
   (forgeAnimActive()?'':wornGrid239())+actionsHTML()+'</div>';
