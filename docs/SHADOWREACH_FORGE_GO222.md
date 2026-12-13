@@ -1,0 +1,3 @@
+# GO222 — isolated cutover rehearsal
+
+`forge-lab.html?labCutover=1` uses a dedicated test key and immutable original. Explicit file selection and confirmation precede staging and the GO221 conversion. The same candidate engine resumes the resulting profile under exclusive ownership; import/reset cannot overwrite this rehearsal. Refuse missing lock, changed source, conflicting backup or corrupt file. The legacy real-profile key and live entry point are untouched. Other shared modules remain subject to browser testing; no production writer retirement or promotion is claimed. Browser tests use synthetic data only.

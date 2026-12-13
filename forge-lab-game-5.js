@@ -2377,6 +2377,7 @@ const ACT = {
     toast("Sauvegarde exportée", true);
   },
   importSave: () => {
+    if(LAB_CUTOVER_GO222){toast("Import désactivé après la bascule de test",false);return;}
     const inp = document.createElement("input");
     inp.type = "file"; inp.accept = ".json,application/json";
     inp.onchange = () => {
@@ -2626,8 +2627,49 @@ async function startPersistentForgeLabGO215(){
   launchForgeLabGO215();
  }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e&&e.message||e));}
 }
+async function startCutoverLabGO222(){
+ const api=ShadowreachForgeCutoverLab,required=Object.keys(defaultState("Héros")),store=window.localStorage;
+ let raw=null;
+ try{
+  raw=store.getItem(api.KEY);
+  if(raw!==null){
+   const plan=ShadowreachForgeProfileCheck.prepare(raw,required);
+   if(!plan.ok)throw Error(plan.reason);
+   if(!plan.changed){
+    const owner=await api.open(navigator.locks,store,undefined,required);
+    if(!owner.ok)throw Error(owner.reason);
+    forgeLabOwnerGO215=owner;forgeLabRestoredGO215=owner.state;launchForgeLabGO215();return;
+   }
+  }
+  const box=document.createElement("section");box.id="forgeCutoverGO222";box.style.cssText="position:fixed;inset:0;z-index:100001;background:#101b2c;color:white;padding:28px;display:grid;align-content:center;gap:12px";
+  const title=document.createElement("h2");title.textContent="Répétition de migration";
+  const note=document.createElement("p");note.textContent="Copie de test uniquement. L'inventaire et la poussière seront retirés. Les équipements portés seront conservés.";
+  const file=document.createElement("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-label","Fichier de sauvegarde de test");file.disabled=raw!==null;
+  const status=document.createElement("p");status.setAttribute("role","status");
+  const button=document.createElement("button");button.type="button";button.textContent="Convertir la copie de test";button.disabled=true;
+  function preview(){
+   const p=ShadowreachForgeProfileCheck.prepare(raw,required);
+   if(!p.ok||!p.changed){status.textContent=p.reason||"Une ancienne sauvegarde est requise";button.disabled=true;return;}
+   try{const power=computePower(p.state),d=computeDerived(p.state);if(!Number.isFinite(power)||!Number.isFinite(d.maxHP))throw Error("invalid-derived");}
+   catch(e){status.textContent=String(e.message||e);button.disabled=true;return;}
+   status.textContent=p.removedItems+" objets en inventaire et "+p.removedDust+" poussières seront retirés de la copie.";button.disabled=false;
+  }
+  file.addEventListener("change",async()=>{button.disabled=true;try{raw=await file.files[0].text();preview();}catch(e){status.textContent="Lecture impossible";}});
+  button.addEventListener("click",async()=>{
+   button.disabled=true;file.disabled=true;
+   try{
+    const approved=raw,staged=await api.stage(navigator.locks,store,approved,required);if(!staged.ok)throw Error(staged.reason);
+    const owner=await api.open(navigator.locks,store,approved,required);if(!owner.ok)throw Error(owner.reason);
+    forgeLabOwnerGO215=owner;forgeLabRestoredGO215=owner.state;
+    box.remove();launchForgeLabGO215();
+   }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();box.remove();forgeLabStartupErrorGO215(String(e.message||e));}
+  });
+  box.append(title,note,file,status,button);document.body.appendChild(box);if(raw!==null)preview();
+ }catch(e){if(forgeLabOwnerGO215)await forgeLabOwnerGO215.close();forgeLabStartupErrorGO215(String(e.message||e));}
+}
 if(LAB_PERSIST_GO215){
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startPersistentForgeLabGO215,{once:true});else startPersistentForgeLabGO215();
+ const start=LAB_CUTOVER_GO222?startCutoverLabGO222:startPersistentForgeLabGO215;
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 }else launchForgeLabGO215();
 
 // ACCESSIBILITY_KEYBOARD_V20

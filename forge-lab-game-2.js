@@ -1,7 +1,8 @@
 /* =========================================================================
    ENGINE — port of GameContext.tsx
    ========================================================================= */
-const SAVE_KEY = "shadowreach.forge-laboratory.go215.save.v1"; // Never the actual player key
+const LAB_CUTOVER_GO222 = new URLSearchParams(location.search).get("labCutover")==="1";
+const SAVE_KEY = LAB_CUTOVER_GO222?ShadowreachForgeCutoverLab.KEY:"shadowreach.forge-laboratory.go215.save.v1"; // Never the actual player key
 // Build id is deliberately independent from SAVE_VERSION: changing the web build
 // must never migrate or erase the player's local progression.
 const APP_BUILD = document.querySelector('meta[name="shadowreach-build"]')?.content || "2026.09.06.50";
@@ -128,6 +129,7 @@ function publishSaveLoadGuardV430() {
   try {
     window.__srSaveLoadGuardV430 = Object.assign({}, saveLoadGuardV430, {
       allowWrite: function () {
+        if(SMOKE&&saveLoadGuardV430.blocked)return;
         saveLoadGuardV430.blocked = false;
         saveLoadGuardV430.reason = "user-authorized";
         publishSaveLoadGuardV430();
@@ -137,7 +139,7 @@ function publishSaveLoadGuardV430() {
 }
 
 let forgeJournalGO214=null,forgeLabOwnerGO215=null,forgeLabRestoredGO215=null;
-const LAB_PERSIST_GO215 = new URLSearchParams(location.search).get("labPersist")==="1";
+const LAB_PERSIST_GO215 = LAB_CUTOVER_GO222||new URLSearchParams(location.search).get("labPersist")==="1";
 function resetForgeJournalGO214(){
  if(forgeLabOwnerGO215){forgeJournalGO214=forgeLabOwnerGO215.session;return;}
  const storage=ShadowreachForgeSession.memoryStorage();
@@ -3026,6 +3028,7 @@ function cancelForgeWorkGO211(){
  forgeAnim=null;
 }
 function resetGame() {
+  if(LAB_CUTOVER_GO222)return false; // Preserve the imported rehearsal and its original.
   cancelForgeWorkGO211();
   if(saveLoadGuardV430.blocked)return false;
   const fresh=ShadowreachForgeFlow.migrateLegacy(defaultState("Héros"));

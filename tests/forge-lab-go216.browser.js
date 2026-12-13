@@ -90,3 +90,21 @@ test('unmarked campaign profile is rejected rather than silently doubled',async(
  const state=await page.evaluate(()=>({name:JSON.parse(localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1')).playerName,source:localStorage.getItem('shadowreach.forge-laboratory.go215.save.v1.legacy-source.v1')}));
  expect(state.name).not.toBe('Unmarked fixture');expect(state.source).toBeNull();
 });
+
+test('GO222 exact-source cutover boots the engine, checkpoints and preserves unrelated saves',async({page,context})=>{
+ await context.addInitScript(({key,value})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,value);},{key:playerKey,value:sentinel});
+ await page.goto('/forge-lab.html');await ready(page);
+ const raw=await page.evaluate(()=>{const s=defaultState('Cutover fixture');s.migrations={campaign800V322:true};s.level=37;s.floor=21;s.recordFloor=25;s.checkpoint=20;s.gold=12345;s.minerai=987;s.poussiere=321;s.forge.level=27;s.equipped.arme=makeItem('arme','RARE',27);s.inventory=[makeItem('casque','RARE',27)];s.power=computePower(s);return JSON.stringify(s,null,2);});
+ await page.goto('/forge-lab.html?labCutover=1');
+ const source=page.getByLabel('Fichier de sauvegarde de test');
+ await source.setInputFiles({name:'cutover-fixture.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ const convert=page.getByRole('button',{name:'Convertir la copie de test'});
+ await expect(convert).toBeEnabled();
+ expect(await page.evaluate(()=>localStorage.getItem(ShadowreachForgeCutoverLab.KEY))).toBeNull();
+ await convert.click();await ready(page);
+ const data=await page.evaluate(()=>({profile:JSON.parse(localStorage.getItem(ShadowreachForgeCutoverLab.KEY)),backup:localStorage.getItem(ShadowreachForgeCutoverLab.BACKUP),real:localStorage.getItem('shadowreach.save.local')}));
+ expect(data.backup).toBe(raw);expect(data.real).toBe(sentinel);expect(data.profile.playerName).toBe('Cutover fixture');expect(data.profile.recordFloor).toBe(25);expect(data.profile.equipped).toEqual(JSON.parse(raw).equipped);expect(data.profile.inventory).toEqual([]);expect(data.profile.poussiere).toBe(0);
+ await page.reload();await ready(page);expect(await page.evaluate(()=>S.playerName)).toBe('Cutover fixture');
+ expect(await page.evaluate(()=>resetGame())).toBe(false);
+ expect(await page.evaluate(()=>localStorage.getItem(ShadowreachForgeCutoverLab.BACKUP))).toBe(raw);
+});
