@@ -78,11 +78,15 @@
 #app #screen #homeForge.dock239 .srForgeActionLabel266 small{font-size:12px!important}
 #homeForge.dock239 .strike238{margin:0!important;position:relative;bottom:auto}
 #app.srHomeFullArena:has(.dock239){--srForgeH:198px!important}
-/* GO245: more usable room for equipped items, without squeezing the
-   short-screen layout. The renderer moves the battle line independently. */
+/* GO251: give the lower equipment banner a visible increase on tall
+   phones; keep the two compact tiers for constrained viewports. */
 @media(min-height:651px){
  #app.srHomeFullArena:has(.dock239){--srForgeH:222px!important}
  #app #screen #homeForge.dock239 .gear239{height:54px}
+}
+@media(min-height:760px){
+ #app.srHomeFullArena:has(.dock239){--srForgeH:270px!important}
+ #app #screen #homeForge.dock239 .gear239{height:76px}
 }
 .srForgeChoiceGO209 .compare239{grid-template-columns:1fr}
 .compare239 .srForgeChoiceCardGO209{grid-template-columns:44px repeat(3,minmax(0,1fr));align-items:center;gap:2px 6px;padding:5px}

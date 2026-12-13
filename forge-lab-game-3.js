@@ -811,8 +811,10 @@ function damageFloatLeftGO205(x,scale,width,critical){
 function forgeHomeGroundGO245(height,width,stageBottom){
   const normal=height*(1-22/ARENA_H);
   const unit=CHAR*Math.min(width/AW,height/ARENA_H);
-  const clearance=unit*1.45*.78+49;
-  return Math.min(normal,Math.max(height*.53,stageBottom+clearance));
+  // GO251: reserve readable nameplates, but do not anchor the fight at
+  // the bottom just because the comparison sheet is closed.
+  const clearance=unit*1.45*.78+36;
+  return Math.min(normal,Math.max(height*.50,stageBottom+clearance));
 }
 
 /* Keep the foot line above the actual panel, including shake/bob clearance.
@@ -837,10 +839,15 @@ function drawArena() {
   const vs = h / ARENA_H;
   const uni = CHAR * Math.min(scale, vs);
   let groundY = h - 22 * vs;
-  if(arenaEl.closest('#screen.fixed') && document.querySelector('#screen #homeForge.dock239')){
-    const stage=arenaNodes.label?.parentElement?.getBoundingClientRect();
+  const homeScreen=arenaEl.closest('#screen');
+  if(homeScreen?.querySelector('#homeForge.dock239')){
     const frame=arenaEl.getBoundingClientRect();
-    if(stage?.height>0)groundY=forgeHomeGroundGO245(h,w,Math.max(0,stage.bottom-frame.top));
+    const stage=arenaEl.querySelector('.floorTag')?.getBoundingClientRect();
+    // A real dock in this screen identifies Home even during a class
+    // transition. The shared raised ground also applies before a stage
+    // measurement is available; never fall back to the old bottom line.
+    const stageBottom=stage?.height>0?Math.max(0,stage.bottom-frame.top):Math.min(h*.34,115);
+    groundY=forgeHomeGroundGO245(h,w,stageBottom);
     // GO246: the rendered sheet is authoritative during comparison. The
     // computed max-height is not its actual top after resize/reflow.
     const sheet=document.querySelector('#overlay:has(.srForgeChoiceGO209)>.card');

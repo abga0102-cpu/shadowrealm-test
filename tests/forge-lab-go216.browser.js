@@ -386,11 +386,24 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
    const skill=document.getElementById('skillbar'),nav=document.getElementById('tabs');
    if(!el?.parentElement||!skill||!nav)return {ready:false};
    const host=el.parentElement.getBoundingClientRect(),sk=skill.getBoundingClientRect(),tr=nav.getBoundingClientRect();
-   const expected=innerHeight>650?222:198;
+   const expected=innerHeight>=760?270:innerHeight>650?222:198;
    const safe=Math.abs(host.height-expected)<=2&&host.top>=sk.bottom-1&&host.bottom<=tr.top+1;
    return safe?{safe:true}:{safe:false,expected,host:host.toJSON(),skill:sk.toJSON(),nav:tr.toJSON()};
   })).toEqual({safe:true});
   await expect.poll(()=>tabs.evaluateAll(items=>items.every((item,i)=>i===0||Math.abs(item.getBoundingClientRect().width-items[0].getBoundingClientRect().width)<1))).toBe(true);
+  if(height>=760){
+   // The reported iPhone defect occurs during normal combat, with no comparison open.
+   await expect(page.locator('#overlay .srForgeChoiceGO209')).toHaveCount(0);
+   await expect.poll(()=>page.evaluate(()=>{
+    const rect=s=>document.querySelector(s)?.getBoundingClientRect();
+    const arena=rect('#arena'),stage=rect('#arena .floorTag'),hero=rect('#arena [data-fighter-go141="hero"]'),skill=rect('#skillbar');
+    const foes=[...document.querySelectorAll('#arena [data-fighter-go141^="enemy-"]')].map(e=>e.getBoundingClientRect());
+    if(!arena||!stage||!hero||!skill||!foes.length)return {ready:false};
+    const gap=Math.max(26,arena.height*.15);
+    const safe=[hero,...foes].every(x=>x.height>0&&x.bottom<=arena.bottom-gap&&x.top>=stage.bottom-1)&&skill.top>=arena.bottom-1;
+    return safe?{safe:true}:{safe:false,gap,arena:arena.toJSON(),stage:stage.toJSON(),hero:hero.toJSON(),foes:foes.map(x=>x.toJSON()),skill:skill.toJSON(),screenClass:document.getElementById('screen')?.className};
+   })).toEqual({safe:true});
+  }
  }
  await dock.locator('summary').click();
  await expect(dock.locator('[data-arg="equipement"]')).toBeVisible();
