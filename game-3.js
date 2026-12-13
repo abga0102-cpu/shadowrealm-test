@@ -964,6 +964,13 @@ function drawArena() {
 
 /* Skill cooldown rings and the active-effect chips have to move every frame,
    so they are driven from the render loop rather than the DOM re-render. */
+/* GO204: skip unchanged HUD writes while retaining the exact countdown display. */
+function paintSkillCooldownGO204(el,arc,txt,left,frac){
+ const offset=String(125.6*(1-frac)),label=left>0.05?(left>=10?left.toFixed(0):left.toFixed(1)):"",cooling=left>0.05;
+ if(arc&&arc.getAttribute("stroke-dashoffset")!==offset)arc.setAttribute("stroke-dashoffset",offset);
+ if(txt&&txt.textContent!==label)txt.textContent=label;
+ if(el.classList.contains("cooling")!==cooling)el.classList.toggle("cooling",cooling);
+}
 function updateCombatHud() {
   const bar = document.getElementById("skillbar");
   if (bar) {
@@ -975,9 +982,7 @@ function updateCombatHud() {
       const arc = el.querySelector(".cdArc");
       const txt = el.querySelector(".cdTxt");
       const frac = max > 0 ? Math.max(0, Math.min(1, left / max)) : 0;
-      if (arc) arc.setAttribute("stroke-dashoffset", String(125.6 * (1 - frac)));
-      if (txt) txt.textContent = left > 0.05 ? (left >= 10 ? left.toFixed(0) : left.toFixed(1)) : "";
-      el.classList.toggle("cooling", left > 0.05);
+      paintSkillCooldownGO204(el,arc,txt,left,frac);
     });
   }
   // an effect belongs to the skill that cast it, so it shows on that icon
@@ -993,7 +998,7 @@ function updateCombatHud() {
     if (left > 0.05) {
       const t = left >= 10 ? Math.ceil(left) + "s" : left.toFixed(1) + "s";
       if (bub.textContent !== t) bub.textContent = t;
-      bub.style.display = "";
+      if(bub.style.display!=="")bub.style.display = "";
     } else if (bub.style.display !== "none") {
       bub.style.display = "none";
     }
