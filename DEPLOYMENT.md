@@ -1,3 +1,11 @@
+## GO240 — 13 décembre 2026
+
+GO239 publié et routage permanent LIVE vers mobile-releases/go239. SHA code testé e2316409e77752d9e7bb69bc20e9f455054b1338, CI 49083810668, 53+30 tests réussis. SHA Pages 7ab704eb99995eae7a839ab47a5ccd6d1bd1763f, snapshot aec2be3d83f4bb46a02819d6120aa58171500324, 493 blobs, run Pages 49085207535 succès. GO238 et racine intacts. 
+Contrôle public sans accès protégé : branche qa/go240-pages-public-verification, workflow 49085315799, job 150989292791, 17 MATCH HTTP 200, octets et MIME vérifiés sur l'origine Pages. Le conteneur ne résout pas le domaine et l'outil web n'a pas pu lire Pages ; ce workflow indépendant est la preuve amont, ne pas refaire le développement. Il est isolé, sans secret, sans changement de production. 
+Après preuve amont, deux règles réutilisées (IDs inchangés) et seules destinations versionnées changées, diff 2, promotion 7bc9894b-a9d5-4008-b381-1a08c2a2cf71, version live vérifiée et zéro staging. Host ^shadowreach-test-mobile-ccercle\\.vercel\\.app$, GET/HEAD, Cache-Control:no-store, aucun redirect ni modification de protection. Rollback 53f06631-e907-4b7d-8fd3-d570dbc21b4b réservé à un retour compatible validé. Pas de nouveaux probes privés car aucun accès authentifié sans lien temporaire disponible ici. Différence de procédure GO235 : contrôle amont direct via GitHub Actions, puis contrôle de configuration live ; le GET authentifié post-bascule n'a pas été effectué. Ne pas prétendre avoir vérifié l'adresse finale ou le téléphone. Demander au propriétaire de vérifier profil et numéro via son application normale avant feu vert forcé. Le marqueur publié est GO239. Dernière confirmation téléphone 232 ; actuelle inconnue. Pas de build Vercel manuel, pas de changement d'adresse ni de stockage.
+
+---
+
 ## GO239 — 13 décembre 2026
 
 GO238 conservé. Aucun push Pages ni modification des routes pour GO239. HEAD chatgpt/live-test 9fddfdd, version Vercel vérifiée 53f06631-e907-4b7d-8fd3-d570dbc21b4b, deux réécritures vers mobile-releases/go238, aucune règle en attente. Aucun contrôle HTTP authentifié supplémentaire. Point de référence code GO238 5b2c8d9. En cas de retour demandé, vérifier d’abord les schémas de sauvegarde et l’origine. Aucun changement de stockage ni de version nécessaire pour rester sur 238.

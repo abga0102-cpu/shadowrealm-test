@@ -1,3 +1,11 @@
+## GO240 — 13 décembre 2026
+
+1. Confirmer depuis l'application authentifiée habituelle le numéro GO239 et la présence du profil, équipements, progression. Si le numéro reste ancien, contrôler la livraison réelle avant d'autoriser une actualisation forcée. Ne jamais réinstaller ou effacer. Si erreur, préserver les deux profils et tester sur copie isolée.
+2. Recevoir retour utilisateur sur le nouvel accueil GO239, améliorer ergonomie et lisibilité sans modifier économie/progression. Pas de changement additionnel demandé dans ce GO.
+3. Garder la procédure de snapshot immuable et vérification amont ; contrôle authentifié réel lorsqu'un accès autorisé est disponible. Ne pas créer de lien temporaire par défaut. GO241 commun ensuite.
+
+---
+
 ## GO239 — 13 décembre 2026
 
 Attendre la décision du propriétaire avant toute mise en ligne du nouvel accueil. Ne pas inclure implicitement GO239 dans une future livraison. Conserver la version GO238 accessible. Si le propriétaire demande un retour, préciser la version cible avant intervention.

@@ -1,3 +1,11 @@
+## GO240 — 13 décembre 2026
+
+- Malentendu GO239 corrigé par le propriétaire : il attendait les tests, pas un refus de mise en ligne. Livraison GO239 autorisée puis routage promu. Voir DECISIONS.md.
+- Environnement courant : DNS indisponible pour Pages et web incapable de lire la source. Résolu côté amont par workflow GitHub public en branche QA isolée (17 fichiers exacts, MIME/HTTP 200). Pas de création de bypass temporaire ni modification de protection. Contrôle HTTP authentifié final impossible avec les outils autorisés ; confirmation téléphone requise. Ne pas affirmer GO239 installé ou sauvegarde réelle validée. 
+- Actions checkout v4 Node 20 déprécié, avertissement déjà connu ; pas d'impact constaté sur résultat. Prévoir migration séparée, ne pas retoucher CI simplement pour masquer avertissement.
+ 
+---
+
 ## GO239 — 13 décembre 2026
 
 Contrôle automatique opposé au lien partageable temporaire car quiconque le détient accède au déploiement protégé. Refus du propriétaire confirmé. Le numéro installé reste inconnu depuis sa dernière confirmation de 232. Émulations locales 320, 375 et 390 px, aucun contrôle sur son appareil.
