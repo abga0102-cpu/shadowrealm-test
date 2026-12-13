@@ -1,3 +1,9 @@
+## GO239 — 13 décembre 2026
+
+Contrôle automatique opposé au lien partageable temporaire car quiconque le détient accède au déploiement protégé. Refus du propriétaire confirmé. Le numéro installé reste inconnu depuis sa dernière confirmation de 232. Émulations locales 320, 375 et 390 px, aucun contrôle sur son appareil.
+
+---
+
 ## GO238 — 13 décembre 2026
 
 Les anciennes couches GO207 ne correspondaient pas aux proportions du personnage. Elles restent désactivées. Les nouveaux ornements suivent les poses et la rareté, sans dessin unique par objet. Le panneau réel de l’accueil remplaçait la scène native et conservait parfois des boutons périmés. Correction dans le panneau et la réconciliation. Doublon de maîtrise retiré. Contrôles sur navigateurs et captures, pas sur appareil physique. Dernier numéro confirmé par le propriétaire avant le lot, 232.

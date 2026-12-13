@@ -1,3 +1,9 @@
+## GO239 — 13 décembre 2026
+
+Le propriétaire refuse le lien temporaire Vercel et souhaite garder la version mobile actuelle. Maintenir GO238. Aucun retour arrière demandé à ce stade. Ne pas promouvoir GO239 sans nouvelle instruction explicite. Préserver adresse, profil et stockage.
+
+---
+
 ## GO238 — 13 décembre 2026
 
 Demande du propriétaire sur Shadowreach uniquement. Inspiration Forge Master pour la frappe, les compétences et les vêtements sur le personnage. Conserver les illustrations Shadowreach, la durée de forge, les transactions et les sauvegardes. Aucun effet sur les statistiques.

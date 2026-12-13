@@ -1,3 +1,9 @@
+## GO239 — 13 décembre 2026
+
+GO238 conservé. Aucun push Pages ni modification des routes pour GO239. HEAD chatgpt/live-test 9fddfdd, version Vercel vérifiée 53f06631-e907-4b7d-8fd3-d570dbc21b4b, deux réécritures vers mobile-releases/go238, aucune règle en attente. Aucun contrôle HTTP authentifié supplémentaire. Point de référence code GO238 5b2c8d9. En cas de retour demandé, vérifier d’abord les schémas de sauvegarde et l’origine. Aucun changement de stockage ni de version nécessaire pour rester sur 238.
+
+---
+
 ## GO238 — 13 décembre 2026
 
 GO238 LIVE sur https://shadowreach-test-mobile-ccercle.vercel.app. Conserver la procédure GO235 ci-dessous. Pages chatgpt/live-test 9fddfdd511cf33fb716f5a21b29b1c9d0b1e82eb, run 49079465006, ajout exclusif mobile-releases/go238, arbre c3cad71c720381e07f1cfdfcb1e51070526a915a, 493 fichiers. Racine et GO233 intacts. Probes /__sr_live_probe_go238 et /__sr_release_go238/ via version 83b7ba4e-f536-4628-b533-15be87b28a27, retour possible à cette version après vérification de compatibilité. Deux réécritures existantes limitées à l’hôte exact et GET/HEAD, version live 53f06631-e907-4b7d-8fd3-d570dbc21b4b. 19 chemins en diagnostic puis 19 chemins mobiles, réponses authentifiées 200 GET et HEAD sans redirection, cache no-store, types et octets GET conformes au SHA testé. Chromium tactile isolé sur probe puis adresse réelle, frappe, rechargement, reprise de décision, équipement et compétences réussis. Aucun changement de format, profil réel non inspecté. Si version 232, vérifier le profil puis utiliser Forcer la mise à jour. Si 238, aucune action. Ni désinstallation ni effacement du stockage.

@@ -1,3 +1,9 @@
+## GO239 — 13 décembre 2026
+
+Attendre la décision du propriétaire avant toute mise en ligne du nouvel accueil. Ne pas inclure implicitement GO239 dans une future livraison. Conserver la version GO238 accessible. Si le propriétaire demande un retour, préciser la version cible avant intervention.
+
+---
+
 ## GO238 — 13 décembre 2026
 
 Vérifier le retour du propriétaire sur la tenue, les impacts et les compétences avec son profil. Contrôler les combinaisons de raretés et les poses en mouvement sur petit appareil. Ne pas modifier le solde de ressources ni la sauvegarde.

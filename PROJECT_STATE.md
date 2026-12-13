@@ -1,3 +1,9 @@
+## GO239 — 13 décembre 2026
+
+GO239 en développement uniquement sur feature/forge-master-no-inventory-go208, e2316409e77752d9e7bb69bc20e9f455054b1338. À partir de la vidéo du propriétaire, deux rangées de quatre équipements sous le combat, statistique principale propre à chaque pièce, minerai, filtre, Forger, coût et Auto. Amélioration et maîtrise sous le niveau de forge. Comparaison verticale et suppression des statistiques nulles. Fichiers forge-lab-panel.js, forge-lab-game-5.js, forge-visuals-go238.css, forge-lab.html, index.html et tests forge-lab-go216.browser et forge-refresh-go226. Contrôles locaux 53 tests unitaires, huit scénarios ciblés sur Chromium et WebKit, nouveaux contrôles répétés sur les deux moteurs après ajustement CSS. CI GitHub 49083810668 réussie sur e231640. Aucune livraison mobile.
+
+---
+
 ## GO238 — 13 décembre 2026
 
 Branche feature/forge-master-no-inventory-go208, 5b2c8d92b1394c3f6312d6ea8f9d63ee77e99817. forge-lab-game-3/4/5, combat-animation-v169, forge-lab-panel, forge-visuals-go238.css, index et forge-lab. Frappe manuelle en quatre temps sur le délai existant, étincelles, métal incandescent, indicateur auto, collection de compétences et sceau de lancement, équipement vectoriel par emplacement et rareté. Ancrages sur portrait et poses de combat. Tests forge-refresh-go226 et forge-lab-go216.browser actualisés. 53 tests unitaires forge, 6 contrôles connexes, 2 tests ciblés Chromium/WebKit locaux réussis. Vérification tactile et réduction de mouvement sous Chromium, profils jetables. CI 49079225382 sur le SHA exact. CI verte, 53/53 unitaires et 28/28 navigateur. Livraison mobile GO238 confirmée. Dernier numéro physique déclaré avant livraison, 232. Si encore 232, utiliser la mise à jour intégrée après contrôle du profil.
