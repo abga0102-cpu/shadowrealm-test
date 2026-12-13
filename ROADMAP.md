@@ -1,3 +1,9 @@
+## GO249 — 13 décembre 2026
+
+GO250 : ne pas répéter audits de progression ou publication Shadowreach. Priorité à la compilation et aux tests navigateur Djordan (24 parcours FR/EN + ouverture/fermeture collection et trophées, retour des compteurs, vérification backup/liaisons et aucune régression mobile). Débloquer environnement local/autorisé sans frais ni transfert public de code privé. Si vert, publier le candidat exact sur Render et vérifier version servie. Shadowreach: vérifier version 246 et profil mobile, traiter seulement défauts observés.
+
+---
+
 ## GO248 — 13 décembre 2026
 
 GO249 : obtenir retour visuel et numéro installé Shadowreach GO246; préserver origine et sauvegarde, ne pas refaire livraison. Djordan: priorité aux 24 parcours navigateur FR/EN et suite Node sur environnement autorisé accessible; ne pas répéter les 1 052 assertions déjà prouvées. Si accès impossible, poursuivre une tâche indépendante autorisée, sans modifier Penaltys ni déclencher de frais.

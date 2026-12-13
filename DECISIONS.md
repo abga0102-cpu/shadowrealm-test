@@ -1,3 +1,9 @@
+## GO249 — 13 décembre 2026
+
+Conserver GO246 en l’absence de nouveau défaut. Djordan : choix de replier par défaut la collection et la liste des trophées, sans retirer le contenu ni modifier progression.
+
+---
+
 ## GO248 — 13 décembre 2026
 
 GO246 maintenu en ligne sans changement en l’absence de nouveau défaut constaté. Pas de nouvelle publication ni reset. Djordan : test exhaustif de progression uniquement, aucun changement de règles.
