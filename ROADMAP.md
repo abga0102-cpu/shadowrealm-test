@@ -1,3 +1,9 @@
+## GO243 — 13 décembre 2026
+
+GO244 : vérifier CI exacte 49089333674; résoudre échec éventuel (rectangles diagnostiques) et publier GO243 exact si vert selon procédure GO242. Vérifier rendu réel 320/375/390 et captures téléphone. Si le combat reste masqué, déplacer le plan visuel des acteurs et FX vers le haut, sans toucher la simulation; mesurer la zone disponible et préserver lecture des vagues, contrôles et sauvegarde. Ne pas promettre que GO243 déplace déjà les acteurs. Djordan tests navigateur 24 parcours restent à exécuter.
+
+---
+
 ## GO242 — bilan final, 13 décembre 2026
 
 GO243 : vérifier rendu GO242 sur téléphone, numéro, profil et équipements; pas de nouveau déploiement sans défaut constaté. Poursuivre la simplicité mobile et les tests Djordan 24 parcours FR/EN, hors Penaltys. Ne pas refaire la livraison GO242 déjà effectuée.

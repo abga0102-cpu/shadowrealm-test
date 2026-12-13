@@ -1,3 +1,9 @@
+## GO243 — 13 décembre 2026
+
+Propriétaire demande explicitement de remonter l'arène, libérer place basse et intégrer menus du haut discrètement dans arène. GO243 autorise réduction du bandeau, raccourcis latéraux, titre plus haut, notifications décalées, suppression uniquement du Menu redondant. Choix de conception : Récolte/Chat à gauche, Info à droite, conserver bandeau de copie de test, trois onglets bas inchangés. Préserver accès Héros, ressources, navigation secondaire, progression, économie et sauvegarde. Le dessin des acteurs n'a pas été déplacé; vérifier si nécessaire dans prochain lot.
+
+---
+
 ## GO242 — 13 décembre 2026
 
 Respecter demande utilisateur forge compacte, arène lisible et suppression onglet Équipement; en cas de faible hauteur privilégier zone stage et boutons accessibles, détails seuls défilables. Aucun changement de balance ni transaction. Ne pas livrer candidat rouge ou non vérifié. Pas de lien temporaire protégé.
