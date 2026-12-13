@@ -135,8 +135,25 @@ function publishSaveLoadGuardV430() {
   } catch (_) { }
 }
 
+let forgeJournalGO214=null;
+function resetForgeJournalGO214(){
+ const storage=ShadowreachForgeSession.memoryStorage();
+ forgeJournalGO214=ShadowreachForgeSession.create(storage,"forge-lab-memory",null);
+}
+function forgeCheckpointGO214(state=S){
+ if(!forgeJournalGO214)return {ok:false,reason:"journal-not-ready"};
+ if(saveLoadGuardV430.blocked)return {ok:false,reason:"save-blocked"};
+ const r=forgeJournalGO214.checkpoint(state);
+ if(!r.ok){saveLoadGuardV430.blocked=true;saveLoadGuardV430.reason=r.reason;publishSaveLoadGuardV430();cancelForgeWorkGO211();}
+ return r;
+}
 function saveNow() {
-  if (SMOKE) { dirty = false; return; }
+  if (SMOKE) {
+    if(!forgeJournalGO214)return;
+    const r=forgeCheckpointGO214();
+    if(r.ok)dirty=false;
+    return r.ok;
+  }
   if (saveLoadGuardV430.blocked) {
     console.warn("save blocked after failed local save load", saveLoadGuardV430.reason);
     return false;
@@ -2330,7 +2347,14 @@ function forgeBatchAllowedGO209(n){const max=Math.max(1,Math.floor(forgeBatch(S)
 function forgeResumeGO209(){if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
 function forgeResolveGO209(id,action,sequence){
  if(saveLoadGuardV430.blocked)return {ok:false,reason:"save-blocked"};
- const r=ShadowreachForgeFlow.resolveDrop(S,id,action,Number(sequence));if(r.ok)update(st=>Object.assign(st,r.state));return r;
+ const r=ShadowreachForgeFlow.resolveDrop(S,id,action,Number(sequence));if(!r.ok)return r;
+ let derived;
+ try{r.state.power=computePower(r.state);derived=computeDerived(r.state);if(!Number.isFinite(r.state.power)||!Number.isFinite(derived.maxHP))throw Error("invalid-derived");}
+ catch(_){return {ok:false,reason:"invalid-derived"};}
+ const saved=forgeCheckpointGO214(r.state);if(!saved.ok)return saved;
+ const before=Number(S.power||0);S=r.state;D=derived;dirty=false;
+ const delta=Math.round(S.power-before);if(delta)queuePowerDelta(delta);
+ scheduleRender();return r;
 }
 function forgeSummon(n) {
   if(saveLoadGuardV430.blocked||forgePendingGO209().length||ShadowreachForgeFlow.inspect(S,true))return [];
@@ -2387,6 +2411,10 @@ function forgeSummon(n) {
     console.warn("forge batch rolled back",e); scheduleRender();
   }
   if(failed){toast("Forge annulée : résultat invalide.",false);return [];}
+  if(results.length){
+   const saved=forgeCheckpointGO214();
+   if(!saved.ok){S=snapshot;refreshDerived();results.length=0;scheduleRender();toast("Forge annulée : sauvegarde de test non vérifiée.",false);return [];}
+  }
   if(lifetimeUnlock)toast("Maîtrise équipement "+lifetimeUnlock.roman+" · +"+lifetimeUnlock.bonusPct+"% de base",true);
   return results;
 }
@@ -3000,6 +3028,7 @@ function resetGame() {
   const fresh=ShadowreachForgeFlow.migrateLegacy(defaultState("Héros"));
   if(!fresh.ok)throw Error(fresh.reason);
   S=fresh.state;
+  resetForgeJournalGO214();
   S.power = computePower(S);
   refreshDerived();
   offlineRecap = null;
@@ -3086,11 +3115,13 @@ function boot() {
   S = loaded || defaultState("Test Forge");
   const migrated=ShadowreachForgeFlow.migrateLegacy(S);if(!migrated.ok)throw Error(migrated.reason);S=migrated.state;
   S.level=30;S.floor=20;S.recordFloor=20;S.checkpoint=20;S.minerai=10000;S.gold=10000;S.forge.level=25;S.forge.autoForge=false;
+  resetForgeJournalGO214();
   applyDailyReset(S);
   applyOffline(S);
   if (S._offline) { offlineRecap = S._offline; delete S._offline; }
   S.power = computePower(S);
   refreshDerived();
+  if(!saveNow())throw Error("lab journal initialization failed");
   startCampaign();
 
   setInterval(tick, 33);

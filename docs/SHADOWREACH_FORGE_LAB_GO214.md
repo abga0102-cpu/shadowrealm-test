@@ -1,0 +1,3 @@
+# GO214 — verified checkpoint adapter
+
+The candidate engine now checkpoints forge batches and decisions before success feedback, using isolated in-memory storage. Failed writes block further forge operations and roll back failed batch state. An independent Web Locks adapter is implemented and tested with mocked contention; actual browser ownership and legacy-writer retirement are NOT yet validated. No production save, host, or live branch touched. Memory does not survive page reload; exported lab snapshots can carry pending decisions. Existing native recovery/import layers cannot be enabled blindly because they write the original save key and bypass this protocol. Actual browser integration remains a release gate.

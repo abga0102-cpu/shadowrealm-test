@@ -1560,7 +1560,7 @@ function showForgeResult(res){
  const buttons=btn("ÉQUIPER",{cls:"green",primary:true,act:"forgeEquipGO209",arg:it.id,arg2:seq})+btn("VENDRE · "+fmt(ShadowreachForgeFlow.salePrice(it))+" Or",{cls:"red",act:"forgeSellGO209",arg:it.id,arg2:seq});
  openModal('<div class="srForgeChoiceGO209"><div class="center tiny mute">'+pending.length+' décision(s) restante(s)</div><div class="center b" style="color:'+color+';font-size:20px">'+(delta>0?"+":"")+fmt(delta)+' puissance</div><div class="center tiny mute">'+esc(SLOT_LABEL[it.slot]||it.slot)+' · '+(delta>0?"Plus puissant":delta<0?"Moins puissant":"Puissance identique")+'</div><div class="srForgeChoiceGridGO209">'+forgeCompareCardGO209(cur,"PORTÉ")+forgeCompareCardGO209(it,"NOUVEAU")+'</div><div class="tiny mute center">'+(cur?'Équiper vend l’ancienne pièce · +'+fmt(ShadowreachForgeFlow.salePrice(cur))+' Or.':'Emplacement actuellement vide.')+'</div><div class="srForgeChoiceGridGO209">'+buttons+'</div></div>',"Nouvel équipement");
 }
-function forgeDecisionGO209(id,action,seq){const r=forgeResolveGO209(id,action,seq);if(!r.ok){toast("Décision déjà traitée ou invalide.",false);return;}closeModal();toast((action==="equip"?"Équipé":"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);render();if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();}
+function forgeDecisionGO209(id,action,seq){const r=forgeResolveGO209(id,action,seq);if(!r.ok){toast(saveLoadGuardV430.blocked?"Sauvegarde non vérifiée : forge bloquée.":"Décision déjà traitée ou invalide.",false);return;}closeModal();toast((action==="equip"?"Équipé":"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);render();if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();}
 function showItemDetail(id,slot){const it=S.equipped[slot]||Object.values(S.equipped).find(x=>x&&x.id===id);openModal(it?forgeCompareCardGO209(it,"PORTÉ"):'<p class="center mute">Emplacement vide. Forge une pièce pour l’équiper.</p>',esc(SLOT_LABEL[slot]||"Équipement"));}
 
 /* plain-language description of what each tree effect actually does */
@@ -2350,7 +2350,7 @@ const ACT = {
 
   // settings
   recoverSave: () => { if (window.__srSaveRecoveryV341) window.__srSaveRecoveryV341.open(); },
-  saveNow: () => { toast("Laboratoire : aucune sauvegarde réelle écrite.",false); },
+  saveNow: () => { const ok=saveNow()===true;toast(ok?"Copie de test vérifiée en mémoire":"Sauvegarde de test non vérifiée",ok); },
   freshReload: () => forceFreshReload(),
   equipmentPreviewGO206: (a) => switchEquipmentPreviewGO206(a==="1"),
   inspectHeroGO207: () => {if(route!=="equipement")return;const gear=S.equipped;openModal(heroPortraitGO207(gear)+'<p class="mute small center">Aperçu statique agrandi des armures et accessoires réellement portés. Arme non représentée. Alignement encore expérimental.</p>'+btn("Fermer",{cls:"ghost",act:"closeModal"}),"Mon héros équipé");},
@@ -2395,6 +2395,8 @@ const ACT = {
           const power=computePower(candidate),derived=computeDerived(candidate);
           if(!Number.isFinite(power)||!Number.isFinite(derived.maxHP))throw Error("invalid-derived");
           cancelForgeWorkGO211();
+          candidate.power=power;
+          const saved=forgeCheckpointGO214(candidate);if(!saved.ok)throw Error(saved.reason);
           S=candidate;
           S.power=power;
           refreshDerived();
