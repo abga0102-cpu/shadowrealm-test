@@ -815,6 +815,11 @@ function forgeHomeGroundGO245(height,width,stageBottom){
   return Math.min(normal,Math.max(height*.53,stageBottom+clearance));
 }
 
+/* Keep the foot line above the actual panel, including shake/bob clearance.
+   Only the presentation coordinate is constrained; every effect uses it. */
+function forgeGroundBelowSheetGO246(ground,sheetTop){
+  return Math.max(0,Math.min(ground,sheetTop-18));
+}
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -832,10 +837,21 @@ function drawArena() {
   const vs = h / ARENA_H;
   const uni = CHAR * Math.min(scale, vs);
   let groundY = h - 22 * vs;
-  if(arenaEl.closest('#app.srHomeFullArena') && document.getElementById('homeForge')?.classList.contains('dock239')){
+  if(arenaEl.closest('#screen.fixed') && document.querySelector('#screen #homeForge.dock239')){
     const stage=arenaNodes.label?.parentElement?.getBoundingClientRect();
     const frame=arenaEl.getBoundingClientRect();
     if(stage?.height>0)groundY=forgeHomeGroundGO245(h,w,Math.max(0,stage.bottom-frame.top));
+    // GO246: the rendered sheet is authoritative during comparison. The
+    // computed max-height is not its actual top after resize/reflow.
+    const sheet=document.querySelector('#overlay:has(.srForgeChoiceGO209)>.card');
+    if(sheet){
+      const card=sheet.getBoundingClientRect();
+      const layer=arenaNodes.layer.getBoundingClientRect();
+      if(card.height>0&&layer.height>0){
+        const origin=Math.max(frame.top+arenaEl.clientTop,layer.top);
+        groundY=forgeGroundBelowSheetGO246(groundY,card.top-origin);
+      }
+    }
   }
   {
     const sh = c && c.shake && c.shake.until > Date.now() ? c.shake : null;

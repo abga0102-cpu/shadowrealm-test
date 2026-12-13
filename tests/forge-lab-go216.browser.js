@@ -381,11 +381,15 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
  const saved=await page.evaluate(()=>JSON.stringify(S.equipped));
  for(const [width,height] of [[320,568],[375,812],[390,844]]){
   await page.setViewportSize({width,height});
-  await expect.poll(()=>dock.evaluate(el=>{
-   const host=el.parentElement.getBoundingClientRect(),skill=document.getElementById('skillbar').getBoundingClientRect(),nav=document.getElementById('tabs').getBoundingClientRect();
+  await expect.poll(()=>page.evaluate(()=>{
+   const el=document.querySelector('#homeForge.dock239');
+   const skill=document.getElementById('skillbar'),nav=document.getElementById('tabs');
+   if(!el?.parentElement||!skill||!nav)return {ready:false};
+   const host=el.parentElement.getBoundingClientRect(),sk=skill.getBoundingClientRect(),tr=nav.getBoundingClientRect();
    const expected=innerHeight>650?222:198;
-   return Math.abs(host.height-expected)<=2&&host.top>=skill.bottom-1&&host.bottom<=nav.top+1;
-  })).toBe(true);
+   const safe=Math.abs(host.height-expected)<=2&&host.top>=sk.bottom-1&&host.bottom<=tr.top+1;
+   return safe?{safe:true}:{safe:false,expected,host:host.toJSON(),skill:sk.toJSON(),nav:tr.toJSON()};
+  })).toEqual({safe:true});
   await expect.poll(()=>tabs.evaluateAll(items=>items.every((item,i)=>i===0||Math.abs(item.getBoundingClientRect().width-items[0].getBoundingClientRect().width)<1))).toBe(true);
  }
  await dock.locator('summary').click();
@@ -408,7 +412,7 @@ test('GO241 three permanent tabs and lower forge comparison keep stage readable'
    const hero=document.querySelector('#arena [data-fighter-go141="hero"]')?.getBoundingClientRect();
    const enemies=[...document.querySelectorAll('#arena [data-fighter-go141^="enemy-"]')].map(e=>e.getBoundingClientRect());
    if(!card||!hero||!enemies.length)return {ready:false};
-   return [hero,...enemies].every(x=>x.height>0&&x.bottom<=card.top+1)?{safe:true}:{safe:false,card:card.toJSON(),hero:hero.toJSON(),enemies:enemies.map(x=>x.toJSON())};
+   return [hero,...enemies].every(x=>x.height>0&&x.bottom<=card.top+1)?{safe:true}:{safe:false,card:card.toJSON(),hero:hero.toJSON(),enemies:enemies.map(x=>x.toJSON()),arena:document.querySelector('#arena')?.getBoundingClientRect().toJSON(),stage:document.querySelector('#arena .floorTag')?.getBoundingClientRect().toJSON(),layer:document.querySelector('#aLayer')?.getBoundingClientRect().toJSON(),heroInline:document.querySelector('#arena [data-fighter-go141="hero"]')?.getAttribute('style')};
   })).toEqual({safe:true});
   for(const act of ['forgeEquipGO209','forgeSellGO209']){
    const button=sheet.locator('[data-act="'+act+'"]');
