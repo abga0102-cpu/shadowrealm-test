@@ -11,7 +11,7 @@ async function run(engine,name,width,height){
   assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go268-forge-lab');
   await page.locator('#forgeRestore258').waitFor();
   const fixture=await page.evaluate(()=>{
-   const original=defaultState('GO269 fixture');original.migrations={campaign800V322:true};original.minerai=10000;original.gold=10000;original.forge.level=36;original.forge.autoForge=false;original.forge.filter=false;
+   const original=defaultState('GO269 fixture');original.migrations={campaign800V322:true};original.level=40;original.floor=25;original.step=1;original.recordFloor=25;original.checkpoint=25;original.forge.summonCount=100;original.forge.lifetimeCount=100;original.tutorial.seen=Object.fromEntries(['combat','equipement','competence','familier','forge','raid','megaBoss','tree','rebirth'].map(k=>[k,true]));original.tutorial.forgeIntroCompletedV321=true;original.minerai=10000;original.gold=10000;original.forge.level=36;original.forge.autoForge=false;original.forge.filter=false;
    const raw=JSON.stringify(original),plan=ShadowreachForgeProfileCheck.prepare(raw,Object.keys(defaultState('Héros')));
    if(!plan.ok||!plan.changed)throw Error('fixture '+JSON.stringify(plan));
    return {original:raw,copy:JSON.stringify(plan.state),birth:original.firstSeen};
@@ -22,6 +22,8 @@ async function run(engine,name,width,height){
   await page.getByRole('button',{name:'Reprendre ma sauvegarde'}).click();
   await page.waitForFunction(()=>typeof S!=='undefined'&&S?.playerName==='GO269 fixture'&&document.querySelector('#homeForge')&&forgeLabOwnerGO215);
   await page.evaluate(()=>closeModal());
+  await page.waitForFunction(()=>!document.querySelector('#homeForge.srFeatureLocked')&&!document.querySelector('#tutorialCard'));
+  console.log('READY '+name+' '+width+'x'+height+' restored advanced fixture');
   const settings=page.locator('#homeForge .settings239');
   await settings.locator('summary').click();
   await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===true);
@@ -32,6 +34,7 @@ async function run(engine,name,width,height){
   await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===false);
   await page.evaluate(()=>{S.minerai+=100;render();});
   await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===false);
+  console.log('PASS '+name+' '+width+'x'+height+' disclosure');
   await page.locator('#homeForge [data-act="forgeFilter"]').click();
   const modal=page.locator('.srForgeFilterModal458');
   await modal.waitFor();assert.match(await modal.innerText(),/Minerai disponible/);
@@ -43,12 +46,14 @@ async function run(engine,name,width,height){
   await page.waitForFunction(()=>document.querySelector('[data-act=forgeKeep][data-arg=COMMUN]')?.textContent.includes('VENTE AUTO'));
   await modal.locator('[data-act=forgeFilterToggle]').click();
   await modal.locator('[data-act=forgeKeepAll]').click();
+  console.log('PASS '+name+' '+width+'x'+height+' filter');
   // Forge one paid item using the real action/animation/transaction pipeline.
   await modal.locator('[data-act=forgeFromAuto254][data-arg="1"]').click();
   await page.locator('.srForgeChoiceGO209').waitFor({timeout:25000});
   const equip=page.locator('.srForgeChoiceGO209 [data-act=forgeEquipGO209]');
   assert.match(await equip.innerText(),/ÉQUIPER/);const id=await equip.getAttribute('data-arg');
   assert.match(await page.locator('.srForgeChoiceGO209 [data-act=forgeSellGO209]').innerText(),/VENDRE.*Or/);
+  console.log('PASS '+name+' '+width+'x'+height+' forge comparison');
   await equip.click();
   await page.waitForFunction(id=>Object.values(S.equipped).some(it=>it?.id===id),id);
   assert.equal(await page.evaluate(()=>saveNow()),true);
