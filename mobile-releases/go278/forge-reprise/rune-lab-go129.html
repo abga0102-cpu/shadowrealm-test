@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Shadowreach · Laboratoire des runes</title>
+<style>body{margin:0;background:#101827;color:#e8eef8;font:16px system-ui,sans-serif}main{max-width:680px;margin:auto;padding:20px}section{border:1px solid #334661;border-radius:12px;background:#1a2537;padding:14px;margin:12px 0}h1{font-size:26px}h2{font-size:18px;margin:0 0 12px}p{line-height:1.5}button,input,select{font:inherit;padding:10px;border-radius:8px;border:1px solid #536984;background:#22344b;color:#fff}button{cursor:pointer;min-height:44px}button:disabled{opacity:.45;cursor:default}button.primary{background:#356e59}label{display:block;margin:8px 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.muted{color:#aabbd1}.stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}.stock span{background:#101827;border-radius:8px;padding:8px}.big{font-size:20px;font-weight:bold}.warning{color:#ffd58b}a{color:#b4d7ff}#result{min-height:24px}</style>
+<script src="rune-economy-go129.js"></script><script src="clan-war-rules.js"></script></head><body><main>
+<a href="index.html">‹ Retour au jeu</a><h1>Laboratoire des runes</h1><p class="warning">Prototype indépendant. Stock fictif, aucune lecture ou écriture de ta sauvegarde. Aucun véritable point de guerre.</p>
+<section><h2>Stock de test</h2><div class="stock" id="stock"></div><p id="value"></p><button id="reset">Réinitialiser la simulation</button></section>
+<section><h2>Action à terminer</h2><label>Action <select id="target"><option value="forge">Amélioration Forge</option><option value="tree">Recherche Arbre</option><option value="egg">Éclosion</option></select></label><label>Minutes restantes <input type="number" id="minutes" min="1" max="1440" value="16"></label><label>Journée de guerre <select id="day"><option value="1">J1</option><option value="2" selected>J2</option><option value="3">J3</option><option value="4">J4</option><option value="5">J5</option><option value="6">J6</option><option value="7">J7</option></select></label><button id="start">Simuler une action</button><p class="muted">Une action de test doit être lancée avant tout paiement.</p></section>
+<section><h2>Paiement</h2><p id="cost"></p><div id="options"></div><div class="row"><button id="best" class="primary">Terminer avec le meilleur mélange</button><button id="wait">Simuler la fin naturelle (gratuite)</button></div><p id="result" role="status" aria-live="polite"></p></section><p class="muted">Valeurs provisoires : 1, 5, 15, 30, 60 unités. Exemple de score : 10 points par unité nécessaire, uniquement si le jour autorise cette action. Le surplus n'est pas compté.</p></main>
+<script>
+'use strict';
+const api=ShadowreachRuneEconomyGO129,rules=ShadowreachClanWarRules,$=id=>document.getElementById(id);
+const initial=()=>({forge:{upgradeEnd:0},tree:{active:'demo',activeEnd:0},eggs:[{id:'demo',hatchEnd:0}],runesGO129:api.convertLegacy({a1:40,a5:12,a10:3,a15:6,a20:2,a30:4,a60:2})});
+let state=initial(),target=null,now=1000000;
+function draw(){
+ $('stock').replaceChildren(...api.RUNES.map(r=>{const x=document.createElement('span');x.textContent=r.label+' : '+state.runesGO129[r.id]+' × '+r.value;return x}));
+ $('value').textContent='Valeur totale : '+api.value(state.runesGO129);
+ const q=api.quote(state,target,now);$('options').replaceChildren();$('best').disabled=!q||!q.best;$('wait').disabled=!q;
+ $('cost').textContent=q?'Coût : '+q.required+' unités':'Aucune action en cours.';
+ if(!q)return;
+ for(const choice of q.choices){
+  const r=api.RUNES.find(r=>r.id===choice.id),b=document.createElement('button');b.textContent=r.label+' × '+choice.quantity+' · surplus '+choice.excess;b.disabled=!choice.affordable;b.style.margin='4px';b.onclick=()=>pay(q,{[choice.id]:choice.quantity});$('options').append(b);
+ }
+ if(q.best){const p=document.createElement('p');p.textContent='Mélange conseillé : '+api.RUNES.filter(r=>q.best.payment[r.id]).map(r=>r.label+' × '+q.best.payment[r.id]).join(' + ')+' · surplus '+q.best.excess;$('options').append(p);}
+}
+function pay(q,payment){
+ const r=api.complete(state,target,q.end,payment,now);if(!r){$('result').textContent='Paiement refusé.';return;}
+ state=r.state;const points=api.previewWarPoints(r.event,Number($('day').value),rules,10);
+ $('result').textContent='Action terminée ! '+r.spent+' unités utilisées, '+points+' points de guerre fictifs.';draw();
+}
+$('start').onclick=()=>{if(api.quote(state,target,now)){$('result').textContent='Termine ou attends la fin de l’action actuelle.';return;}const n=Number($('minutes').value);if(!Number.isInteger(n)||n<1||n>1440){$('result').textContent='Choisis de 1 à 1440 minutes.';return;}const type=$('target').value;target={type,...(type==='egg'?{id:'demo'}:{})};const end=now+n*60000;if(type==='forge')state.forge.upgradeEnd=end;else if(type==='tree')state.tree.activeEnd=end;else state.eggs[0].hatchEnd=end;$('result').textContent='Action de test lancée.';draw();};
+$('best').onclick=()=>{const q=api.quote(state,target,now);if(q&&q.best)pay(q,q.best.payment);};
+$('wait').onclick=()=>{const q=api.quote(state,target,now);if(!q)return;now=q.end;$('result').textContent='Action terminée naturellement, aucun coût ni point de rune.';draw();};
+$('reset').onclick=()=>{state=initial();target=null;now=1000000;$('result').textContent='Stock de simulation réinitialisé.';draw();};draw();
+</script></body></html>
