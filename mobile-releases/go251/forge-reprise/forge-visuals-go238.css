@@ -204,59 +204,64 @@
 .srForgeFilterModal458 .srBatch266:disabled{opacity:.55;color:#d4dfeb}
 .srForgeFilterModal458 .srBatch266:focus-visible,.forgeFilterDetails256 summary:focus-visible{outline:2px solid #ffdc72}
 
-/* GO273: original Shadowreach fantasy material pass, scoped to this Forge preview.
-   Color and lighting only: no dimensions, positions, animations or gameplay changes.
-   Keep the existing stage art, sprite silhouettes, rarity colors and contrast hierarchy. */
+/* GO276: Emberwood forge, carved brass and warm leather. All existing
+   geometry, control hit areas, item rarity colors and save behavior remain. */
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaBg{
- filter:brightness(1.13) saturate(1.22) contrast(1.06)!important
+ filter:brightness(1.15) saturate(1.30) contrast(1.06)!important
 }
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaShade{
- background:radial-gradient(ellipse at 68% 28%,#ffe4a42e,transparent 58%),
- radial-gradient(ellipse at 12% 72%,#186e7233,transparent 66%),
- linear-gradient(180deg,#071d354a 0%,transparent 42%,#071d291f 72%,#091e365c 100%)!important
+ background:radial-gradient(ellipse at 70% 22%,#ffe4a447,transparent 58%),
+ radial-gradient(ellipse at 12% 72%,#186e7222,transparent 66%),
+ linear-gradient(180deg,#16352c24 0%,transparent 42%,#12291a12 72%,#12291f65 100%)!important
 }
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arena::after{
- box-shadow:inset 0 0 26px #102e4c54,inset 0 2px #f7d38848,inset 0 -2px #102638aa!important
+ box-shadow:inset 0 0 26px #173a3550,inset 0 2px #ffe2a34a,inset 0 -2px #48361eaa!important
 }
-body.srFantasyArt273 #app:has(#homeForge.dock239) #aDecor{
- filter:brightness(1.08) saturate(1.16)!important
-}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aDecor{filter:brightness(1.08) saturate(1.16)!important}
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .floorTxt{
- background:linear-gradient(180deg,#326c76,#174453)!important;
- border-color:#efc985!important;color:#fff4d2!important;
- box-shadow:inset 0 1px #ffefb766,0 2px 3px #142c38aa!important
+ background:linear-gradient(180deg,#8c5a30,#492b1c)!important;
+ border-color:#efc985!important;color:#fff4d2!important;border-radius:8px!important;
+ box-shadow:inset 0 0 0 1px #ecc07d,inset 0 2px #ffefb766,0 2px 3px #142c38aa!important
 }
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .fPill:not(.elite):not(.boss){
- background:#163747e8!important;border-color:#96c5be!important;color:#f2f9ec!important
+ background:#24483be8!important;border-color:#b6c798!important;color:#f2f9ec!important
 }
-/* GO275: apply material grade to the sprite, not the fighter container.
-   Preserve inline enemy rarity glows, vanish and hit effects. */
 body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141="hero"] .heroSkin238>img,
 body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141^="enemy-"]>img{
  filter:saturate(1.15) brightness(1.06) drop-shadow(0 3px 2px #13263770)!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239{
- background:linear-gradient(160deg,#294b50 0%,#152e3b 48%,#232c3a 100%)!important;
- border-color:#c49c64!important;box-shadow:inset 0 1px #ffe2a34a,inset 0 -2px #0f202c,0 3px 8px #08162688!important
+ background:radial-gradient(ellipse at 50% -20%,#b77b3650,transparent 65%),
+ repeating-linear-gradient(0deg,#241a1510 0 1px,transparent 1px 5px),
+ linear-gradient(160deg,#71482d 0%,#3e2b21 48%,#29251f 100%)!important;
+ border-color:#e4b770!important;
+ box-shadow:inset 0 0 0 1px #34241b,inset 0 0 0 3px #c28e4850,inset 0 2px #ffe2a34a,inset 0 -3px #1e1915,0 3px 8px #08162688!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239{
- background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--metal) 45%,#294857),#112939 87%)!important;
- box-shadow:inset 0 1px #fff2c64a,inset 0 -2px #0c202a!important
+ background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--metal) 65%,#594732),#30271e 88%)!important;
+ box-shadow:inset 0 1px #fff2c64a,inset 0 0 0 1px #bba67a44,inset 0 -3px #1e1a15!important;
+ border-radius:8px!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""]{
- background:linear-gradient(#2c4651,#172d3a)!important
+ background:repeating-linear-gradient(135deg,#79614314 0 2px,transparent 2px 8px),linear-gradient(#52412c,#302a21)!important;
+ border-color:#a88e63!important
 }
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#f3e5c4!important}
 body.srFantasyArt273 #app #screen #homeForge.dock239 .settings239 summary{
- background:linear-gradient(#3c6570,#264855)!important;border-color:#8fb4b6!important;color:#fff1cf!important
+ background:linear-gradient(#b07b43,#6b492b)!important;border-color:#f1c783!important;color:#fff4d7!important;
+ box-shadow:inset 0 1px #fff1bf60,inset 0 -2px #56361e!important
 }
+body.srFantasyArt273 #app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{color:#ffe1a3!important}
 body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn.blue{
- background:linear-gradient(#f3cd81,#d19b49)!important;color:#242b2a!important;border-color:#ffe8b1!important;
- box-shadow:inset 0 1px #fff7dc, inset 0 -2px #a57035!important;text-shadow:none!important
+ background:linear-gradient(#ffe49c 0%,#efb75b 48%,#c77d2e 100%)!important;color:#302013!important;border-color:#fff1bd!important;
+ box-shadow:inset 0 1px #fff7dc,inset 0 -3px #8e5422,0 2px 4px #24170eaa!important;text-shadow:none!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn.green{
+ background:linear-gradient(#a7dc8a,#4c9450)!important;color:#152e1b!important;border-color:#e0efad!important;
+ box-shadow:inset 0 1px #efffd3,inset 0 -3px #31683a!important;text-shadow:none!important
 }
 body.srFantasyArt273 #overlay:has(.srForgeChoiceGO209)>.card{
- background:linear-gradient(150deg,#244957,#142d3d)!important;border-color:#ccae73!important
+ background:linear-gradient(150deg,#6a4b30,#332a21)!important;border-color:#eac484!important
 }
-body.srFantasyArt273 .compare239 .srForgeChoiceCardGO209:last-child{
- background:linear-gradient(115deg,#23565a,#193746)!important
-}
-body.srFantasyArt273 .decisions241{background:#193642!important}
+body.srFantasyArt273 .compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#3a6246,#253e2e)!important}
+body.srFantasyArt273 .decisions241{background:#35291d!important}

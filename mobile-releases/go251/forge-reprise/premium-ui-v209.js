@@ -1399,7 +1399,7 @@ body{
   border-bottom:2px solid #DDB14E!important;
 }
 #app.srHomeFullArena #arenaBg{
-  background-image:url("art/env_ruins.jpg")!important;
+  /* The arena renderer owns the biome artwork; retain its actual scene. */
   background-position:center 48%!important;
   background-size:cover!important;
   filter:brightness(1.08) saturate(1.08) contrast(1.03)!important;
@@ -3821,6 +3821,41 @@ body{
   #app.srHomeFullArena #skillbar .petMini img{
     width:34px!important;height:34px!important;
   }
+}
+
+/* GO276: Emberwood material theme for the Forge home. Geometry, controls
+   and rarity semantics are unchanged. Existing painted art remains visible. */
+body.srFantasyArt273 #app:has(#homeForge.dock239)>#hud{
+ background:linear-gradient(180deg,#244b43 0%,#183630ef 68%,#142c2b85 88%,transparent 100%)!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239)>#hud>.pbox{
+ background:linear-gradient(145deg,#345e52,#172d29)!important;
+ border-color:#e3ba72!important;
+ box-shadow:inset 0 0 0 1px #fff0bd25,0 2px 6px #101e21a0!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #screen.fixed>#skillbar{
+ background:linear-gradient(180deg,#3b5f50,#223a34 48%,#142c28)!important;
+ border-color:#c69b58!important;
+ box-shadow:inset 0 1px #fff1bd38,inset 0 -2px #112823!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #skillbar .slot{
+ background:radial-gradient(ellipse at 50% 20%,#466653,#1c302c 78%)!important;
+ border-color:#b9a16d!important
+}
+body.srFantasyArt273 #tabs{
+ background:linear-gradient(180deg,#426454,#29493e 23%,#1b342e 75%,#132721)!important;
+ border-top-color:#e2b875!important;
+ box-shadow:inset 0 1px #f4d89955,0 -3px 8px #11252280!important
+}
+body.srFantasyArt273 #tabs>.tab{
+ color:#d5e1c8!important;border-right-color:#afc79b33!important
+}
+body.srFantasyArt273 #tabs>.tab.on,body.srFantasyArt273 #tabs>.tab.active,body.srFantasyArt273 #tabs>.tab[aria-current="page"]{
+ color:#fff1b7!important;
+ background:radial-gradient(ellipse at 50% 10%,#f2cd7a60,transparent 70%),linear-gradient(180deg,#b77d3245,#754b2430)!important
+}
+body.srFantasyArt273 #tabs>.tab .fantasyNavIcon{
+ opacity:.96!important;filter:saturate(1.05) brightness(1.10) drop-shadow(0 2px 2px #15271e)!important
 }
 
 `;
