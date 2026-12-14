@@ -1377,7 +1377,8 @@ function checkTutorial(expectedRoute) {
   const existing = document.getElementById("tutorialCard");
   const allowed = tutorialKeysForRoute(route);
   if (existing) {
-    if (tutorialCurrentKey && allowed.includes(tutorialCurrentKey)) return;
+    // A restored profile can already have acknowledged the mounted tutorial.
+    if (tutorialCurrentKey && allowed.includes(tutorialCurrentKey) && !S.tutorial.seen?.[tutorialCurrentKey]) return;
     clearTutorialGuide();
     existing.remove();
     tutorialCurrentKey = null;

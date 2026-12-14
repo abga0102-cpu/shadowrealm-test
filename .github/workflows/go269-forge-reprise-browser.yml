@@ -1,4 +1,4 @@
-name: GO269 Forge reprise browser
+name: GO271 Forge reprise browser
 on:
   push:
     branches: [qa/go269-forge-reprise-browser]
@@ -12,16 +12,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Confirm exact candidate parent and runtime tree
+      - name: Confirm baseline and only intended runtime changes
         run: |
           git merge-base --is-ancestor "9e05528aef35481f28c54bb70f34d4a71b05aec9" HEAD
-          git diff --exit-code "9e05528aef35481f28c54bb70f34d4a71b05aec9" HEAD -- mobile-releases/go251/forge-reprise
+          test "$(git diff --name-only 9e05528aef35481f28c54bb70f34d4a71b05aec9 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-lab-game-5.js' 'mobile-releases/go251/forge-reprise/forge-lab.html' | sort)"
+          git diff --check 9e05528aef35481f28c54bb70f34d4a71b05aec9 HEAD -- mobile-releases/go251/forge-reprise
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js
+      - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js tests/forge-reprise-tutorial-go271.test.js
       - run: npx playwright install --with-deps chromium webkit
       - name: Test actual isolated Forge app on mobile browser engines
         run: |

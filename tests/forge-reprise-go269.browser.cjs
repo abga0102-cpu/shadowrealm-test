@@ -8,7 +8,7 @@ async function run(engine,name,width,height){
   const page=await context.newPage();page.setDefaultTimeout(15000);
   const errors=[];page.on('pageerror',e=>errors.push(String(e.message)));
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go268-forge-lab');
+  assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go271-forge-lab');
   await page.locator('#forgeRestore258').waitFor();
   const fixture=await page.evaluate(()=>{
    const original=defaultState('GO269 fixture');original.migrations={campaign800V322:true};original.level=40;original.floor=25;original.step=1;original.recordFloor=25;original.checkpoint=25;original.forge.summonCount=100;original.forge.lifetimeCount=100;original.tutorial.seen=Object.fromEntries(['combat','equipement','competence','familier','forge','raid','megaBoss','tree','rebirth'].map(k=>[k,true]));original.tutorial.forgeIntroCompletedV321=true;original.minerai=10000;original.gold=10000;original.forge.level=36;original.forge.autoForge=false;original.forge.filter=false;
@@ -35,6 +35,7 @@ async function run(engine,name,width,height){
    }))));
    throw err;
   }
+  assert.equal(await page.evaluate(()=>S.tutorial.seen.combat),true);
   console.log('READY '+name+' '+width+'x'+height+' restored advanced fixture');
   const settings=page.locator('#homeForge .settings239');
   await settings.locator('summary').click();
