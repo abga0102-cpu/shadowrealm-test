@@ -2213,27 +2213,34 @@ function showForgeFilterPicker(section) {
   const discarded = typeof forgeDiscarded === "function" ? forgeDiscarded(S) : [];
   const cost = forgeCost(lv);
   const manualCounts = unlockedBatch > 1 ? [1, unlockedBatch] : [1];
+  const pendingCount = forgePendingGO209().length;
+  const manualBusy = pendingCount > 0 || forgeAnimActive();
+  const manualHint = pendingCount > 0 ? "Termine les comparaisons en attente avant de forger." :
+    forgeAnimActive() ? "Forge en cours…" : Number(S.minerai || 0) < cost ? "Minerai insuffisant." :
+    "Minerai disponible : " + fmt(S.minerai) + " · " + fmt(cost) + " par pièce payée.";
   const manualButtons = manualCounts.map(n => btn(
     (n === 1 ? "Forger" : "Forger ×" + n) + " · " + ic("minerai", 10) + fmt(cost * n),
-    {cls: "blue", small: true, act: "forgeFromAuto254", arg: n, dis: Number(S.minerai || 0) < cost * n}
+    {cls: "blue", small: true, act: "forgeFromAuto254", arg: n, dis: manualBusy || Number(S.minerai || 0) < cost * n}
   )).join("");
   const rows = orderFor("forge").map((r) => {
     const c = RARITY[r].c;
     const kept = S.forge.keep[r] !== false;
     const reachable = rarityAllowed(r, lv);
     const req = forgeRarityRequirement(r);
+    const price = ShadowreachForgeFlow.salePrice({rarity:r});
+    const saleLabel = kept ? "À COMPARER" : (S.forge.filter ? "VENTE AUTO" : "VENTE SI FILTRE ACTIF") + (price === null ? "" : " · +" + fmt(price) + " Or");
     return '<button type="button" class="srForgeRarity458 ' + (kept ? "keep" : "recycle") +
-      (reachable ? "" : " locked") + '" style="--rc:' + c + '" data-act="forgeKeep" data-arg="' + r + '">' +
+      (reachable ? "" : " locked") + '" style="--rc:' + c + '" data-act="forgeKeep" data-arg="' + r + '" aria-pressed="' + String(kept) + '">' +
       '<span class="srForgeRarityIcon458">' + ic(kept ? "bag" : "trash", 13) + "</span>" +
       '<span class="srForgeRarityText458"><b>' + RARITY[r].label + '</b><small>' +
-        (kept ? "À COMPARER" : "VENDU") + (reachable ? "" : " · " + req.pill) + "</small></span>" +
+        saleLabel + (reachable ? "" : " · " + req.pill) + "</small></span>" +
       '<span class="srForgeRarityState458">' + (kept ? "✓" : "♻") + "</span></button>";
   }).join("");
   const batchButtons = batches.map((n) => {
     const locked = n > unlockedBatch;
     return '<button type="button" class="srBatch266 ' + (!locked && selectedBatch === n ? "on" : "") +
       (locked ? " srBatchLocked266" : "") + '" data-act="autoForgeBatch266" data-arg="' + n + '"' +
-      (locked ? ' disabled aria-disabled="true"' : "") + ">" + (locked ? "🔒 " : "") + "×" + n + "</button>";
+      (locked ? ' disabled aria-disabled="true"' : "") + ' aria-pressed="' + String(!locked && selectedBatch === n) + '">' + (locked ? "🔒 " : "") + "×" + n + "</button>";
   }).join("");
 
   openModal(
@@ -2245,6 +2252,7 @@ function showForgeFilterPicker(section) {
           (S.forge.autoForge ? "ACTIF" : "INACTIF") + "</span></div>" +
         '<div class="srForgeFilterHint458">Forge manuelle</div>' +
         '<div class="srForgeFilterActions458">' + manualButtons + '</div>' +
+        '<p class="srForgeFilterHint458" role="status">' + manualHint + '</p>' +
         '<div class="srForgeAutoTop458">' +
           '<button type="button" class="tgl ' + (S.forge.autoForge ? "on" : "off") + '" data-act="forgeAutoToggle254" aria-pressed="' + String(!!S.forge.autoForge) + '"><span>' +
             (S.forge.autoForge ? "● AUTO" : "AUTO") + "</span><i></i></button>" +
@@ -2260,13 +2268,13 @@ function showForgeFilterPicker(section) {
         '<summary class="srForgeFilterSectionHead458"><div><b>Filtre des objets</b><small>Choisis les raretés à comparer ou vendre</small></div>' +
           '<span class="pill" style="color:' + (S.forge.filter ? "var(--purpleLit)" : "var(--dim)") +
           ';border-color:' + (S.forge.filter ? "var(--purple)" : "var(--line)") + '">' +
-          (S.forge.filter ? discarded.length + " recyclée" + (discarded.length > 1 ? "s" : "") : "INACTIF") + "</span></summary>" +
+          (S.forge.filter ? discarded.length + " à vendre" : "INACTIF") + "</span></summary>" +
         '<div class="srForgeFilterActions458">' +
           btn(ic(S.forge.filter ? "check" : "cross", 13) + (S.forge.filter ? "Filtre actif" : "Activer le filtre"),
             { cls: S.forge.filter ? "purple" : "dark", small: true, act: "forgeFilterToggle" }) +
           btn("Tout comparer", { cls: "ghost", small: true, act: "forgeKeepAll" }) +
         "</div>" +
-        '<div class="srForgeFilterHint458">Les raretés marquées <b>VENDU</b> rapportent automatiquement de l’or au prix fixe.</div>' +
+        '<div class="srForgeFilterHint458">Les ventes automatiques s’appliquent uniquement lorsque le filtre est actif. Les prix affichés sont ceux de la vente fixe.</div>' +
         '<div class="srForgeRarityGrid458">' + rows + "</div>" +
       "</details>" +
     "</div>" +
