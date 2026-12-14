@@ -70,7 +70,8 @@ async function run(engine,name,width,height){
     const containerFilter=getComputedStyle(host).filter,spriteFilter=getComputedStyle(img).filter;host.remove();
     return {result,containerFilter,spriteFilter};
   });
-  assert.equal(sprites.result.length,12);
+  assert.equal(sprites.result.length,14);
+  for(const [key,count] of Object.entries({hero:5,enemy_goblin:3,enemy_orc:3,enemy_skeleton:3}))assert.equal(sprites.result.filter(s=>s.key===key).length,count);
   for(const s of sprites.result){assert.deepEqual([s.w,s.h],s.expected);assert.equal(s.ready,true);}
   assert.match(sprites.containerFilter,/brightness\(0.4\)/);assert.match(sprites.spriteFilter,/saturate\(1.15\)/);
   console.log('PASS '+name+' '+width+'x'+height+' original sprite dimensions, decode and enemy effects');
