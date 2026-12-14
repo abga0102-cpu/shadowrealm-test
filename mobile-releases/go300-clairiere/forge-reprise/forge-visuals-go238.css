@@ -560,3 +560,7 @@ body.srFantasyArt273 #app #screen #arena.grove300 :is(.heroSkin238>img,.unit>img
 .impact300 b{inset:-18px;width:36px;height:36px;border-radius:50%;background:radial-gradient(white 8%,#fff28d 22%,#ffb01088 48%,transparent 71%)}
 .impact300 i{width:12px;height:3px;left:-6px;top:-1.5px;border-radius:100%;background:#fffeda;box-shadow:0 0 0 1px #b8490a,0 0 5px 2px #ffae00}
 .impact300 i:nth-child(3n){background:#caffff;box-shadow:0 0 0 1px #087ec2,0 0 4px 2px #4bdfff}
+#arena.grove300 .amber301{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#arena.grove300 .plume301{transform-origin:52px 56px;animation:glide301 1.4s ease-in-out infinite alternate}
+@keyframes glide301{to{transform:rotate(-40deg)}}
+@media(prefers-reduced-motion:reduce){#arena.grove300 .plume301{animation:none}}

@@ -41,10 +41,10 @@ async function run(engine,name,width,height){
     const paint=arenaNodes.forest;
     const floor=paint.dataset.geometry;
     const slots=[...arenaNodes.pets.querySelectorAll('[data-gait=ground]')];
-    return {floor,contact:slots.map(el=>el.querySelector('img').style.top),
+    return {floor,hero:!!document.querySelector('[data-fighter-go141=hero] > svg.amber301'),contact:slots.map(el=>el.querySelectorAll('svg [data-paw][transform]').length===4),
       rendered:paint.width>0&&paint.getContext('2d').getImageData(10,10,1,1).data[3]===255};
   });
-  assert.ok(check.floor&&check.rendered&&check.contact.length===2&&check.contact.every(Boolean));
+  assert.ok(check.hero&&check.floor&&check.rendered&&check.contact.length===2&&check.contact.every(Boolean));
   await page.evaluate(()=>{
     S.forge.filter=false;S.forge.autoForge=false;
     combat.startAt=Date.now()+60000;

@@ -250,12 +250,12 @@ function clearing300(node,w,h,foot){
  };
  const horizon=Y*.66,sun=218,sy=horizon*.64;
  const sky=g.createRadialGradient(sun,sy,8,sun,sy,245);
- ['#fff8b6','#c7efa6','#58b7a3','#22607a','#0d2f47'].forEach((v,i)=>sky.addColorStop(i/4,v));
+ ['#fff3c1','#ffc46a','#bc7360','#22607a','#0d2f47'].forEach((v,i)=>sky.addColorStop(i/4,v));
  g.fillStyle=sky;g.fillRect(0,0,W,H);
  // Ridge lines in progressively denser mist.
  for(let l=0;l<3;l++){
    const y=horizon-32+17*l;
-   const c=['#80b999','#559d8c','#35766d'][l];
+   const c=['#e6a766','#b16951','#754454'][l];
    for(let x=-15;x<425;x+=6+rnd()*7){
      const height=(.22+Math.abs(x-sun)/200)*(35+65*rnd());
      for(let k=0;k<4;k++){
@@ -263,7 +263,7 @@ function clearing300(node,w,h,foot){
        shape(c,[[x,a],[x-b,a+height*.48],[x+2,a+height*.4],[x+b,a+height*.47]]);
      }
    }
-   g.fillStyle=grad(y-60,y+5,['#d5ffc400','#c0f1bd9e']);g.fillRect(0,y-60,W,68);
+   g.fillStyle=grad(y-60,y+5,['#d5ffc400','#ffdc969e']);g.fillRect(0,y-60,W,68);
  }
  // The old gate and the staircase share a vanishing point.
  const vx=205,gate=horizon-6,rad=Math.min(44,Y*.135);
@@ -1010,9 +1010,75 @@ const arenaFamiliarArt297 = {
 };
 // A separate plane never inherits aLayer hit shake, lunge or recoil.
 // Lowest opaque paw row on a 160px bottom-aligned contain box.
-const soles300={
- loup:[150,156,147,147,151],felin:[139,145,140,156,150],dragonnet:[149,146,145,155,152]
-};
+// Cut-paper silhouettes. The stance half of each cycle cancels horizontal travel.
+function step301(distance,span,phase){
+ const u=((distance/span+phase)%1+1)%1;
+ return [span*(u<.5?.25-u:u-.75),u<.5?0:-span*.19*Math.sin((u-.5)*Math.PI*2)];
+}
+function knight301(distance,t,attack){
+ const lean=Math.sin(attack*Math.PI),wind=Math.sin(t*.004);
+ const legs=[0,1].map(i=>{
+   const [dx,dy]=step301(distance,30,i*.5),x=38+i*21+dx,y=97+dy;
+   return `<path fill="${i?'#43627a':'#233447'}" d="M${39+i*14} 68 L${x+8} ${y-10}l6 5v5h-21L${x-6} ${y-12}Z"/>`;
+ });
+ return `<svg class="amber301" viewBox="0 0 100 100" stroke="#142438" stroke-width="3" stroke-linejoin="round">
+ ${legs.join('')}
+ <g transform="rotate(${lean*14+wind*1.6} 48 73)">
+ <path fill="#ad3041" d="M37 41 Q15 51 3 ${76+wind*6}l14 -5 -4 10 34 -13Z"/>
+ <path fill="#ff7740" stroke="none" d="M36 44L9 ${70+wind*6} 29 57Z"/>
+ <path fill="#24637a" d="M31 43H62L67 72 49 81 27 72Z"/>
+ <path fill="#f3ab49" d="M32 63H65V71H32Z"/>
+ <path fill="#e25532" d="M35 23Q12 24 11 39Q8 5 38 6L53 17Z"/>
+ <path fill="#467089" d="M29 44L27 25Q42 1 68 18L76 30 67 49 44 53Z"/>
+ <path fill="#ffdb83" stroke="none" d="M31 24Q49 5 67 20L47 18Z"/>
+ <path fill="#10253b" d="M44 28L77 25 70 40 51 42Z"/>
+ <path fill="#fff49c" stroke="none" d="M50 30L61 33 55 37 51 36ZM68 32L74 28 70 36H68Z"/>
+ <path fill="#ffc056" d="M60 13L69 16 68 27 62 34 58 26Z"/>
+ <path fill="#ef5435" d="M29 39L52 46 69 43 63 53 44 56 26 48Z"/>
+ <path fill="#ffbd56" d="M19 58Q23 40 43 52L46 61 31 66Z"/>
+ <path fill="#32516b" d="M24 61L39 63 43 73 30 77 23 72Z"/>
+ <path fill="#e69942" d="M58 54L${73+lean*10} 48l5 11 -16 7Z"/>
+ </g></svg>`;
+}
+function chief301(distance,attack,t){
+ const strike=Math.sin(attack*Math.PI);
+ const feet=[0,1].map(i=>{
+   const [dx,dy]=step301(distance,30,i*.5);
+   return `<path fill="#554051" d="M${32+i*26} 68l${dx} ${19+dy} -7 5v5h23l-2 -12 -3 -12Z"/>`;
+ });
+ return `<svg class="amber301" viewBox="0 0 100 100" stroke="#262139" stroke-width="3" stroke-linejoin="round" fill="#809e49">
+ ${feet.join('')}
+ <g transform="rotate(${-16*strike+Math.sin(t*.004)*2} 48 78)">
+ <path fill="#82364a" d="M24 50L68 38 87 76 52 83 21 75Z"/>
+ <path fill="#f3a43a" d="M26 65L70 60 74 70 29 74Z"/>
+ <path d="M24 26L7 20 17 42 21 55 54 59 64 44 85 17 60 27 49 18Z"/>
+ <path fill="#d74732" d="M21 25L33 8 40 14 56 3 55 14 70 14 60 28Z"/>
+ <path fill="#fff098" d="M19 30L30 37 22 39ZM38 37L53 30 47 41 39 42Z"/>
+ <path fill="#fff1bc" d="M22 51L19 42 28 49 42 49 49 41 45 54Z"/>
+ <path fill="#544963" d="M55 54L68 36 83 44 92 61 74 68Z"/>
+ <path fill="#f8d58a" d="M66 43L68 31 76 43 90 38 83 51Z"/>
+ <g transform="rotate(${-80*strike} 63 68)">
+ <path fill="#513447" d="M34 59L76 69 74 75 32 65Z"/>
+ <path fill="#96bcc2" d="M29 51L43 54 36 80 13 74 10 63 26 66Z"/>
+ <path fill="#fff2c6" stroke="none" d="M13 68L36 76 34 80 15 73Z"/>
+ <path d="M57 60L71 58 79 72 67 79 55 73Z"/>
+ </g></g></svg>`;
+}
+function companion301(species,element){
+ const coat=({feu:'#ea6434',glace:'#79dada',electrique:'#ffbd36',toxique:'#9ecc54'})[element]||'#b0bac2';
+ const cat=species==='felin',bird=species==='oiseau',drake=species==='dragonnet';
+ const legs=[22,38,57,71].map((x,i)=>`<path data-paw="${i}" fill="${i%2?coat:'#603e48'}" d="M${x-6} 62h13v23l5 5v6H${x-5}Z"/>`).join('');
+ return `<svg class="amber301" viewBox="0 0 100 100" stroke="#18283b" stroke-width="4" stroke-linejoin="round" fill="${coat}">
+ ${bird?'<path d="M59 60L5 92 18 73 3 78 35 45Z"/><path fill="#fff2b0" d="M36 52L3 6 32 19 51 43Z"/>':
+ `<path d="${cat?'M23 70Q-10 42 13 16Q29 9 19 32Q8 44 30 57Z':'M33 59L3 28Q-4 70 28 73Z'}"/>${legs}`}
+ <path d="M16 62Q20 40 54 48L78 37 74 68Q30 84 16 62Z"/>
+ <path fill="#fff0bf" stroke="none" d="M33 66L61 56 81 48 71 69 55 77Z"/>
+ <path d="${bird?'M44 46L34 20 53 27Q81 5 86 43L63 57Z':drake?'M44 53L32 20 55 30 73 7 76 32 97 44 84 57 53 60Z':cat?'M40 43L43 13 58 26 75 24 90 12 88 47Q78 69 49 57Z':'M37 57L49 37 45 9 63 25 81 14 82 35 98 42 83 56 62 59Z'}"/>
+ <path fill="#fff6c1" stroke="none" d="M51 40L68 48 89 41 80 54 61 55Z"/>
+ <path fill="#122335" d="M63 34l8 3 -3 5 -4 -1Z"/>
+ ${bird?'<path fill="#ffcf49" d="M82 34L98 44 81 47Z"/><path class="plume301" d="M52 56L3 22 12 45 6 44Q25 76 52 56Z"/>':'<path d="M50 61L75 65" stroke="#166275" stroke-width="7"/>'}
+ </svg>`;
+}
 function paintTeam283(layer,team,x,ground,unit,forest,frameWidth,frameHeight){
   if(!layer)return;
   const images=team.map(p=>{const original=petArt(p);return arenaFamiliarArt297[original]||original;});
@@ -1026,13 +1092,8 @@ function paintTeam283(layer,team,x,ground,unit,forest,frameWidth,frameHeight){
       img.dataset.companionSpecies=species;
       slot.dataset.companionSpecies=species;
       slot.dataset.gait=species==="oiseau"?"winged":"ground";
-      if(forest&&species!=="oiseau"){
-        const col=["normal","feu","glace","electrique","toxique"].indexOf(p.element);
-        const sole=soles300[species]?.[col]??150;
-        img.style.bottom="auto";
-        img.style.top=(100*(159-sole)/160)+"%";
-      }
-      slot.appendChild(img);
+      if(forest)slot.innerHTML=companion301(species,p.element);
+      else slot.appendChild(img);
       return slot;
     }));
     delete layer.dataset.pose;
@@ -1047,19 +1108,25 @@ function paintTeam283(layer,team,x,ground,unit,forest,frameWidth,frameHeight){
         const i=airIndex++;
         return [Math.max(3,x-unit*.88-size*.7*i)+i*size*.24,ground-unit*1.04-size*.52-i*size*.56,size];
       }
-      const i=groundIndex++,v=.26+i*.17+Math.max(0,1-x/(unit*1.24))*.34;
+      const i=groundIndex++,v=.47+i*.18+Math.max(0,1-x/(unit*1.75))*.42;
       const side=Math.max(2,x-unit*.45-size*(i+1)*.86);
       const left=Math.max(side,3+(n-1-i)*size*.94);
       const depth=Math.min(unit*v,Math.max(0,frameHeight-ground-4));
       const projected=size*(1+depth/Math.max(1,ground*.34)*.35);
       return [left,ground+depth-projected,projected];
     });
-    const key=poses.flat().map(Math.round).join('/');
+    const moving=layer._lastX301!==undefined&&Math.abs(layer._lastX301-x)>.06;
+    layer._lastX301=x;
+    const key=Number(moving)+'/'+poses.flat().map(Math.round).join('/');
     if(layer.dataset.pose!==key){
       layer.dataset.pose=key;
       poses.forEach(([x,y,d],i)=>{
         const slot=layer.children[i];
         slot.style.width=d+'px';
+        slot.querySelectorAll('[data-paw]').forEach((paw,j)=>{
+          const [dx,dy]=step301(moving?Math.round(x)*100/d:0,32,j===0||j===3?0:.5);
+          paw.setAttribute('transform','translate('+dx+' '+dy+')');
+        });
         slot.style.setProperty('--floor300',(ground-y-d*.06)+'px');
         slot.style.setProperty('--cast300',((x+d/2-frameWidth*.54)*.08)+'px');
         slot.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
@@ -1283,13 +1350,13 @@ function drawArena() {
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",heroTime281,t);
     const pose=attackFrames("hero").indexOf(heroSrc)+1;
     html += '<div class="unit" data-fighter-go141="hero" data-stance="'+stance+'" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
-      'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
+      'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (forest?0:lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
       (auraColor ? '<div class="aura" style="left:' + (size * 0.05) + 'px;top:' + (size * 0.02) + 'px;width:' + (size * 0.9) + 'px;' +
         'height:' + (size * 0.94) + 'px;background:' + auraColor + '22;border-color:' + auraColor + '99;' +
         'transform:scale(' + auraPulse + ');box-shadow:0 0 14px ' + auraColor + '"></div>' : '') +
 
-      '<div class="heroSkin238" style="transform:rotate('+tilt+'deg) scale('+sc+')"><img src="'+heroSrc+'" alt="">'+outfit238(S.equipped,pose)+'</div>'+
+      (forest?knight301(heroMoving?P.hero*scale*100/size:0,t,attackP):'<div class="heroSkin238" style="transform:rotate('+tilt+'deg) scale('+sc+')"><img src="'+heroSrc+'" alt="">'+outfit238(S.equipped,pose)+'</div>')+
       (visualWeapon ? weaponHTML(visualWeapon, weaponColor, heroTime281 > 0, t, size) : '') +
       (heroTime281 > 0 && visualWeapon
         ? (RANGED_IDS.includes(visualWeapon)
@@ -1316,10 +1383,10 @@ function drawArena() {
     html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" data-stance="'+(enemyTime281>0?'strike':'idle')+'" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
-      'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
+      'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (forest&&e.type.img==="boss_chefgobelin"?0:lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
-      '<img src="' + (spriteFrame(e.type.img, enemyTime281) || ASSETS.enemy_goblin) + '" ' +
-      'style="transform:scaleX(-1) rotate(' + tilt + 'deg)">' +
+      (forest&&e.type.img==='boss_chefgobelin'?chief301(x*100/size,enemyAttackP,t):'<img src="' + (spriteFrame(e.type.img, enemyTime281) || ASSETS.enemy_goblin) + '" ' +
+      'style="transform:scaleX(-1) rotate(' + tilt + 'deg)">') +
       (e.hitFlash > 0 ? sparkHTML(e.hitFlash, 0.15, size, '#FFFFFF') : '') +
       '<div class="hpMini foe" style="top:-12px"><i style="width:' + hpPct + '%;background:' +
       (e.boss ? "#E5484D" : "#ff7b3f") + '"></i></div>' +
