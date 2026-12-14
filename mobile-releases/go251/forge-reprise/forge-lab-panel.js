@@ -26,11 +26,19 @@ function actionsHTML(){
  const active=S.forge.autoForge, batch=Math.max(1,Number(S.forge.autoBatch||1));
  const label=active?'Auto ×'+batch:'Auto';
  const manual='<button type="button" class="strike279" data-act="forgeFromAuto254" data-arg="1" aria-label="Forger une pièce">'+
-  '<svg viewBox="0 0 64 48" width="48" height="38" aria-hidden="true">'+
-  '<path fill="#fa9332" stroke="#572e21" stroke-width="2" d="M5 42L7 29 15 34 22 21 41 35 50 26 55 42Z"/>'+
-  '<path fill="#465878" stroke="#15213a" stroke-width="3" stroke-linejoin="round" d="M3 9H19V5H58V18H48Q35 27 51 33L53 39H13L15 33Q31 27 20 19Q8 19 3 9Z"/>'+
-  '<path fill="#a2cde1" d="M6 10H20V7H56V12H22L17 16Z"/><path fill="#829abd" d="M17 33H48L50 36H16Z"/>'+
-  '<path fill="#ffd367" d="M34 14L39 20 34 27 29 20Z"/></svg><strong>Forger</strong></button>';
+  '<svg viewBox="0 0 126 80" aria-hidden="true" focusable="false">'+
+  '<ellipse cx="63" cy="72" rx="53" ry="6" fill="#9d664c" opacity=".3"/>'+
+  '<g stroke="#252239" stroke-width="3" stroke-linejoin="round">'+
+  '<path fill="#385786" d="M37 60 17 40 19 21 41 31 54 57M83 58 89 26 111 17 109 40 96 59"/>'+
+  '<path fill="#56e2ff" d="M63 2 87 23 78 59 49 59 39 23Z"/>'+
+  '<path fill="#98604a" d="M19 48 43 55H83L107 48 104 62 112 69 94 74H32L14 69 22 62Z"/></g>'+
+  '<path fill="#078ade" d="M40 23 58 29 63 55 50 55ZM84 23 76 54 63 55 71 30Z"/>'+
+  '<path fill="#243f9d" d="M62 54 56 29 71 29ZM22 27 38 35 44 51 35 46ZM106 23 95 36 91 49 104 37Z"/>'+
+  '<path fill="#b9fffa" d="M63 5 56 29 42 23ZM63 5 83 23 71 29ZM20 24 38 33 32 37ZM107 21 92 29 92 38Z"/>'+
+  '<path fill="white" d="M50 9 52 18 61 20 52 22 50 31 48 22 39 20 48 18Z"/>'+
+  '<path fill="#ffca68" d="M21 51 44 57H82L105 51 102 57 84 62H42L24 57ZM19 68 36 65H90L107 68 92 72H34Z"/>'+
+  '<path stroke="#342336" stroke-width="3" fill="#36eaff" d="M63 49 74 61 63 74 52 61Z"/></svg>'+
+  '<span class="stock283">'+ic('minerai',14)+' '+fmt(S.minerai)+'</span></button>';
  return '<div class="srForgeActions266">'+manual+btn(label,{cls:active?'green':'blue',act:'forgeFilter',style:'flex:1;min-width:0'})+'</div>';
 }
 // Forge mastery is shared. Each card shows the actual stat of the worn item.

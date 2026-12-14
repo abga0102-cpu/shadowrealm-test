@@ -231,6 +231,7 @@ function arenaHTML() {
     '<div id="aDecor"></div>' +
     '<div class="floorTag"><div class="floorTxt" id="aLabel"></div>' +
       '<div class="fTrack" id="aTrack"></div><div class="row gap6" id="aSub"></div></div>' +
+    '<div id="quietTeam283" aria-hidden="true"></div>' +
     '<div id="aLayer"></div>' +
     '<div id="banner" class="hide"></div>';
 }
@@ -251,6 +252,7 @@ function mountArena(el) {
     label: el.querySelector("#aLabel"),
     track: el.querySelector("#aTrack"),
     sub: el.querySelector("#aSub"),
+    pets: el.querySelector("#quietTeam283"),
     layer: el.querySelector("#aLayer"),
     banner: el.querySelector("#banner"),
   };
@@ -854,18 +856,29 @@ function forgeGroundBelowSheetGO246(ground,sheetTop){
 }
 /* GO261: the equipped familiar follows the hero visually; no combat state writes. */
 const forgeCompanionReducedMotion261=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
-function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth){
-  if(!p||unit<=0||frameWidth<=0)return "";
-  const species=petSpecies(p).id,src=petArt(p);
-  if(!src)return "";
-  const flying=species==="oiseau"||species==="dragonnet";
-  const size=unit*(flying?.73:.68);
-  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.99));
-  const top=Math.max(4,groundY-size-(flying?unit*.46:0));
-  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(size-5)+'px"></div>';
-  return '<div class="unit" aria-hidden="true" data-fighter-go141="companion" data-companion-species="'+esc(species)+
-   '" style="pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
-   '<img src="'+esc(src)+'" alt="" draggable="false"></div>';
+// A separate plane never inherits aLayer hit shake, lunge or recoil.
+function paintTeam283(layer,team,x,ground,unit){
+  if(!layer)return;
+  const key=team.map(p=>petArt(p)).join("|");
+  if(layer.dataset.team!==key){
+    layer.dataset.team=key;
+    layer.replaceChildren(...team.map(p=>{
+      const img=document.createElement("img");
+      img.src=petArt(p);img.alt="";img.draggable=false;
+      img.dataset.companionSpecies=petSpecies(p).id;
+      return img;
+    }));
+  }
+  if(!team.length)return;
+  const size=unit*(team.length===1?.59:.46);
+  const spread=team.length>1?size*.84:0;
+  const left=Math.max(2,x-unit*.38-size-spread);
+  const y=ground-size+unit*(team.length>1?.22:.06);
+  const pose=[left,y,size].map(Math.round).join("/");
+  if(layer.dataset.pose===pose)return;
+  layer.dataset.pose=pose;
+  layer.style.width=size+"px";
+  layer.style.transform="translate("+Math.round(left)+"px,"+Math.round(y)+"px)";
 }
 let lastPaint281=null,visualStep281=0;
 // Only interpolate the current simulation interval. Never write into combat.
@@ -925,7 +938,7 @@ function drawArena() {
     if (arenaNodes.layer.style.transform !== tf) arenaNodes.layer.style.transform = tf;
   }
 
-  if (!c) { if(arenaNodes.layer.innerHTML)arenaNodes.layer.innerHTML = ""; paintArenaBannerGO182(arenaNodes.banner,null,null,C); return; }
+  if (!c) { paintTeam283(arenaNodes.pets,[]); if(arenaNodes.layer.innerHTML)arenaNodes.layer.innerHTML = ""; paintArenaBannerGO182(arenaNodes.banner,null,null,C); return; }
 
   const forgeHomeScene = !!homeScreen?.querySelector('#homeForge.dock239');
   const forgeFocusEnemy = forgeHomeScene ? (c.enemies.find(e => e.alive && e.boss) || c.enemies.find(e => e.alive)) : null;
@@ -1038,10 +1051,9 @@ function drawArena() {
     const auraPulse = 1 + Math.sin(t * 0.006) * 0.06;
     const hpPct = arenaHealthPercentGO203(c.heroHP,c.heroMaxHP);
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
-    if(forgeHomeScene&&c.ctx==="campaign"&&S.activePetId!=null){
-      const equippedPet=(S.pets||[]).find(p=>p&&p.id===S.activePetId);
-      html+=forgeCompanionHTML261(equippedPet,P.hero*scale,groundY,size,w);
-    }
+    const team=forgeHomeScene&&c.ctx==="campaign"
+      ?petTeamIdsGO123(S).map(id=>S.pets.find(p=>p?.id===id)):[];
+    paintTeam283(arenaNodes.pets,team,P.hero*scale,groundY,size);
 
     const stance=heroTime281>0?'strike':heroMoving?'stride':'idle';
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",heroTime281,t);

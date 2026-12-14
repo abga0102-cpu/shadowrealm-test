@@ -253,9 +253,6 @@
         const active=!(c.heroAttacking>0)&&!(c.heroHit>0)&&!(c.heroStun>0);
         const gait=gaitPhase(heroState,logical,strideWorld,Math.max(18,strideWorld*2.5),active);
         hero.style.left=(gait.x*scale-size/2).toFixed(2)+"px";
-        // Follow the walking position only. Attack offsets never move the pet.
-        const pet=fighters.get("companion");
-        if(pet)pet.style.left=Math.max(2,gait.x*scale-size*.99).toFixed(2)+"px";
         const equipV410=heroEquipV410(hero);
         hero.classList.toggle("srEquipV410Enabled",equipV410);
         const backWrap=equipV410?hero.querySelector(":scope > .srEquipBackWrap"):null;
