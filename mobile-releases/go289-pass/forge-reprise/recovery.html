@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-store"><title>Shadowreach · Récupération GO139</title><style>body{background:#101a2d;color:#eef6ff;font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;min-height:100vh;box-sizing:border-box}main{max-width:560px;margin:auto}section{border:1px solid #41648b;border-radius:16px;background:#1a2c46;padding:20px;margin-top:16px}input,button,a.action{display:block;width:100%;box-sizing:border-box;margin:16px 0;padding:14px;border:1px solid #698db6;border-radius:10px;font:inherit;color:#fff;background:#254b73}button:disabled{opacity:.5}a.action{background:#236e49;text-decoration:none;text-align:center}a[hidden]{display:none}#status{white-space:pre-wrap;color:#f5d992}#origin{overflow-wrap:anywhere;font-size:12px}#preview{font-weight:bold;color:#a6e8be}</style></head><body><main><h1>Récupération de compte</h1><p>GO139 · Importation locale sans lancer le jeu. Aucun fichier n’est envoyé au serveur.</p><section><p id="origin"></p><p id="current"></p><label for="file">1. Sélectionne ta sauvegarde JSON dans Fichiers</label><input id="file" type="file" accept=".json,application/json"><p id="preview"></p><button id="apply" disabled>2. Restaurer cette sauvegarde</button><p id="status" role="status">Choisis le fichier de ton ancien compte. La partie actuelle est protégée avant tout remplacement.</p><a id="back" class="action" href="./index.html?recovered=go139" hidden>3. Revenir au jeu</a></section><p>Ferme les autres onglets Shadowreach avant de restaurer. Conserve le fichier original.</p><a href="./index.html" style="color:#a7d4ff">Retour sans restauration</a></main><script>'use strict';
+const SAVE='shadowreach.save.local',BACKUP='shadowreach.save.preimport.go139';
+function validate(s){
+ if(!s||typeof s!=='object'||Array.isArray(s)||!Array.isArray(s.inventory)||!s.equipped||typeof s.equipped!=='object'||Array.isArray(s.equipped)||!Array.isArray(s.pets)||!Array.isArray(s.eggs)||!s.forge||!s.raids)throw Error('Ce fichier ne contient pas une sauvegarde complète.');
+ for(const k of ['level','floor','recordFloor'])if(!Number.isFinite(s[k])||s[k]<1)throw Error('Progression invalide : '+k);
+ if(typeof s.playerName!=='string'||!Number.isFinite(s.gold)||s.gold<0)throw Error('Identité ou ressources invalides.');
+ return s;
+}
+function restore(storage,raw){
+ const state=validate(JSON.parse(raw));
+ const active=storage.getItem(SAVE);
+ if(active===raw)return state;
+ if(active!==null){
+   let key=BACKUP;
+   for(let i=0;i<100&&storage.getItem(key)!==null&&storage.getItem(key)!==active;i++)key=BACKUP+'.'+(i+1);
+   const prior=storage.getItem(key);
+   if(prior!==null&&prior!==active)throw Error('Trop de copies protégées. Aucune sauvegarde modifiée.');
+   if(prior===null)storage.setItem(key,active);
+   if(storage.getItem(key)!==active||storage.getItem(SAVE)!==active)throw Error('La copie de sécurité n’a pas pu être vérifiée.');
+ }
+ storage.setItem(SAVE,raw);
+ if(storage.getItem(SAVE)!==raw)throw Error('Écriture non confirmée.');
+ return state;
+}
+if(typeof document!=='undefined'){
+ const file=document.getElementById('file'), preview=document.getElementById('preview'), status=document.getElementById('status'), apply=document.getElementById('apply'), back=document.getElementById('back');
+ let selected=null, generation=0;
+ const fmt=n=>Number(n||0).toLocaleString('fr-FR');
+ const summary=s=>'Record '+fmt(s.recordFloor)+' · Puissance '+fmt(s.power)+' · Forge '+fmt(s.forge?.level)+' · '+fmt(s.pets.length)+' familiers · '+fmt(s.eggs.length)+' œufs';
+ document.getElementById('origin').textContent=location.origin;
+ try{const a=JSON.parse(localStorage.getItem(SAVE)||'null');document.getElementById('current').textContent=a?'Sauvegarde actuelle : record '+fmt(a.recordFloor)+' · puissance '+fmt(a.power):'Aucune sauvegarde principale sur cette adresse.'}catch{document.getElementById('current').textContent='Sauvegarde principale illisible ou stockage inaccessible.';}
+ file.addEventListener('change',()=>{
+   const seq=++generation;selected=null;apply.disabled=true;back.hidden=true;preview.textContent='';status.textContent='Lecture du fichier…';
+   const f=file.files&&file.files[0];if(!f){status.textContent='Aucun fichier sélectionné.';return;}
+   const reader=new FileReader();
+   reader.onload=()=>{if(seq!==generation)return;try{const s=validate(JSON.parse(String(reader.result)));selected=JSON.stringify(s);preview.textContent=summary(s);status.textContent='Fichier valide. Vérifie le record puis confirme la restauration.';apply.disabled=false;}catch(e){status.textContent=e.message;}};
+   reader.onerror=()=>{if(seq===generation)status.textContent='Lecture impossible. Réessaie depuis l’app Fichiers.';};
+   reader.readAsText(f);
+ });
+ apply.addEventListener('click',()=>{
+   if(!selected)return;
+   apply.disabled=true;
+   try{const s=restore(localStorage,selected);status.textContent='Sauvegarde écrite et relue avec succès : '+summary(s)+'.';back.hidden=false;file.disabled=true;}
+   catch(e){status.textContent='Restauration non confirmée : '+(e.name==='QuotaExceededError'?'stockage saturé. Ne supprime aucune donnée.':e.message);apply.disabled=false;}
+ });
+}
+</script></body></html>
