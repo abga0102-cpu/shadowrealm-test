@@ -207,29 +207,29 @@
 /* GO273: original Shadowreach fantasy material pass, scoped to this Forge preview.
    Color and lighting only: no dimensions, positions, animations or gameplay changes.
    Keep the existing stage art, sprite silhouettes, rarity colors and contrast hierarchy. */
-body.srFantasyArt273 #app.srHomeFullArena #arenaBg{
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaBg{
  filter:brightness(1.13) saturate(1.22) contrast(1.06)!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #arenaShade{
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaShade{
  background:radial-gradient(ellipse at 68% 28%,#ffe4a42e,transparent 58%),
  radial-gradient(ellipse at 12% 72%,#186e7233,transparent 66%),
  linear-gradient(180deg,#071d354a 0%,transparent 42%,#071d291f 72%,#091e365c 100%)!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #arena::after{
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena::after{
  box-shadow:inset 0 0 26px #102e4c54,inset 0 2px #f7d38848,inset 0 -2px #102638aa!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #aDecor{
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aDecor{
  filter:brightness(1.08) saturate(1.16)!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #arena .floorTxt{
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .floorTxt{
  background:linear-gradient(180deg,#326c76,#174453)!important;
  border-color:#efc985!important;color:#fff4d2!important;
  box-shadow:inset 0 1px #ffefb766,0 2px 3px #142c38aa!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #arena .fPill:not(.elite):not(.boss){
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .fPill:not(.elite):not(.boss){
  background:#163747e8!important;border-color:#96c5be!important;color:#f2f9ec!important
 }
-body.srFantasyArt273 #app.srHomeFullArena #aLayer .unit:not([data-fighter-go141="companion"]){
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit:not([data-fighter-go141="companion"]){
  filter:saturate(1.15) brightness(1.06) drop-shadow(0 3px 2px #13263770)!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239{

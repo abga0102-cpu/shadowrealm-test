@@ -39,8 +39,9 @@ async function run(engine,name,width,height){
   console.log('READY '+name+' '+width+'x'+height+' restored advanced fixture');
   const material=await page.evaluate(()=>{
     const dock=document.querySelector('#homeForge.dock239'), arena=document.querySelector('#arena'), bg=document.querySelector('#arenaBg'), shade=document.querySelector('#arenaShade');
-    return {theme:document.body.classList.contains('srFantasyArt273'),dock:getComputedStyle(dock).backgroundImage,shade:getComputedStyle(shade).backgroundImage,filter:getComputedStyle(bg).filter,arena:arena.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth};
+    return {theme:document.body.classList.contains('srFantasyArt273'),appClass:document.querySelector('#app').className,dock:getComputedStyle(dock).backgroundImage,shade:getComputedStyle(shade).backgroundImage,filter:getComputedStyle(bg).filter,arena:arena.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth};
   });
+  console.log('MATERIAL '+name+' '+width+'x'+height+' '+JSON.stringify(material));
   assert.equal(material.theme,true);assert.match(material.dock,/41, 75, 80/);assert.match(material.shade,/radial-gradient/);assert.match(material.filter,/saturate\(1.22\)/);assert.ok(material.arena>0);assert.equal(material.overflow,false);
   console.log('PASS '+name+' '+width+'x'+height+' fantasy materials');
   const settings=page.locator('#homeForge .settings239');
