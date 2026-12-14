@@ -58,15 +58,16 @@ function wornGrid239(){
 // world-transport284.js bundles joinRoom from trystero 0.25.4 (esbuild 0.25.12, ESM).
 const world284=(()=>{
  const log=[],peers=new Set(),muted=new Set(),recent=new Map();
- let room=null,action=null,busy=false,pending=false,unread=0,last=0,epoch=0;
+ let room=null,action=null,busy=false,pending=false,unread=0,last=0,epoch=0,waitTimer=0,relayRequest=null,joinIssue=false;
  const dialog=document.createElement('dialog');
  dialog.id='world284';
  dialog.setAttribute('aria-label','Chat Monde');
  dialog.innerHTML='<header><strong>Monde</strong><small role="status"></small><button aria-label="Fermer">×</button></header>'+
- '<section role="log"></section><p></p><button class="join284">Rejoindre le salon</button>'+
+ '<section role="log"></section><p aria-live="polite"></p><button class="join284">Rejoindre le salon</button>'+
+ '<button type="button" class="retry284" hidden>Réessayer la connexion</button>'+
  '<form><input aria-label="Message" maxlength="160" placeholder="Ton message…" autocomplete="off" enterkeyhint="send"><button>Envoyer</button></form>';
  document.body.append(dialog);
- const find=q=>dialog.querySelector(q),feed=find('section'),join=find('.join284'),input=find('input');
+ const find=q=>dialog.querySelector(q),feed=find('section'),join=find('.join284'),retry=find('.retry284'),input=find('input');
  const unlocked=()=>Number(S.level)>=RULES.CHAT_UNLOCK_LEVEL;
  const clean=(v,n)=>typeof v==='string'?v.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
  function lines(){
@@ -82,6 +83,7 @@ const world284=(()=>{
    find('small').textContent=busy?'Connexion…':room?peers.size+' autre'+(peers.size===1?' joueur':'s joueurs'):'Hors ligne';
    join.textContent=room?'Quitter le salon':'Rejoindre le salon';
    join.disabled=busy||!unlocked();
+   retry.hidden=!room||!!peers.size||!joinIssue;
    find('form').hidden=!room;
    find('form button').disabled=pending||!peers.size||!clean(input.value,160);
  }
@@ -109,34 +111,66 @@ const world284=(()=>{
    paint();
  }
  const info=text=>{find('p').textContent=text};
- const consent='Salon public en direct. Connexion directe entre joueurs, adresse IP potentiellement visible. Pseudos non vérifiés. Messages de cette session uniquement.';
+ const consent='Salon public en direct. Connexion directe entre joueurs ou via un relais si configuré ; adresse IP potentiellement visible. Pseudos non vérifiés. Messages de cette session uniquement.';
+ const waiting='Aucun autre joueur joignable pour le moment. Tu peux réessayer ou rester dans le salon.';
+ function cancelWait(){clearTimeout(waitTimer);waitTimer=0}
+ function reportUnavailable(text){if(!room||peers.size)return;joinIssue=true;info(text);status()}
+ function armWait(token){cancelWait();waitTimer=setTimeout(()=>{if(token===epoch)reportUnavailable(waiting)},12000)}
+ async function roomConfig(){
+   const config={appId:'shadowreach-world-284'};
+   const configured=document.querySelector('meta[name="shadowreach-world-relay"]')?.content?.trim();
+   if(!configured)return config;
+   try{
+     const endpoint=new URL(configured,location.href);
+     if(endpoint.origin!==location.origin||!['https:','http:'].includes(endpoint.protocol))return config;
+     const ctl=new AbortController();relayRequest=ctl;
+     const timer=setTimeout(()=>ctl.abort(),4000);
+     try{
+       const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctl.signal});
+       if(!response.ok)return config;
+       const {iceServers}=await response.json();
+       if(!Array.isArray(iceServers))return config;
+       const turnConfig=iceServers.slice(0,4).flatMap(server=>{
+         if(typeof server?.username!=='string'||!server.username||typeof server.credential!=='string'||!server.credential)return [];
+         const urls=[server.urls].flat().filter(url=>typeof url==='string'&&/^turns?:[^\s]+$/i.test(url)).slice(0,4);
+         return urls.length?[{urls,username:server.username,credential:server.credential}]:[];
+       });
+       if(turnConfig.length)config.turnConfig=turnConfig;
+     }finally{clearTimeout(timer);if(relayRequest===ctl)relayRequest=null}
+   }catch{/* Direct mode remains available when the optional relay cannot be reached. */}
+   return config;
+ }
  function leave(){
-   ++epoch;const old=room;room=action=null;busy=pending=false;
+   ++epoch;cancelWait();relayRequest?.abort();relayRequest=null;
+   const old=room;room=action=null;busy=pending=joinIssue=false;last=0;
    peers.clear();recent.clear();muted.clear();log.length=unread=0;input.value='';
    if(old)Promise.resolve(old.leave()).catch(()=>{});
    info(consent);paint();
  }
- join.onclick=async()=>{
-   if(room)return leave();
-   if(!unlocked()||busy)return;
+ async function connect(){
+   if(room||!unlocked()||busy)return;
    const token=++epoch;
    busy=true;status();
    try{
-     const mod=await import('./world-transport284.js?v=284');
+     const [mod,config]=await Promise.all([import('./world-transport284.js?v=284'),roomConfig()]);
      if(token!==epoch)return;
-     room=mod.joinRoom({appId:'shadowreach-world-284'},'monde');
+     room=mod.joinRoom(config,'monde',{onJoinError:()=>{
+       if(token===epoch)reportUnavailable('Connexion directe indisponible pour le moment. Tu peux réessayer.');
+     }});
      action=room.makeAction('chat284');
-     room.onPeerJoin=id=>{if(token===epoch){peers.add(id);info('Salon public · Ne partage aucune donnée personnelle.');status()}};
-     room.onPeerLeave=id=>{if(token===epoch){peers.delete(id);recent.delete(id);status()}};
+     room.onPeerJoin=id=>{if(token===epoch){cancelWait();peers.add(id);joinIssue=false;info('Salon public · Ne partage aucune donnée personnelle.');status()}};
+     room.onPeerLeave=id=>{if(token===epoch){peers.delete(id);recent.delete(id);if(!peers.size){info('Recherche de joueurs en ligne…');armWait(token)}status()}};
      action.onMessage=(m,{peerId})=>{
        if(token!==epoch||!peers.has(peerId)||muted.has(peerId)||Date.now()-(recent.get(peerId)||0)<900)return;
        const name=clean(m?.name,24),text=clean(m?.text,160);
        if(!name||!text)return;
        recent.set(peerId,Date.now());add({name,text,peer:peerId});
      };
-     busy=false;info('Recherche de joueurs en ligne…');status();
-   }catch{leave();info('Connexion indisponible. Réessaie plus tard. '+consent)}
- };
+     busy=false;if(!peers.size){info('Recherche de joueurs en ligne…');armWait(token)}status();
+   }catch{if(token===epoch){leave();info('Connexion indisponible. Réessaie plus tard. '+consent)}}
+ }
+ join.onclick=()=>room?leave():connect();
+ retry.onclick=()=>{leave();return connect()};
  input.oninput=status;
  find('form').onsubmit=async e=>{
    e.preventDefault();
