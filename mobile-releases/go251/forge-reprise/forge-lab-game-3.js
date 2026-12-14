@@ -136,17 +136,18 @@ function outfit238(items,frame=0){
   const [x,y,a=0]=anchors[i];
   return '<g data-worn="'+slots[slot]+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+(flip?-1:1)+' 1)" fill="'+colors[slot]+'">'+
    '<path d="'+path+'" stroke="#1b111b" stroke-width="1.6"/>'+
+   (slot===0||slot===1?'<path d="M0 -6 5 0 0 7 -5 0Z" fill="#67ffe2" stroke="#38251a" stroke-width="1.5"/>':'')+
    '<path d="'+trim+'" fill="none" stroke="#ffe59e" stroke-width="1.25"/>'+
    '<path d="'+path+'" fill="url(#metal238-'+frame+')" pointer-events="none"/></g>';
  }
  const boots=i=>plate(4,i,'M-8 -17 Q0 -21 8 -17 L6 -5 11 2 9 5 -10 5 -8 -4Z','M-7 -14 0 -11 7 -14 M-8 0 Q0 -4 9 0',i===6);
  const cuff=i=>plate(3,i,'M-7 -10 7 -10 6 -2 4 3 -5 3 -7 -2Z','M-6 -7 0 -4 6 -7');
  const layers=boots(6)+boots(7)+
-  plate(1,2,'M-10 -5 2 0 12 -5 11 9 2 14 -11 8Z','M-9 0 2 6 11 0 M-9 5 2 11 10 5')+
+  plate(1,2,'M-16 -9 -6 -6 1 -2 9 -7 16 -9 14 2 11 11 1 17 -12 11 -15 2Z','M-14 -4 1 4 14 -4 M-12 3 1 12 12 3 M1 0V15')+
   plate(2,3,'M-15 -4 14 -4 15 3 -15 3Z','M-5 -3 4 -3 4 2 -5 2Z')+
   plate(5,8,'M0 -5 5 0 0 7 -5 0Z','M-2 0 0 -2 2 0')+
-  plate(1,1,'M-12 3 Q-9 -12 4 -8 L12 -2 8 6 -4 3 -12 7Z','M-10 2 Q-5 -5 5 -4 L10 0')+
-  plate(0,0,'M-24 -9 -12 -3 -7 -8 0 -3 10 -10 14 -4 22 -10 17 1 4 3 0 9 -5 3 -19 0Z','M-19 -5 -4 0 0 5 5 0 17 -4')+
+  plate(1,1,'M-18 7 Q-17 -10 -4 -13 L8 -10 15 -2 11 8 1 5 -9 8 -16 13Z','M-16 5 Q-8 -8 3 -6 L13 1 M-12 7 -4 1 7 2')+
+  plate(0,0,'M-27 -15 -15 -6 -11 -13 -5 -5 0 -17 6 -5 12 -13 15 -6 26 -15 19 1 7 4 0 12 -7 4 -20 1Z','M-19 -5 -4 0 0 5 5 0 17 -4')+
   cuff(5)+cuff(4)+plate(6,4,'M-4 3 -1 2 1 5 -3 7Z','M-3 4 0 4');
  return outfitFrames238[frame]=layers?'<svg class="outfit238" aria-hidden="true" viewBox="0 0 200 194.413" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="metal238-'+frame+'" x2="0.15" y2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".37" stop-opacity="0"/><stop offset="1" stop-color="#120c27" stop-opacity=".68"/></linearGradient></defs>'+layers+'</svg>':'';
 }
@@ -1032,9 +1033,10 @@ function drawArena() {
       html+=forgeCompanionHTML261(equippedPet,P.hero*scale+lunge,groundY,size,w,t,attackP);
     }
 
+    const stance=c.heroAttacking>0?'strike':heroMoving?'stride':'idle';
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",c.heroAttacking,t);
     const pose=attackFrames("hero").indexOf(heroSrc)+1;
-    html += '<div class="unit" data-fighter-go141="hero" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
+    html += '<div class="unit" data-fighter-go141="hero" data-stance="'+stance+'" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
       (auraColor ? '<div class="aura" style="left:' + (size * 0.05) + 'px;top:' + (size * 0.02) + 'px;width:' + (size * 0.9) + 'px;' +
@@ -1064,7 +1066,7 @@ function drawArena() {
     const lunge = (e.attacking > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? e.recoil * 44 : 0);
     const knock = e.hitFlash > 0 ? Math.min(5, e.hitFlash * 18) : 0;
     const hpPct = arenaHealthPercentGO203(e.hp,e.maxHP);
-    html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
+    html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" data-stance="'+(e.attacking>0?'strike':'idle')+'" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +

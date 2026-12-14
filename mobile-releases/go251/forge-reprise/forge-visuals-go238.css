@@ -248,16 +248,16 @@ body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""]{
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#f3e5c4!important}
 body.srFantasyArt273 #app #screen #homeForge.dock239 .settings239 summary{
- background:linear-gradient(#b07b43,#6b492b)!important;border-color:#f1c783!important;color:#fff4d7!important;
+ background:linear-gradient(#85562c,#54351e)!important;border-color:#f1c783!important;color:#fff4d7!important;
  box-shadow:inset 0 1px #fff1bf60,inset 0 -2px #56361e!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{color:#ffe1a3!important}
 body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn.blue{
- background:linear-gradient(#ffe49c 0%,#efb75b 48%,#c77d2e 100%)!important;color:#302013!important;border-color:#fff1bd!important;
+ background:linear-gradient(#ffe49c 0%,#efb75b 48%,#e19b46 100%)!important;color:#302013!important;border-color:#fff1bd!important;
  box-shadow:inset 0 1px #fff7dc,inset 0 -3px #8e5422,0 2px 4px #24170eaa!important;text-shadow:none!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn.green{
- background:linear-gradient(#a7dc8a,#4c9450)!important;color:#152e1b!important;border-color:#e0efad!important;
+ background:linear-gradient(#a7dc8a,#72b86d)!important;color:#152e1b!important;border-color:#e0efad!important;
  box-shadow:inset 0 1px #efffd3,inset 0 -3px #31683a!important;text-shadow:none!important
 }
 body.srFantasyArt273 #overlay:has(.srForgeChoiceGO209)>.card{
@@ -265,3 +265,38 @@ body.srFantasyArt273 #overlay:has(.srForgeChoiceGO209)>.card{
 }
 body.srFantasyArt273 .compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#3a6246,#253e2e)!important}
 body.srFantasyArt273 .decisions241{background:#35291d!important}
+
+/* Emberwood · ground seals sit beneath the painted fighters. */
+.srFantasyArt273 #arenaShade::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:conic-gradient(from 156deg at 73% -10%,transparent 0deg,#ffefba26 5deg,transparent 11deg 15deg,#ffefba1c 23deg,transparent 27deg);
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141="hero"] .ushadow{
+ height:16%!important;border-radius:50%;box-sizing:border-box;
+ border:1px solid #fff4ad;background:radial-gradient(ellipse,#0c2123 28%,#3edac1aa 58%,#10322f 62%)!important;
+ box-shadow:0 0 0 2px #173a36,0 0 0 3px #79ecd2,0 0 10px 4px #23c4ad99;
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141="hero"] .ushadow::before{
+ content:"";position:absolute;inset:-55% -25%;border:1px solid #ffe39caa;
+ border-radius:50%;border-inline:4px double #ffe39c;
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141^="enemy-"] .ushadow{
+ box-shadow:0 2px 6px #1a1016,0 2px 0 #f99a57aa;
+}
+.srFantasyArt273 .heroSkin238::before{
+ content:"";position:absolute;inset:26% 47% 12% 2%;z-index:-1;
+ background:linear-gradient(115deg,#11382f 20%,#2fa68b 36%,#124536 40%,#0a2624 57%,#d19c51 60%,#186e59 65%,#102722);
+ clip-path:polygon(100% 0,95% 74%,58% 100%,62% 79%,15% 98%,28% 74%,0 79%,36% 50%,58% 14%);
+ transform-origin:94% 7%;
+}
+@media(prefers-reduced-motion:no-preference){
+ .srFantasyArt273 .heroSkin238::before{animation:mantle278 1.8s ease-in-out infinite alternate}
+ .srFantasyArt273 [data-stance="stride"] .heroSkin238::before{animation-duration:.42s}
+ .srFantasyArt273 [data-stance="strike"] .heroSkin238::before{animation:flare278 .32s ease-out}
+ .srFantasyArt273 #aLayer .unit[data-stance="strike"] .ushadow::before{animation:seal278 .32s ease-out}
+ .srFantasyArt273 #aLayer .unit[data-stance="strike"][data-fighter-go141^="enemy-"]>img{animation:brace278 .3s ease-out;transform-origin:50% 95%}
+}
+@keyframes mantle278{from{transform:rotate(0)}to{transform:rotate(9deg) skewX(-5deg)}}
+@keyframes flare278{50%{transform:rotate(28deg) scaleX(1.12)}}
+@keyframes seal278{to{transform:scale(1.45);opacity:0}}
+@keyframes brace278{30%{scale:1.04 .94}65%{scale:.98 1.04}}
