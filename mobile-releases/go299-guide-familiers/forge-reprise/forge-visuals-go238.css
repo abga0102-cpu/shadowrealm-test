@@ -524,3 +524,17 @@ body.srFantasyArt273 #app.srHomeFullArena:has(.dock239){
 .compareDetails290 p{font-size:12px;margin:4px 8px}
 .compareTotal290{position:absolute;top:15px;right:8px;pointer-events:none;text-align:right;font-size:11px;font-weight:800}
 .compareSimple290 .decisions241>.btn{white-space:normal;min-height:48px!important}
+/* Replace the prior centre-only sweep. No overlay or input interception. */
+#homeForge .strike279 .forgeSparks292{display:none!important}
+#homeForge .strike279[data-striking]>svg:first-child{animation:none}
+#homeForge .strike279>svg:first-child{transform-origin:50% 76%}
+#homeForge .strike279[data-striking] .stock283{outline:2px solid #efa932}
+.impact300{position:fixed;pointer-events:none;z-index:9100;width:0;height:0}
+.impact300 b,.impact300 i{position:absolute;display:block;opacity:0;pointer-events:none}
+.impact300 b{inset:-18px;width:36px;height:36px;border-radius:50%;background:radial-gradient(white 8%,#fff28d 22%,#ffb01088 48%,transparent 71%)}
+.impact300 i{width:12px;height:3px;left:-6px;top:-1.5px;border-radius:100%;background:#fffeda;box-shadow:0 0 0 1px #b8490a,0 0 5px 2px #ffae00}
+.impact300 i:nth-child(3n){background:#caffff;box-shadow:0 0 0 1px #087ec2,0 0 4px 2px #4bdfff}
+.impact300 .wave302,.impact300 .chip302,.impact300 .star302{position:absolute;display:block;opacity:0}
+.wave302{width:102px;height:26px;margin:-13px -51px;border-radius:50%;border:3px solid #fffbd5;box-shadow:0 0 0 2px #0072bd,0 0 10px 4px #48f8ff,inset 0 0 8px #15baff}
+.chip302{width:11px;height:19px;margin:-9px -5px;clip-path:polygon(50% 0,100% 49%,46% 100%,0 46%);background:conic-gradient(#fff 0 22%,#22dfff 22% 52%,#134fbd 52% 76%,#80ffff 76%)}
+.star302{width:74px;height:74px;margin:-37px;clip-path:polygon(50% 0,57% 40%,95% 22%,63% 50%,100% 61%,57% 59%,50% 100%,43% 60%,0 78%,35% 50%,0 35%,43% 41%);background:radial-gradient(white 24%,#fff16e 54%,#ff8914)}

@@ -2484,6 +2484,102 @@ function collectForgeUpgrade() {
     s.forge.level += 1; s.forge.upgradeEnd = 0;
   });
 }
+// Paint at pointer-down. This never calls a transaction or queues another batch.
+// A small fixed particle emitter survives the home panel's DOM replacement.
+const crystal300=(()=>{
+  let last=-Infinity,burst=null,crystal=null;
+  function hit(button,clientX,clientY){
+    if(!button||document.hidden)return;
+    const gem=button.querySelector('svg');
+    if(!gem?.animate)return;
+    const rect=button.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const x=clientX??rect.left+rect.width*.5,y=clientY??rect.top+rect.height*.40;
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    last=performance.now();
+    crystal?.cancel();
+    const frames=calm?[{filter:'brightness(1.45)'},{filter:'none'}]:[
+      {transform:'scale(1.16,.65) rotate(-5deg)',filter:'brightness(2)'},
+      {transform:'translateY(-8px) scale(.91,1.19) rotate(4deg)',filter:'brightness(1.4) drop-shadow(0 0 5px #18eaff)',offset:.29},
+      {transform:'scale(1.07,.91) rotate(-2deg)',offset:.58},
+      {transform:'scale(.98,1.04)',offset:.79},
+      {transform:'scale(1)',filter:'none'}
+    ];
+    // A render can replace the button. Resume the same impact at its current
+    // phase on the replacement instead of replaying it from the beginning.
+    const options={duration:360,easing:'ease-out'};
+    crystal=gem.animate(frames,options);
+    const started=last;
+    function follow(){
+      const elapsed=performance.now()-started;
+      if(started!==last||elapsed>=360)return;
+      if(!crystal.effect?.target?.isConnected){
+        const replacement=document.querySelector('#homeForge .strike279 svg');
+        if(!replacement)return;
+        crystal=replacement.animate(frames,{...options,delay:-elapsed});
+      }
+      requestAnimationFrame(follow);
+    }
+    requestAnimationFrame(follow);
+    const fx=document.createElement('span');
+    fx.className='impact300';fx.setAttribute('aria-hidden','true');
+    fx.style.left=x+'px';fx.style.top=y+'px';
+    if(burst)burst.remove();
+    burst=fx;document.body.append(fx);
+    const core=document.createElement('b');fx.append(core);
+    core.animate([{opacity:1,transform:'scale(.65)'},{opacity:0,transform:calm?'scale(.7)':'scale(1.4)'}],150);
+    if(!calm){
+      function effect(name,frames,duration){
+        const part=document.createElement('span');
+        part.className=name;fx.append(part);
+        part.animate(frames,{duration,easing:'ease-out'});
+        return part;
+      }
+      effect('star302',[
+        {opacity:1,transform:'scale(.35)'},
+        {opacity:1,transform:'scale(1) rotate(14deg)',offset:.32},
+        {opacity:0,transform:'scale(.2) rotate(32deg)'}
+      ],230);
+      const wave=effect('wave302',[
+        {opacity:1,transform:'scale(.22)'},{opacity:.95,transform:'scale(1)',offset:.45},
+        {opacity:0,transform:'scale(1.48)'}
+      ],340);
+      wave.style.left=(rect.left+rect.width/2-x)+'px';
+      wave.style.top=(rect.top+rect.height*.66-y)+'px';
+      for(let j=0;j<8;j++){
+        const dx=(j-3.5)*17, altitude=38+(j*23)%40;
+        effect('chip302',[
+          {opacity:1,transform:'scale(.25)'},
+          {opacity:1,transform:'translate('+dx*.7+'px,-'+altitude+'px) rotate('+dx*3+'deg)',offset:.46},
+          {opacity:0,transform:'translate('+dx*1.35+'px,12px) rotate('+dx*7+'deg) scale(.5)'}
+        ],430+j%3*32);
+      }
+    }
+    if(!calm)for(let i=0;i<14;i++){
+      const a=i*2.39996,r=24+(i*19)%34;
+      const spark=document.createElement('i');fx.append(spark);
+      const project=(distance,fall)=>'translate('+Math.cos(a)*distance+'px,'+(Math.sin(a)*distance*.82+fall)+'px) rotate('+a+'rad)';
+      spark.animate([{opacity:1,transform:project(0,0)},{opacity:1,transform:project(r*.72,-4),offset:.42},
+        {opacity:0,transform:project(r,7)+' scale(.25)'}],{duration:215+i%4*24,easing:'ease-out',fill:'forwards'});
+    }
+    setTimeout(()=>{fx.remove();if(burst===fx)burst=null},510);
+  }
+  window.addEventListener('pointerdown',e=>{
+    if(e.button===0&&e.isPrimary)hit(e.target.closest?.('#homeForge .strike279'),e.clientX,e.clientY);
+  },{capture:true,passive:true});
+  return auto=>{
+    // A visual failure must never interrupt an accepted transaction.
+    try{
+      if(auto||performance.now()-last>550)hit(document.querySelector('#homeForge .strike279'));
+    }catch(error){console.warn('Crystal feedback unavailable',error)}
+  };
+})();
+function finishForge300(results){
+  // The pending list stays authoritative. Only the player's review opens a sheet.
+  if(!forgePendingGO209().length)showForgeResult(results);
+  scheduleRender();
+}
+
 /* Auto-Forge has its own persistent scheduler. It is deliberately independent
    from the result/filter logic: finding or keeping a wanted item must NEVER
    stop the loop. The scheduler keeps polling even when Minerai is temporarily
@@ -2492,7 +2588,7 @@ let autoForgeTimer = null;
 function scheduleAutoForge(delay){
  if(autoForgeTimer!==null||forgePendingGO209().length||saveLoadGuardV430.blocked||Number(S.level)<10)return;
  autoForgeTimer=setTimeout(()=>{autoForgeTimer=null;if(!S.forge.autoForge||forgePendingGO209().length||saveLoadGuardV430.blocked||Number(S.level)<10)return;
- try{if(!forgeAnim&&S.minerai>=forgeCost(S.forge.level)){const r=forgeSummon(forgeBatchAllowedGO209(S.forge.autoBatch));if(r.length)showForgeResult(r);}}
+ try{if(!forgeAnim&&S.minerai>=forgeCost(S.forge.level)){const r=forgeSummon(forgeBatchAllowedGO209(S.forge.autoBatch));if(r.length){crystal300(true);finishForge300(r);}}}
  finally{if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
  },Math.max(0,delay==null?1500:delay));
 }
@@ -2544,13 +2640,14 @@ function startForgeBatch(n) {
   if (S.minerai < forgeCost(S.forge.level)) { toast("Minerai insuffisant"); return false; }
   const mine = { n: count, until: Date.now() + FORGE_ANIM_MS };
   forgeAnim = mine;
+  crystal300(false);
   scheduleRender();
   setTimeout(() => {
     // if this batch was cleared or replaced meanwhile, it produces nothing
     if (forgeAnim !== mine) return;
     forgeAnim = null;
     const r = forgeSummon(mine.n);
-    if (r.length) showForgeResult(r); else if(S.minerai<forgeCost(S.forge.level))toast("Minerai insuffisant");
+    if (r.length) finishForge300(r); else if(S.minerai<forgeCost(S.forge.level))toast("Minerai insuffisant");
     scheduleRender();
   }, FORGE_ANIM_MS);
   return true;
