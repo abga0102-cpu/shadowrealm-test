@@ -1,0 +1,49 @@
+name: GO271 mobile access recovery
+on:
+  push:
+    branches: [qa/go271-mobile-access-recovery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe existing mobile origin without login or profile data
+        run: |
+          set -eu
+          host=https://shadowreach-test-mobile-ccercle.vercel.app
+          for p in / /forge-lab.html /forge-reprise/forge-lab.html /forge-reprise/forge.webmanifest /forge-reprise/forge-lab-game-5.js; do
+            code=$(curl -sS --max-time 15 -o /tmp/mobile-body -w '%{http_code}' "$host$p" || true)
+            printf 'MOBILE %s %s\n' "$code" "$p"
+            grep -oE '2026\.[0-9.]+\.go[0-9]+[^"< ]*|404 NOT_FOUND' /tmp/mobile-body | head -c 200 || true
+            printf '\n'
+          done
+      - name: Verify published immutable snapshot bytes and MIME
+        run: |
+          set -eu
+          base=https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go271/forge-reprise
+          local=mobile-releases/go251/forge-reprise
+          ok=0
+          for i in $(seq 1 36); do
+            if curl -fsS --max-time 10 "$base/forge-lab.html" -o /tmp/probe && cmp -s /tmp/probe "$local/forge-lab.html"; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" = 1
+          for p in forge-lab.html forge.webmanifest style.css forge-visuals-go238.css forge-lab-game-1.js forge-lab-game-2.js forge-lab-game-3.js forge-lab-game-4.js forge-lab-game-5.js forge-lab-panel.js forge-flow-go208.js forge-primary-go230.js forge-storage-scope-go223.js forge-resume-route-go225.js forge-lab-persistence-go215.js forge-profile-check-go220.js bottom-nav-layout-v183.js home-layout-authority-v219.js art/equipment/manifest.json art/ui/avatar_ring.png art/env_forest.jpg; do
+            code=$(curl -sS --max-time 15 -o /tmp/body -D /tmp/headers -w '%{http_code}' "$base/$p")
+            test "$code" = 200
+            cmp /tmp/body "$local/$p"
+            case "$p" in
+              *.html) grep -qi '^content-type: text/html' /tmp/headers;;
+              *.js) grep -Eqi '^content-type: (text|application)/javascript' /tmp/headers;;
+              *.css) grep -qi '^content-type: text/css' /tmp/headers;;
+              *.json|*.webmanifest) grep -Eqi '^content-type: application/(manifest\+json|json|octet-stream)' /tmp/headers;;
+              *.png) grep -qi '^content-type: image/png' /tmp/headers;;
+              *.jpg) grep -qi '^content-type: image/jpeg' /tmp/headers;;
+            esac
+            printf 'MATCH HTTP 200 %s\n' "$p"
+          done
