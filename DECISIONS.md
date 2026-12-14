@@ -1,3 +1,9 @@
+## GO265 — 14 décembre 2026
+
+Reprise chronologique GO265 après découverte de commits GO264; prendre branches récentes comme références de travail, pas les anciens candidats. Garder l'origine, le chemin de reprise, la copie Forge et le profil original séparés. Pas de modification des règles ou fusion PR draft non autorisée.
+
+---
+
 ## GO253 — 13 décembre 2026
 
 GO253 : confirmer garde-fou de sauvegarde avant actualisation intégrée; actualisation seulement conditionnelle après export si profil intact, pas de reset. Conserver GO251 en attendant retour visuel.

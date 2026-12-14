@@ -1,3 +1,9 @@
+## GO265 — 14 décembre 2026
+
+GO266 : partir de HEAD réels des branches release/forge-go264-auto-familiars et preview/djordan-calcul-quick-start-20261214, vérifier nouveaux commits et autres agents avant modification. Priorité Shadowreach : vérifier version réellement servie sur /forge-reprise/forge-lab.html sur adresse existante, persistance sur fixture isolée puis contrôle mobile réel. Ne pas revenir à l'ancien chemin GO251 ni fusionner PR #504 sans décision. Djordan : recette navigateur du nouvel aperçu et validation intégrée du Calcul, poursuivre interface simple et jeux hors Penaltys; préserver candidat plus récent et ne pas redéployer Render GO249. Aucun frais ni publication hors périmètre. Si tests bloqués, ne pas inventer ni multiplier les builds.
+
+---
+
 ## GO253 — 13 décembre 2026
 
 GO254 : obtenir capture GO251 et vérifier position réelle, compte/progression. Si défaut persistant, mesurer viewport/safe-area et version des ressources avant retouche, ne pas refaire livraison aveugle. Djordan : seule étape utile restante avant livraison est exécuter npm ci, npm test, npm run build et E2E Chromium/WebKit dans checkout autorisé complet; confirmer quota Actions gratuit ou reprendre poste local connecté. Ne pas déclencher CI payante ou modifier Render pour contourner recette. Pas de nouveaux candidats sans voie de livraison.
