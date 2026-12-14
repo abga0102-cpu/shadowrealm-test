@@ -1,3 +1,9 @@
+## GO269 — 14 décembre 2026
+
+GO270 : lire résultat et diagnostic CI 49189288172/job exact. Distinguer verrou logique de classe DOM résiduelle et tutoriel, identifier cause avant retouche; corriger runtime seulement si preuve, sinon corriger fixture sans affaiblir vérifications. Vérifier 4 parcours et persistance, puis livraison exacte sur adresse existante si preuve et autorisation. Djordan : nécessité d'un environnement complet avec accès GitHub/npm et build/test gratuit autorisé, ou quota CI privé confirmé. npm ci, npm run check et E2E Chromium/WebKit sur candidat exact 4f44b7d; pas de nouveau candidat en attendant. Aucun frais, aucun transfert de source privée au dépôt public, Penaltys préservés. Garder lien preview Calcul tant que nouvelle version non disponible.
+
+---
+
 ## GO268 — 14 décembre 2026
 
 GO269 : prioriser livraison des candidats cumulés avant nouvelles retouches. Vérifier builds exacts, agents et HEAD. Shadowreach: tests navigateur réels sur options, filtre actif/inactif, prix, comparaisons, animation et sauvegarde synthétique; vérifier compte/profil et chemin existant avant publication mobile, aucun changement origine. Djordan: rechercher accès autorisé à recette Next et preview; vérifier rendu du défi isolé et filtres en FR/EN, conserver cinq jeux et Penaltys. Pas de dépense, pas de merge ou promotion de docs; ne pas relancer anciens candidats.

@@ -1,3 +1,9 @@
+## GO269 — 14 décembre 2026
+
+GO269 : banc navigateur isolé, sauvegarde fictive avancée; ne pas masquer l'échec réel, ne pas promouvoir GO268 sans recette. Aucun changement de progression ou du profil réel.
+
+---
+
 ## GO268 — 14 décembre 2026
 
 GO268 : lot UX élargi, clarification des coûts et des échanges sans changement de règles; conserver choix GO267. Déploiement mobile uniquement après validation.
