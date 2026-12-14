@@ -1,0 +1,346 @@
+/* Forge lab only. The five poses share the exact image viewport. */
+.srHeroPortraitGO230{position:relative;width:min(100%,220px);margin:auto;isolation:isolate;background:radial-gradient(ellipse at 60% 65%,#58ceff33,transparent 65%)}
+.srHeroPortraitGO230>img{display:block;width:100%;height:auto}
+.outfit238,.heroSkin238{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.heroSkin238>img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.strike238.forgeAnim{display:grid;place-items:center;position:relative;overflow:hidden;padding:0 0 6px;background:linear-gradient(#130f23,#411d23);border:1px solid #eea34d;color:#ffe9b7}
+.strike238 svg{display:block;width:100%;height:74px}
+.strike238 b{font-size:12px;letter-spacing:.5px}
+.strike238 i{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffbc49;transform-origin:left;animation:heat238 2s linear var(--elapsed) both}
+.mallet238{transform-origin:218px 30px;animation:hit238 .5s var(--elapsed) 4 both}
+.burst238{transform-origin:141px 41px;animation:flash238 .5s var(--elapsed) 4 both}
+.burst238 path{animation:sparks238 .5s var(--elapsed) 4 both}
+@keyframes heat238{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hit238{0%,100%{transform:rotate(21deg)}40%{transform:rotate(26deg);animation-timing-function:ease-in}60%,67%{transform:rotate(0)}78%{transform:rotate(8deg)}}
+@keyframes flash238{0%,57%,100%{opacity:0}60%{opacity:1}90%{opacity:.42}}
+@keyframes sparks238{0%,58%{stroke-dashoffset:5}100%{stroke-dashoffset:-96}}
+@media(prefers-reduced-motion:reduce){
+ .strike238 *{animation:none!important}
+ .strike238 .burst238{opacity:.25}
+}
+#app .skTile .sigil238,#app .slot .sigil238{
+ position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;margin:auto;
+ background:radial-gradient(circle at 50% 40%,var(--tone),#101729 72%);
+ border:1px solid var(--tone);border-radius:11px;box-shadow:inset 0 0 0 2px #10192c,0 0 9px color-mix(in srgb,var(--tone) 35%,transparent);
+ color:white
+}
+.sigil238:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff50;transform:rotate(45deg);border-radius:5px;pointer-events:none}
+.sigil238 svg{position:relative;filter:drop-shadow(0 1px 2px #03071b)}
+#app .skGrid .skTile{height:auto;min-height:110px;gap:3px;padding:6px 2px}
+#app .skGrid .skTile.locked{opacity:.72;filter:saturate(.72)}
+#app .skGrid .skTile .skNm{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:11px;text-align:center}
+#app .skGrid .skTile:has(.skEq){background:linear-gradient(160deg,#15454f,#0c172d);outline:1px solid #75feda}
+#app .skGrid .skTile .skEq{background:#75feda;box-shadow:0 0 6px #75feda}
+.cast238{position:absolute;height:auto;pointer-events:none;z-index:6;fill:none;stroke:currentColor;stroke-width:2.5;filter:drop-shadow(0 0 3px currentColor)}
+#app .skGrid .sigil238{width:42px;height:42px;margin:2px auto 4px}
+#app .skGrid .sigil238 .ico{filter:drop-shadow(0 2px 2px #060e20)}
+#app .skGrid .skTile .skNm{color:#f2f6ff!important}
+@media(prefers-reduced-motion:no-preference){
+ .forgeAnim .auto238,.srForgeHead266 .auto238{animation:hit238 .75s infinite;transform-origin:70% 80%;filter:drop-shadow(0 0 4px #f90)}
+}
+#homeForge.srForgePanel266 .strike238{flex:0 0 auto;min-height:84px;position:sticky;bottom:2px;z-index:3}
+
+/* GO239 — keep the two rows and the primary action inside the existing home slot. */
+#app #screen #homeForge.dock239{
+ display:flex!important;flex-direction:column!important;gap:3px!important;justify-content:center!important;
+ padding:2px 6px!important;background:linear-gradient(180deg,#142c42,#091426)!important;
+ border:1px solid #536a84!important;border-radius:12px!important
+}
+#homeForge.dock239 .dockHead239{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;position:relative;flex:none}
+.dockHead239 summary,.dockHead239 button,.links239 a{
+ color:#e4efff;font:bold 12px system-ui;background:#1a334e;border:1px solid #465d79;border-radius:8px;
+ display:flex;justify-content:center;align-items:center;text-decoration:none;min-height:32px;padding:0 9px;cursor:pointer
+}
+.dockHead239 summary{justify-content:space-between;color:#ffdd91;list-style:none}
+.dockHead239 summary::-webkit-details-marker{display:none}
+.settings239[open] summary span{transform:rotate(180deg)}
+#app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{display:flex!important;align-items:center;gap:4px;color:#bce9ff;font:bold 12px system-ui;min-height:32px}
+.dockHead239:has(details[open]){grid-template-columns:1fr!important}
+.dockHead239:has(details[open])>:not(details),.dock239:has(details[open])>.worn239{display:none!important}
+.tools239,.links239{display:grid;gap:5px;margin-top:5px}
+.links239{grid-template-columns:1fr 1fr}
+.links239>*{min-height:44px!important}
+#homeForge .worn239{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;flex:none}
+#homeForge .gear239{
+ display:flex;position:relative;isolation:isolate;flex-direction:column;justify-content:center;align-items:center;
+ height:44px;padding:0;min-width:0;
+ background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--metal) 52%,#152138),#0b1424 88%);
+ border:1px solid var(--metal);border-radius:9px;color:#fff;cursor:pointer;box-shadow:inset 0 1px #ffffff38
+}
+#homeForge .gear239 img{max-height:62%;max-width:70%;filter:drop-shadow(0 2px 2px #030816)}
+#homeForge .gear239[data-arg=""] img{opacity:.42}
+#homeForge .gear239 span{font:800 11px/14px system-ui;white-space:nowrap;text-shadow:0 1px 3px #000}
+#homeForge .gear239:active{transform:scale(.96)}
+#app #screen #homeForge.dock239 .srForgeActions266{margin:0!important;height:44px!important;flex:0 0 44px!important;display:flex!important}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn,#app #screen #homeForge.dock239 .srForgeActions266 .tgl{min-height:44px!important;height:44px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{display:flex!important;align-items:center;justify-content:center;gap:7px}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 b{font-size:15px!important}
+#app #screen #homeForge.dock239 .srForgeActionLabel266 small{font-size:12px!important}
+#homeForge.dock239 .strike238{margin:0!important;position:relative;bottom:auto}
+#app.srHomeFullArena:has(.dock239){--srForgeH:198px!important}
+/* GO251: give the lower equipment banner a visible increase on tall
+   phones; keep the two compact tiers for constrained viewports. */
+@media(min-height:651px){
+ #app.srHomeFullArena:has(.dock239){--srForgeH:222px!important}
+ #app #screen #homeForge.dock239 .gear239{height:54px}
+}
+@media(min-height:760px){
+ #app.srHomeFullArena:has(.dock239){--srForgeH:270px!important}
+ #app #screen #homeForge.dock239 .gear239{height:76px}
+}
+.srForgeChoiceGO209 .compare239{grid-template-columns:1fr}
+.compare239 .srForgeChoiceCardGO209{grid-template-columns:44px repeat(3,minmax(0,1fr));align-items:center;gap:2px 6px;padding:5px}
+.compare239 .srForgeChoiceArtGO209{grid-row:1/4;grid-column:1;min-height:42px}
+.compare239 .srForgeChoiceArtGO209 img{max-width:42px;max-height:42px}
+.compare239 .srForgeChoiceCardGO209>small{grid-column:2/4;text-align:left}
+.compare239 .srForgeChoiceCardGO209>b{grid-column:4;font-size:11px}
+.compare239 .srForgeChoiceCardGO209>span{grid-column:2/5;text-align:left;font-size:13px;font-weight:bold}
+.compare239 .kv{display:flex;flex-direction:column;font-size:11px;gap:2px;min-width:0}
+.compare239 details{grid-column:1/-1}
+.compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#113952,#0d1b32)}
+#app #screen #homeForge.dock239 .srForgeActionLabel266{flex-direction:row!important;white-space:nowrap}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn{flex:1 1 auto!important;min-width:0!important}
+#app #screen #homeForge.dock239 .srForgeActions266 .tgl{flex:0 0 84px!important}
+#app #screen #homeForge.dock239 .srForgeMineral266{align-self:center;justify-content:center}
+#app #screen #homeForge.dock239 .settings239 summary{height:44px;box-sizing:border-box}
+#app #screen #homeForge.dock239:before,#app #screen #homeForge.dock239:after{display:none!important}
+
+#app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:5px 8px!important;width:94%!important;max-height:82px!important}
+#app.srHomeFullArena #tutorialCard .td{grid-column:2;grid-row:1/3;margin:0!important}
+#app.srHomeFullArena #tutorialCard .ts{font-size:11px!important;line-height:1.2!important;margin:0!important}
+#app.srHomeFullArena #tutorialCard .tt{font-size:12px!important;margin:0!important}
+.compare239 .srForgeChoiceCardGO209>small{font-size:11px;letter-spacing:.04em}
+.compare239 .srForgeChoiceCardGO209 .kv b{color:#fff;font-size:12px}
+#app #screen #homeForge.dock239 .gear239[data-arg=""]{background:#12243b}
+#app #screen #homeForge.dock239 .gear239[data-arg=""] span{color:#ccd9ed}
+#app #screen #homeForge.dock239 .gear239:focus-visible{outline:2px solid #ffdc72}
+#app #screen #homeForge.dock239 .settings239[open] summary{position:sticky;top:0;z-index:5}
+@media(max-height:650px){
+ #app.srHomeFullArena #tutorialCard[data-tutorial-route="accueil"]{bottom:auto!important;top:104px!important}
+ /* The combat coach must not cover the wave and enemy controls on a short phone. */
+ #app.srHomeFullArena:has(.dock239) #tutorialCard[data-tutorial-route="accueil"][data-tutorial-key="combat"]{
+  top:auto!important;
+  bottom:calc(var(--srForgeH) + var(--srSkillH) + 60px + env(safe-area-inset-bottom))!important
+ }
+ #app.srHomeFullArena #tutorialCard[data-tutorial-key="combat"] .tt{display:none}
+}
+@media(max-width:370px){
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266{flex-direction:column!important;gap:0!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266>.ico{display:none!important}
+ #app #screen #homeForge.dock239 .srForgeActions266:has(.srForgeBatchLabel266) .srForgeActionLabel266 b{font-size:12px!important}
+}
+
+/* GO241: compact lower comparison sheet. Keep upper arena readable, and keep
+   the existing reversible equip/sell actions reachable on short screens. */
+#app #screen #homeForge.dock239{box-sizing:border-box!important;min-height:0!important}
+#app #screen #homeForge.dock239 .dockHead239{gap:4px;grid-template-columns:minmax(0,1fr) auto}
+#app #screen #homeForge.dock239 .dockHead239 summary{font-size:11px;padding-inline:5px}
+#app #screen #homeForge.dock239 .gear239 img{max-height:58%;max-width:70%}
+#app #screen #homeForge.dock239 .gear239 span{font-size:10px;line-height:12px}
+#app #screen #homeForge.dock239:has(.settings239[open]){justify-content:flex-start!important;min-height:100%!important}
+#overlay:has(.srForgeChoiceGO209){
+ align-items:flex-end!important;padding:0 8px var(--srForgeSheetBottom,calc(58px + env(safe-area-inset-bottom)))!important;
+ background:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card{
+ max-width:440px!important;max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 230px)))!important;min-height:0!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead{padding:3px 8px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mt{font-size:12px!important;letter-spacing:.25px!important}
+#overlay:has(.srForgeChoiceGO209)>.card>.mhead>.mx{width:44px!important;height:44px!important;flex:none}
+#overlay:has(.srForgeChoiceGO209)>.card>.mbody{padding:5px 7px!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;overflow:hidden!important;min-height:0!important}
+.srForgeChoiceGO209{display:flex!important;flex-direction:column!important;min-height:0;gap:4px!important}
+.compareBody242{display:grid;align-content:start;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.comparisonSummary241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 5px}
+.comparisonSummary241>.b{font-size:13px!important;line-height:1.2}
+.comparisonSummary241>.tiny{font-size:10px!important}
+.compare239{gap:4px!important}
+.compare239 .srForgeChoiceCardGO209>span{font-size:12px;line-height:1.15}
+.compare239 .srForgeChoiceCardGO209 .kv{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px}
+.compare239 .srForgeAffixesGO226 summary{min-height:22px;padding:1px 0}
+.decisions241{flex:0 0 auto;background:#101d31;padding:3px 0}
+.decisions241>.btn{min-height:44px!important}
+@media(max-height:650px){#overlay:has(.srForgeChoiceGO209){padding-bottom:var(--srForgeSheetBottom,calc(54px + env(safe-area-inset-bottom)))!important}#overlay:has(.srForgeChoiceGO209)>.card{max-height:min(390px,var(--srForgeSheetHeight,calc(100% - 240px)))!important}}
+
+/* GO255 — Reserve the battlefield for the fight. The roster retains the detail. */
+#app.srHomeFullArena:has(.dock239) #arena .unit .ushadow{
+ height:6px;border-radius:50%;background:#0008;filter:blur(1.5px)
+}
+#app.srHomeFullArena:has(.dock239) #arena .unit .foeTag{
+ padding:2px 6px;border-radius:5px;background:#111c2de8;
+ border:1px solid #d5bd8570;line-height:1.2;font-size:10px;
+}
+#app.srHomeFullArena:has(.dock239) #arena .forgeEnemyList255{
+ pointer-events:auto;min-height:28px;cursor:pointer;font:800 12px/1.1 system-ui;color:#f5e8ca;
+ border:1px solid #d5bd8590;white-space:nowrap;touch-action:manipulation;
+}
+.forgeEnemyList255:focus-visible{outline:2px solid #ffdc72;outline-offset:2px}
+.forgeEnemyRoster255{color:#e8effb;display:grid;gap:12px}
+.forgeEnemyRoster255 p{margin:0;color:#d4dfef}
+.forgeEnemyRoster255 ul{display:grid;gap:7px;list-style:none;padding:0;margin:0}
+.forgeEnemyRoster255 li{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px;
+ border:1px solid #47617d;border-radius:9px;background:#14263c;
+}
+.forgeEnemyRoster255 li small{grid-column:1/-1;color:#e3c88f}
+#app #screen #homeForge.dock239 .srForgeActions266>.btn{
+ letter-spacing:.02em;box-shadow:inset 0 1px #ffffff42;outline-offset:2px
+}
+/* GO256 — Manual controls first, rarity details only on request. */
+#app:has(.srForgeFilterModal458)>#srSystemInfoBtn{visibility:hidden!important}
+.forgeFilterDetails256 summary{cursor:pointer;min-height:44px;list-style:none}
+.forgeFilterDetails256 summary::-webkit-details-marker{display:none}
+.forgeFilterDetails256 summary::after{content:"⌄";font-size:17px;color:#e3c88f}
+.forgeFilterDetails256[open] summary::after{content:"⌃"}
+.forgeFilterDetails256[open] summary{margin-bottom:8px}
+.srForgeFilterModal458 .srBatchBtns266{display:flex;flex-wrap:wrap;gap:6px}
+.srForgeFilterModal458 .srBatch266{
+ min-width:42px;min-height:42px;padding:4px 7px;border-radius:8px;
+ border:1px solid #6c849d;background:#233a53;color:#f8edda;font:700 12px system-ui
+}
+.srForgeFilterModal458 .srBatch266.on{background:#d6ad66;color:#131d2b;border-color:#ffe0a2}
+.srForgeFilterModal458 .srBatch266:disabled{opacity:.55;color:#d4dfeb}
+.srForgeFilterModal458 .srBatch266:focus-visible,.forgeFilterDetails256 summary:focus-visible{outline:2px solid #ffdc72}
+
+/* GO276: Emberwood forge, carved brass and warm leather. All existing
+   geometry, control hit areas, item rarity colors and save behavior remain. */
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaBg{
+ filter:brightness(1.15) saturate(1.30) contrast(1.06)!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arenaShade{
+ background:radial-gradient(ellipse at 70% 22%,#ffe4a447,transparent 58%),
+ radial-gradient(ellipse at 12% 72%,#186e7222,transparent 66%),
+ linear-gradient(180deg,#16352c24 0%,transparent 42%,#12291a12 72%,#12291f65 100%)!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena::after{
+ box-shadow:inset 0 0 26px #173a3550,inset 0 2px #ffe2a34a,inset 0 -2px #48361eaa!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aDecor{filter:brightness(1.08) saturate(1.16)!important}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .floorTxt{
+ background:linear-gradient(180deg,#8c5a30,#492b1c)!important;
+ border-color:#efc985!important;color:#fff4d2!important;border-radius:8px!important;
+ box-shadow:inset 0 0 0 1px #ecc07d,inset 0 2px #ffefb766,0 2px 3px #142c38aa!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .fPill:not(.elite):not(.boss){
+ background:#24483be8!important;border-color:#b6c798!important;color:#f2f9ec!important
+}
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141="hero"] .heroSkin238>img,
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141^="enemy-"]>img{
+ filter:saturate(1.15) brightness(1.06) drop-shadow(0 3px 2px #13263770)!important
+}
+/* Atelier mobile: keep the full width for upgrades and pending decisions. */
+body.srFantasyArt273 #app #screen #homeForge.dock239{
+ background:#fff3d8!important;border:2px solid #252338!important;
+ border-radius:14px!important;box-shadow:inset 0 -3px #dfc597!important;
+ gap:5px!important;padding:5px 7px!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .worn239{
+ order:-1;gap:5px
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239{
+ background:linear-gradient(155deg,#ffffff52 0 18%,transparent 18% 24%,#ffffff29 24% 31%,transparent 31%),
+ linear-gradient(color-mix(in srgb,var(--metal) 65%,white),var(--metal))!important;
+ border:2px solid #272337!important;box-shadow:inset 0 2px #ffffff90,inset 0 -3px #20153536!important;
+ border-radius:10px!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""]{
+ background:#e9dfcb!important;border-color:#9c8b74!important;box-shadow:inset 0 2px #b19d8055!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239 img{
+ width:auto!important;height:67%!important;max-height:67%;max-width:85%;object-fit:contain;filter:drop-shadow(0 1px 1px #201833) drop-shadow(0 0 1px #201833)
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239 span{
+ font:900 clamp(10px,2.9vw,13px)/1.2 system-ui;color:white!important;
+ text-shadow:none;-webkit-text-stroke:3px #241d33;paint-order:stroke fill
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""] span{
+ color:#524638!important;-webkit-text-stroke:0
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .settings239 summary{
+ background:#30689c!important;border:2px solid #242337!important;color:white!important;
+ box-shadow:inset 0 -3px #214979!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .dockHead239 .srForgeMineral266{
+ background:#253349!important;color:#fff4ce!important;border-radius:20px;padding:3px 8px;align-self:center
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .tools239{
+ background:#20334b;border-radius:10px;padding:6px
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266{gap:6px}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn{
+ background:#30689c!important;color:white!important;border:2px solid #242337!important;
+ box-shadow:inset 0 -3px #214979!important;text-shadow:none!important;border-radius:10px!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .srForgeActions266>.btn.green{
+ background:#19704e!important;box-shadow:inset 0 -3px #124331!important
+}
+.strike279{
+ display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 63%;
+ border:2px solid #262133;border-radius:11px;background:linear-gradient(#ffe69a,#ffb543);
+ color:#312131;font:900 17px system-ui;box-shadow:inset 0 -3px #df8026;cursor:pointer
+}
+.strike279:active{transform:translateY(1px);box-shadow:none}
+body.srFantasyArt273 #app .petMini img{height:44px!important;width:44px!important;object-fit:contain;flex-shrink:0}
+@media(max-height:660px){
+ body.srFantasyArt273 #app #screen #homeForge.dock239{padding:2px 4px!important;gap:2px!important}
+ body.srFantasyArt273 #app #screen #homeForge.dock239 .worn239{gap:2px}
+ body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239{height:44px!important}
+ body.srFantasyArt273 #app .petMini img{height:30px!important;width:30px!important}
+}
+body.srFantasyArt273 #overlay:has(.srForgeChoiceGO209)>.card{
+ background:linear-gradient(150deg,#6a4b30,#332a21)!important;border-color:#eac484!important
+}
+body.srFantasyArt273 .compare239 .srForgeChoiceCardGO209:last-child{background:linear-gradient(115deg,#3a6246,#253e2e)!important}
+body.srFantasyArt273 .decisions241{background:#35291d!important}
+
+/* Emberwood · ground seals sit beneath the painted fighters. */
+.srFantasyArt273 #arenaShade::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:conic-gradient(from 156deg at 73% -10%,transparent 0deg,#ffefba26 5deg,transparent 11deg 15deg,#ffefba1c 23deg,transparent 27deg);
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141="hero"] .ushadow{
+ height:16%!important;border-radius:50%;box-sizing:border-box;
+ border:1px solid #fff4ad;background:radial-gradient(ellipse,#0c2123 28%,#3edac1aa 58%,#10322f 62%)!important;
+ box-shadow:0 0 0 2px #173a36,0 0 0 3px #79ecd2,0 0 10px 4px #23c4ad99;
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141="hero"] .ushadow::before{
+ content:"";position:absolute;inset:-55% -25%;border:1px solid #ffe39caa;
+ border-radius:50%;border-inline:4px double #ffe39c;
+}
+.srFantasyArt273 #aLayer .unit[data-fighter-go141^="enemy-"] .ushadow{
+ box-shadow:0 2px 6px #1a1016,0 2px 0 #f99a57aa;
+}
+.srFantasyArt273 .heroSkin238::before{
+ content:"";position:absolute;inset:26% 47% 12% 2%;z-index:-1;
+ background:linear-gradient(115deg,#11382f 20%,#2fa68b 36%,#124536 40%,#0a2624 57%,#d19c51 60%,#186e59 65%,#102722);
+ clip-path:polygon(100% 0,95% 74%,58% 100%,62% 79%,15% 98%,28% 74%,0 79%,36% 50%,58% 14%);
+ transform-origin:94% 7%;
+}
+@media(prefers-reduced-motion:no-preference){
+ .srFantasyArt273 .heroSkin238::before{animation:mantle278 1.8s ease-in-out infinite alternate}
+ .srFantasyArt273 [data-stance="stride"] .heroSkin238::before{animation-duration:.42s}
+ .srFantasyArt273 [data-stance="strike"] .heroSkin238::before{animation:flare278 .32s ease-out}
+ .srFantasyArt273 #aLayer .unit[data-stance="strike"] .ushadow::before{animation:seal278 .32s ease-out}
+ .srFantasyArt273 #aLayer .unit[data-stance="strike"][data-fighter-go141^="enemy-"]>img{animation:brace278 .3s ease-out;transform-origin:50% 95%}
+}
+@keyframes mantle278{from{transform:rotate(0)}to{transform:rotate(9deg) skewX(-5deg)}}
+@keyframes flare278{50%{transform:rotate(28deg) scaleX(1.12)}}
+@keyframes seal278{to{transform:scale(1.45);opacity:0}}
+@keyframes brace278{30%{scale:1.04 .94}65%{scale:.98 1.04}}
+
+body.srFantasyArt273 #app #tabs .tab .fantasyNavIcon{
+ opacity:1!important;filter:drop-shadow(0 2px 1px #112332)!important
+}
+body.srFantasyArt273 #app #tabs .tab.on{
+ background:#ffdf8033!important;box-shadow:inset 0 3px #ffd571!important
+}
+body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""] img{
+ opacity:.7;filter:none
+}
+
+/* Walking layers inherit the frame from their owner. */
+.feet282{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bootNear282{transform:var(--near282,none)}
+.bootFar282{transform:var(--far282,none)}
