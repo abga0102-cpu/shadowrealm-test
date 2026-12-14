@@ -1,3 +1,9 @@
+## GO271 — 14 décembre 2026
+
+GO271 : CI 49190878245 job 151325472677 SUCCESS (9 Node, quatre parcours réels 320/390 Chromium/WebKit). Release 56f1fd929db7a306bf6f4b52a90aead9cc4d8dc4 identique à 519 entrées runtime QA d74e2b2. Vercel Hobby, build auto dpl_7Jg9GWSFxwbhvimzU9CU5SVu4B1X READY. Alias permanent shadowreach-test-mobile-ccercle.vercel.app réassigné vers ce déploiement, get_deployment confirme SHA et READY; version routes 2d4720e5-de63-435d-8b81-2fa08d9ca3d8 inchangée, aucun staging, aucune redirection demandée. GO264 dpl_CPSKcFbqUuudSBoEzBqPQGzu6sA4 conservé comme référence de retour compatible si nécessaire. Racine historique GO251 inchangée, /forge-reprise/ non réécrite. Pas de GET authentifié ni contrôle utilisateur réel, pas de nouveau lien temporaire, pas de MAJ forcée conseillée. Ouverture normale puis confirmation numéro/profil.
+
+---
+
 ## GO269 — 14 décembre 2026
 
 GO269 livraison : candidat GO268 READY dpl_Gs7S7wVRCMDHbcQqVx1dqb82F6yG; adresse mobile permanente résout toujours dpl_CPSKcFbqUuudSBoEzBqPQGzu6sA4 GO264 ad6d260 READY. Vrai appareil et GET authentifié restent non vérifiés. Ne pas forcer MAJ vers GO268/269, non livrée sur origine habituelle. Tests publics standards uniquement, aucun service payant ni build manuel Vercel; les intégrations peuvent générer automatiquement des aperçus sur branches QA/docs (dont docs GO268 dpl_4evRo1uQY6RC55VwVuoLp8QfA3f1), ne pas les promouvoir. Facturation Vercel non accessible (get_team ne retourne pas de plan); aucun frais volontairement engagé.

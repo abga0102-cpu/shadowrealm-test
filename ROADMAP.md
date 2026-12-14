@@ -1,3 +1,9 @@
+## GO271 — 14 décembre 2026
+
+GO suivant : obtenir preuve du numéro et profil sur l'app habituelle, distinguer racine GO251 du chemin /forge-reprise/ GO271, ne pas modifier origine ou effacer stockage. Si conforme, poursuivre lots UX et direction artistique fantasy cartoon inspirée Endless Loot : définir palette et styles d'actifs originaux, prototype séparé de l'économie et de la sauvegarde, tests géométrie/performance mobile. Djordan : terminer build et recette réelle, hors Penaltys.
+
+---
+
 ## GO269 — 14 décembre 2026
 
 GO270 : lire résultat et diagnostic CI 49189288172/job exact. Distinguer verrou logique de classe DOM résiduelle et tutoriel, identifier cause avant retouche; corriger runtime seulement si preuve, sinon corriger fixture sans affaiblir vérifications. Vérifier 4 parcours et persistance, puis livraison exacte sur adresse existante si preuve et autorisation. Djordan : nécessité d'un environnement complet avec accès GitHub/npm et build/test gratuit autorisé, ou quota CI privé confirmé. npm ci, npm run check et E2E Chromium/WebKit sur candidat exact 4f44b7d; pas de nouveau candidat en attendant. Aucun frais, aucun transfert de source privée au dépôt public, Penaltys préservés. Garder lien preview Calcul tant que nouvelle version non disponible.

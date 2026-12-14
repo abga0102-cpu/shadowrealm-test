@@ -1,3 +1,9 @@
+## GO271 — 14 décembre 2026
+
+Consigne propriétaire : gros lots par GO, rapports courts, détails GitHub. Corriger le propriétaire de tutoriel plutôt que contourner l'interface, aucune progression/économie/sauvegarde modifiée. Publier release isolée identique au runtime QA vert sur alias déjà existant, sans changer l'origine ou les routes. Ne pas utiliser un lien temporaire pour le compte réel; contrôle utilisateur nécessaire avant MAJ forcée. Design fantasy cartoon original inspiré Endless Loot à venir, gameplay Forge Master conservé.
+
+---
+
 ## GO269 — 14 décembre 2026
 
 GO269 : banc navigateur isolé, sauvegarde fictive avancée; ne pas masquer l'échec réel, ne pas promouvoir GO268 sans recette. Aucun changement de progression ou du profil réel.
