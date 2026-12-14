@@ -1607,30 +1607,30 @@ function dropRow304(it,model,fresh){
  const rare=RARITY[it.rarity]||RARITY[String(it.rarity).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"_")]||{c:"#9FB0C8",label:String(it.rarity)};
  const delta=model.primaryDelta,field=model.primaryLabel==="ATQ"?"damage":"hp";
  const arrow=fresh&&model.current?(delta>0?'<b class="plus"> ▲</b>':delta<0?'<b class="minus"> ▼</b>':' ='):'';
+ const extra=[['ATQ',it.damage],['PV',it.hp],['Déf.',equipmentDefenseRating(it)]]
+  .filter(([label,value])=>label!==model.primaryLabel&&Number(value)>0)
+  .map(([label,value])=>fmtEquipStat(value)+' '+label).join(' · ');
  const bonuses=(it.affixes||[]).map(dropBonus304).filter(Boolean).map(t=>'<span class="bonus304">'+esc(t)+'</span>').join('');
  return '<span class="row304" style="--metal:'+rare.c+'"><span class="compareArt290" aria-hidden="true">'+slotIcon(it.slot,40,it,true)+'</span>'+
   '<span class="info304"><span class="line304"><small>'+(fresh?'Nouveau':'Équipé')+' · '+esc(rare.label)+'</small><strong>'+fmtEquipStat(it[field])+' '+model.primaryLabel+arrow+'</strong></span>'+
-  '<b>'+esc(equipmentDisplayName(it))+'</b>'+bonuses+'</span></span>';
+  '<b>'+esc(equipmentDisplayName(it))+'</b>'+(extra?'<span class="extra305">'+extra+'</span>':'')+bonuses+'</span></span>';
 }
-function forgeDropSummary303(it,model){
+function dropHeader305(model,count,why){
  const delta=model.delta,tone=delta>0?'plus':delta<0?'minus':'';
  const change=delta?(delta>0?'+':'−')+fmt(Math.abs(delta))+' puissance':'Puissance inchangée';
- return '<summary class="drop303">'+dropRow304(model.current,model,false)+dropRow304(it,model,true)+
-  '<span class="line304"><b class="'+tone+'">'+change+'</b><span class="more303">Détails</span></span></summary>';
+ return '<span class="header305"><span class="line304"><b class="'+tone+'">'+change+'</b><span>'+fmt(model.before)+' → '+fmt(model.after)+'</span></span>'+
+   '<span class="note305">'+(count>1?count+' à examiner · ':'')+why+'</span></span>';
 }
 function showForgeResult(res){
  const sold=(Array.isArray(res)?res:[]).filter(r=>r.recycled).reduce((sum,r)=>sum+(Number(r.gold)||0),0);
  if(sold>0)toast("Vente automatique · +"+fmt(sold)+" Or",true);
  const pending=forgePendingGO209(),it=pending[0];if(!it)return;
- const comparison=forgeComparisonGO232(S,it),cur=comparison.current,delta=comparison.delta,seq=S.forgeFlowGO208.sequence;
- const color=delta>0?"var(--greenLit)":delta<0?"var(--redLit)":"var(--textMute)";
+ const comparison=forgeComparisonGO232(S,it),cur=comparison.current,seq=S.forgeFlowGO208.sequence;
  const buttons=btn(cur?"ÉCHANGER":"ÉQUIPER",{cls:"green",primary:true,act:"forgeEquipGO209",arg:it.id,arg2:seq})+btn("VENDRE · "+fmt(ShadowreachForgeFlow.salePrice(it))+" Or",{cls:"red",act:"forgeSellGO209",arg:it.id,arg2:seq});
- const why=cur?'Échanger équipe la nouvelle pièce et remet l’ancienne à comparer.':'Équiper garde cette pièce.';
- const title=pending.length>1?'Butin · '+pending.length+' à examiner':'Butin de forge';
- openModal('<div class="srForgeChoiceGO209 compareSimple290"><div class="compareBody242"><details class="compareDetails290">'+
-  forgeDropSummary303(it,comparison)+
-  '<p style="color:'+color+'">Puissance : '+fmt(comparison.before)+' → '+fmt(comparison.after)+'</p><div class="srForgeChoiceGridGO209 compare239">'+
-  forgeCompareCardGO209(cur,'Équipé',true)+forgeCompareCardGO209(it,'Nouveau',true)+'</div><p>'+why+'</p></details></div>'+
+ const why=cur?'Échanger garde l’ancienne pièce à examiner.':'Équiper remplit la case vide.';
+ const title=dropHeader305(comparison,pending.length,why);
+ openModal('<div class="srForgeChoiceGO209 compareSimple290"><div class="compareBody242">'+
+  '<div class="drop303">'+dropRow304(cur,comparison,false)+dropRow304(it,comparison,true)+'</div></div>'+
   '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>',title);
  if(typeof window.__srPositionForgeChoiceGO242==="function")window.__srPositionForgeChoiceGO242();
 }
