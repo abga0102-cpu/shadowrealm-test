@@ -1,3 +1,9 @@
+## GO266 — 14 décembre 2026
+
+GO266 : tests sur données synthétiques, aucune modification du profil réel. Maintenir GO264 sans publication aveugle. Ne pas promouvoir un build de docs.
+
+---
+
 ## GO265 — 14 décembre 2026
 
 Reprise chronologique GO265 après découverte de commits GO264; prendre branches récentes comme références de travail, pas les anciens candidats. Garder l'origine, le chemin de reprise, la copie Forge et le profil original séparés. Pas de modification des règles ou fusion PR draft non autorisée.

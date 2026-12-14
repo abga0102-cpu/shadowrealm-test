@@ -1,3 +1,9 @@
+## GO266 — 14 décembre 2026
+
+GO267 : reprendre branches récentes vérifiées, ne pas refaire les 44 386/36 assertions. Priorité utile : recette mobile réelle du GO264 et de la preview Calcul, identifier accès de test autorisé (pas de contournement de protection ni frais), puis traiter défauts concrets; si environnement local disponible, tester les interactions de démarrage rapide et options en FR/EN, ainsi que l'ergonomie QG hors Penaltys. Shadowreach garder même chemin/stockage, vérifier version et progression réelle avant modification de sauvegarde ou livraison. Aucun redéploiement ancien, pas de merge PR #504 à l'aveugle. Ne pas promouvoir les builds automatiques de docs.
+
+---
+
 ## GO265 — 14 décembre 2026
 
 GO266 : partir de HEAD réels des branches release/forge-go264-auto-familiars et preview/djordan-calcul-quick-start-20261214, vérifier nouveaux commits et autres agents avant modification. Priorité Shadowreach : vérifier version réellement servie sur /forge-reprise/forge-lab.html sur adresse existante, persistance sur fixture isolée puis contrôle mobile réel. Ne pas revenir à l'ancien chemin GO251 ni fusionner PR #504 sans décision. Djordan : recette navigateur du nouvel aperçu et validation intégrée du Calcul, poursuivre interface simple et jeux hors Penaltys; préserver candidat plus récent et ne pas redéployer Render GO249. Aucun frais ni publication hors périmètre. Si tests bloqués, ne pas inventer ni multiplier les builds.
