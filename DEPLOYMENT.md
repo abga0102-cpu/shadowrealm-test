@@ -1,3 +1,9 @@
+## Réparation accès mobile — 14 décembre 2026
+
+Réparation incident mobile : Pages GO271 snapshot exact publié SHA 8c327222f552b3f0a895d4d50dd58806860c118b, run Pages 49198058172 SUCCESS, QA run 49198121490 job 151348935534 SUCCESS (21 HTTP 200 exacts). Règle ajoutée 62fb65eb-cc55-4412-866d-8502d9f1dff7, exclusivement hostname shadowreach-test-mobile-ccercle.vercel.app et GET/HEAD /forge-reprise/ fichiers; rewrite sans changement URL vers https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go271/forge-reprise/$1. Version active 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e, ancienne 2d4720e5-de63-435d-8b81-2fa08d9ca3d8 conservée pour retour arrière. Sept règles historiques et alias GO271 intacts, aucun staging. 494 fichiers couverts. HTTP final authentifié non obtenu : ne pas confondre route active avec succès iPhone. Ne pas réinstaller, effacer ou forcer MAJ. Vérifier ouverture normale et profil.
+
+---
+
 ## GO274 — 14 décembre 2026
 
 GO274 : branche preview/forge-go274-biomes SHA 02b89812b63ea5f34fbd8ea39a31699951011ab4, CI 49194077778/job 151335796935 SUCCESS (9 Node, quatre parcours navigateur, 24 décodages). Aucun déploiement au SHA détecté; aucun POST volontaire après limite gratuite GO273. Alias historique GO271 dpl_7Jg9GWSFxwbhvimzU9CU5SVu4B1X READY revérifié; aucune modification origine, routes ou alias. Ne pas forcer MAJ. GO273 ac8ecf9 également vert mais non déployé. Prochain : preuve preview exacte, capture visuelle et contrôle sauvegarde/profil avant livraison autorisée.
