@@ -726,6 +726,18 @@ function skillCollectionProgressGO158(sk){
  const need=skillDupesNeeded(level),count=Math.max(0,Number(sk.count)||0);
  return {max:false,count,need,pct:need>0?Math.min(100,100*count/need):0};
 }
+// Temporary, presentation-only state. Realtime screen renders do not close these panels.
+const srProgressOpen254 = new Set();
+document.addEventListener("toggle", (ev) => {
+  const panel = ev.target;
+  const key = panel && panel.getAttribute && panel.getAttribute("data-prog-details");
+  if (key) panel.open ? srProgressOpen254.add(key) : srProgressOpen254.delete(key);
+}, true);
+function srProgressDetails254(key, label, content) {
+  return '<details class="srProgDetails254" data-prog-details="' + esc(key) + '"' +
+    (srProgressOpen254.has(key) ? ' open' : '') + '><summary>' + esc(label) +
+    '</summary><div class="srProgDetailsBody254">' + content + '</div></details>';
+}
 /* GO195: display-only collection indicators, including equipped and upgrade-ready state. */
 function skillCollectionStatusGO195(progress,equipped){
  if(!progress)return {text:"À découvrir",state:"locked",label:"Compétence non possédée"};
@@ -748,42 +760,47 @@ function scrCompetences() {
   for (let i = 0; i < openSlots; i++) {
     const sid = S.skillSlots[i];
     const def = sid && S.skills[sid] ? SKILL_DEFS.find((x) => x.id === sid) : null;
-    slots += '<div class="slot" data-act="skillSlot" data-arg="' + i + '">' + (def
-      ? '<div class="skfx sigil238" style="--tone:' + def.color + '">' +
-        ic(def.icon, 24) + '</div><span class="lv">' + S.skills[sid].level + "</span>"
-      : ic("plus", 18)) + "</div>";
+    slots += '<button type="button" class="slot" data-act="skillSlot" data-arg="' + i + '" aria-label="' +
+      esc('Emplacement ' + (i + 1) + ' : ' + (def ? def.name : 'Ajouter une compétence')) + '">' + (def
+      ? '<span class="skfx sigil238" style="--tone:' + def.color + '">' +
+        ic(def.icon, 24) + '</span><span class="lv">' + S.skills[sid].level + "</span>"
+      : ic("plus", 18)) + "</button>";
   }
 
+  const invocation = '<div class="row gap6">' +
+    btn(ic("sparkle", 14) + "Invoquer · " + (starterFree ? "Gratuit" : summonCost),
+      {cls:"purple",small:true,act:"summonSkill",arg:1,dis:!starterFree && S.eclat<summonCost}) +
+    btn(starterFree ? "×10 · 1 offerte + " + tenCost : "×10 · " + tenCost,
+      {cls:"ghost",small:true,act:"summonSkill",arg:10,dis:S.eclat<tenCost}) + '</div>' +
+    (starterFree ? '<p class="srProgHint254">Ta première invocation ne coûte aucun Éclat.</p>' : '');
+  const mastery = '<div class="between"><b>Maîtrise des compétences</b>' + starRow("skill","#C79BFF") +
+    '<span class="pill">Niv. ' + S.skillMastery.level + '/' + RULES.MASTERY_MAX + '</span></div>' +
+    '<p class="srProgHint254">' + S.skillMastery.progress + '/' + mreq + ' invocations</p>' +
+    meter((S.skillMastery.progress/mreq)*100,C.purple,S.skillMastery.progress+" / "+mreq) + ascendCta("skill") +
+    ratesTable(rates, S.skillMastery.level < RULES.MASTERY_MAX ? getRates("skill", S.skillMastery.level + 1, S.ascension, starsOf(S, "skill")) : null,
+      "Actuel", "Niv." + (S.skillMastery.level + 1));
+  const equippedCount = S.skillSlots.slice(0,openSlots).filter(id=>id&&S.skills[id]).length;
+  const canAuto = heroFeatureUnlockedGO120(S,"auto"), autoMode = canAuto && !!S.autoSkills;
+  const autoControl = canAuto
+    ? '<button type="button" class="btn sm ' + (autoMode ? 'purple':'ghost') + '" data-act="autoSkills" aria-label="Mode automatique des compétences" aria-pressed="' + String(autoMode) + '">' + (autoMode ? 'Auto':'Manuel') + '</button>'
+    : '<span class="pill" aria-label="Mode automatique débloqué à l’étage ' + HERO_FEATURE_FLOORS_GO120.auto + '">Auto · étage ' + HERO_FEATURE_FLOORS_GO120.auto + '</span>';
   return topbar("Compétences", '<span class="pill" data-act="resInfo" data-arg="eclat" style="cursor:pointer;color:#C79BFF;border-color:#9B5CF6">' + ic("eclat", 11) + fmt(S.eclat) + "</span>") +
-    '<div class="pad mt6">' +
-      '<div class="card frame"><div class="between"><div style="min-width:0"><div class="row gap4"><div class="bb gt" style="font-size:13px;letter-spacing:1px">MAÎTRISE COMPÉTENCE</div>' +
-        starRow("skill", "#C79BFF") + "</div>" +
-        '<div class="mute tiny b">' + S.skillMastery.progress + "/" + mreq + " invocations</div></div>" +
-        '<b style="color:var(--purpleLit);font-size:18px;text-shadow:0 0 12px #9B5CF680">' + S.skillMastery.level + "/" + RULES.MASTERY_MAX + "</b></div>" +
-        '<div class="mt8">' + meter((S.skillMastery.progress / mreq) * 100, C.purple, S.skillMastery.progress + " / " + mreq) + "</div>" +
-        ascendCta("skill") +
-        fold("skillRates", "Taux de rareté",
-          ratesTable(rates, S.skillMastery.level < RULES.MASTERY_MAX ? getRates("skill", S.skillMastery.level + 1, S.ascension, starsOf(S, "skill")) : null,
-            "Actuel", "Niv." + (S.skillMastery.level + 1)), "margin:2px 0 0") +
-        '<div class="row gap6 mt6">' +
-          btn(ic("sparkle", 14) + "Invoquer · " + (starterFree ? "GRATUIT" : summonCost),
-            { cls: "purple", small: true, act: "summonSkill", arg: 1, dis: !starterFree && S.eclat < summonCost }) +
-          btn(starterFree ? "x10 · 1 offerte + " + tenCost : "x10 · " + tenCost,
-            { cls: "purple", small: true, act: "summonSkill", arg: 10, dis: S.eclat < tenCost, style: "max-width:116px" }) +
-        "</div>" +
-        (starterFree ? '<div class="notice tiny mt6"><b>Première invocation offerte</b> · aucun Éclat consommé.</div>' : '') +
-        "</div>" +
-      '<div class="sect" style="margin:16px 0 9px">Emplacements actifs</div>' +
-      '<div class="row gap6">' + slots + "</div>" +
-      '<div class="mute tiny mt4">' + skillModeLabelGO155(S.autoSkills) + '</div>' +
-      skillBuildWorkshopHTMLGO115() + '<div class="sect">Collection (' + owned.length + "/" + SKILL_DEFS.length + ")</div>" +
+    '<div class="pad mt6 srProg254 srSkill254">' +
+    '<section class="card frame srProgHero254"><div class="srProgHead254"><div><p class="srProgKicker254">En combat · ' + equippedCount + '/' + openSlots + '</p><h2>Mes compétences</h2></div>' +
+    autoControl + '</div>' +
+    '<div class="row gap6 srSkillSlots254">' + slots + '</div><p class="srProgHint254">' +
+    (owned.length ? 'Touche un emplacement pour le modifier.' : 'Invoque une compétence, puis place-la ici.') + '</p></section>' +
+    '<section class="card frame srProgBlock254"><h2>Invoquer</h2>' + invocation + '</section>' +
+    srProgressDetails254("skill-mastery","Maîtrise et taux de rareté",mastery) +
+    srProgressDetails254("skill-tactics","Compositions et mode de combat",'<p class="srProgHint254">' + skillModeLabelGO155(autoMode) + '</p>' + skillBuildWorkshopHTMLGO115()) +
+    '<section class="srProgBlock254"><h2>Collection <span class="pill">' + owned.length + '/' + SKILL_DEFS.length + '</span></h2>' +
       // one tab per category, plus Tout; the count tells you what is left to find
       '<div class="seg">' + ["ALL"].concat(Object.keys(SKILL_CATS)).map((k) => {
         const inCat = k === "ALL" ? SKILL_DEFS : SKILL_DEFS.filter((d) => d.cat === k);
         const have = inCat.filter((d) => S.skills[d.id]).length;
-        return '<span class="' + (skillFilter === k ? "on" : "") + '" data-act="skillFilter" data-arg="' + k + '">' +
+        return '<button type="button" class="' + (skillFilter === k ? "on" : "") + '" data-act="skillFilter" data-arg="' + k + '" aria-pressed="' + String(skillFilter === k) + '">' +
           (k === "ALL" ? "Tout" : SKILL_CATS[k].label) +
-          '<b style="opacity:.6;font-weight:700"> ' + have + "/" + inCat.length + "</b></span>";
+          '<b> ' + have + "/" + inCat.length + "</b></button>";
       }).join("") + "</div>" +
       '<div class="skGrid srSkillCollectionGO158 mt6">' + skillCollectionOrderGO158(SKILL_DEFS
         .filter((d) => skillFilter === "ALL" || d.cat === skillFilter),S)
@@ -792,20 +809,19 @@ function scrCompetences() {
           const rc = RARITY[def.rarity].c;
           const equipped = sk && S.skillSlots.includes(def.id);
           const progress=skillCollectionProgressGO158(sk),status=skillCollectionStatusGO195(progress,equipped);
-          return '<div class="skTile' + (sk ? "" : " locked") + '" data-act="skillCard" data-arg="' + def.id +
+          return '<button type="button" class="skTile' + (sk ? "" : " locked") + '" data-act="skillCard" data-arg="' + def.id +
             '" title="' + esc(def.name) + " · " + RARITY[def.rarity].label + '" style="border-color:' + rc + (sk ? ";box-shadow:inset 0 1px 0 #ffffff1a,0 0 9px " + rc + "44" : "") + '">' +
             (equipped ? '<div class="skEq"></div>' : "") +
             '<div class="sigil238" style="--tone:' + def.color + '">' + ic(def.icon, 28) + "</div>" +
-            '<div class="skNm" style="color:' + (sk ? "var(--text)" : "var(--textMute)") + '">' + def.name + "</div>" +
+            '<div class="skNm" style="color:' + (sk ? "var(--text)" : "var(--textMute)") + '">' + esc(def.name) + "</div>" +
             '<small class="srSkillRarityGO158" style="color:'+rc+'">'+esc(RARITY[def.rarity].label)+'</small>'+
             (progress?'<div class="srSkillProgressGO158" role="progressbar" aria-label="'+esc(status.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress.pct)+'"><i style="width:'+progress.pct+'%;background:'+rc+'"></i></div>':'')+
             '<small class="srSkillCountGO158" data-skill-status-go195="'+status.state+'">'+esc(status.text)+'</small>'+
             (equipped?'<small class="srSkillStateGO195">Équipée</small>':status.state==='ready'?'<small class="srSkillStateGO195">À améliorer</small>':'')+
             (sk ? '<span class="skLv">' + sk.level + "</span>" : "") +
-            "</div>";
-        }).join("") + "</div>" +
-      (owned.length === 0 ? '<div class="mute tiny center mt4">Aucune compétence — invoque avec des Éclats.</div>' : "") +
-    '<div style="height:2px"></div></div>';
+            "</button>";
+        }).join("") + "</div></section>" +
+    '</div>';
 }
 
 /* ---------------- FAMILIERS ---------------- */
@@ -1046,12 +1062,36 @@ function scrMountsGO122(){
  const rows=mountDisplayOrderGO154(items.filter(m=>mountInfoMatchesGO192(m,mountFilterGO127)),state.active).map(m=>{
   const on=state.active===m.id,projected=mountPermanentPreviewGO125(m,D);
   const name=esc(m.name),label=RARITY[m.rarity]?RARITY[m.rarity].label:m.rarity;
-  return '<div class="card frame mt8" style="padding:10px"><div class="row gap8">'+mountPortraitGO127(m)+'<div class="flex1"><b>'+name+'</b><div class="mute tiny">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</div></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'🔒')+'</span></div>'+
-  '<div class="small mt6">'+esc(mountEffectLabelGO122(m))+'</div><div class="tiny mt4"><b>'+esc(MOUNT_ACTIVES_GO126[m.role].name)+'</b> · '+esc(MOUNT_ACTIVES_GO126[m.role].desc)+'</div>'+(m.owned&&projected?'<div class="mute tiny mt4">Projection hors duel (non appliquée) : '+(m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme théoriques':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs théoriques':'Garde : '+projected.guardCooldown.toFixed(1)+' s de recharge')+'</div>':'')+(m.owned?'<div class="tiny mt6">Évolution '+m.stars+'/3 ★ · Doublons '+m.copies+'</div>'+btn('Fusionner 3 doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||m.copies<3||m.stars>=3}):'')+
-  (m.owned?'<div class="mute tiny mt6">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+'</div>'+meter(100*m.wins/(m.next||20),C.gold)+
-  '<div class="mt6">'+btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy})+'</div>':'')+'</div>';
+  const canFuse=m.owned&&m.copies>=MOUNT_FUSION_COST_GO124&&m.stars<MOUNT_STAR_CAP_GO124;
+  const equip=m.owned?btn(on?'Retirer':'Équiper',{small:true,cls:on?'ghost':'green',act:'mountEquipGO122',arg:on?'none':m.id,dis:busy}):'';
+  const fuse=m.owned?btn('Fusionner · '+MOUNT_FUSION_COST_GO124+' doublons',{small:true,cls:'purple',act:'mountFuseGO124',arg:m.id,dis:busy||!canFuse}):'';
+  const projection=m.owned&&projected?'<p class="srProgHint254">Estimation hors duel (bonus non appliqué) : '+
+    (m.role==='charge'?fmt(projected.weaponDamage)+' dégâts d’arme':m.role==='armor'?fmt(projected.effectiveHP)+' PV effectifs':'garde prête en '+projected.guardCooldown.toFixed(1)+' s')+'</p>':'';
+  return '<article class="card frame srMountCard254'+(on?' active':'')+'"><div class="srMountCardTop254">'+mountPortraitGO127(m,76)+
+    '<div><h3>'+name+'</h3><span class="srProgHint254">'+esc(label)+' · '+(m.owned?'Rang '+m.rank+'/5':'Après l’étage '+m.floor)+'</span>'+
+    '<p>'+esc(mountEffectLabelGO122(m))+'</p></div><span class="pill">'+(on?'Active':m.owned?'Acquise':'À débloquer')+'</span></div>'+
+    (m.owned?'<div class="srMountCta254">'+equip+(canFuse?fuse:'')+'</div>':'')+
+    srProgressDetails254("mount-"+m.id,"Capacité et progression",'<p><b>'+esc(MOUNT_ACTIVES_GO126[m.role].name)+'</b> · '+
+      esc(MOUNT_ACTIVES_GO126[m.role].desc)+'</p>'+projection+(m.owned?'<p>Évolution '+m.stars+'/3 ★ · '+m.copies+' doublon(s)</p>'+
+      (canFuse?'':fuse)+'<p class="srProgHint254">'+(m.next===null?'Maîtrise maximale':m.wins+' / '+m.next+' duels gagnés avec cette monture')+
+      '</p>'+meter(100*m.wins/(m.next||20),C.gold):''))+'</article>';
  }).join("");
- return topbar("Montures")+'<div class="pad mt6"><div class="card frame"><b>INVOCATION DE MONTURES</b><div class="small mt6">Sceaux : '+forge.seals+'/100</div><p class="mute tiny">1 sceau par duel gagné. Invocation : 3 sceaux. Tirage équiprobable parmi les '+pool.length+' montures déjà débloquées et encore éligibles. Fusion : 3 doublons, +2 points de bonus en duel par étoile (max. 3).</p>'+btn('Invoquer un doublon · 3 sceaux',{small:true,cls:'purple',act:'mountSummonGO124',dis:busy||forge.seals<3||!pool.length})+'</div><div class="card frame mt8"><b>ÉCURIE EXPÉRIMENTALE</b><p class="mute small">Débloque les montures par la campagne, choisis-en une et gagne des duels d’entraînement pour la maîtriser. Aucun minerai, aucun rubis. Bonus uniquement dans les duels gratuits.</p><div class="small">'+(active?'Active : '+esc(active.name):'Aucune monture active')+'</div><div class="mute tiny mt6">Collection : '+summary.owned+'/'+summary.total+' · Maîtrise max. : '+summary.mastered+'/'+summary.total+' · Fusion max. : '+summary.fullyFused+'/'+summary.total+'</div><div class="mt4">'+meter(100*summary.owned/summary.total,C.gold)+'</div><div class="small mt6">'+(summary.next?'Prochaine monture : '+esc(summary.next.name)+' · vaincre l’étage '+summary.next.floor:'Toutes les montures débloquées')+'</div><div class="tiny mt4" style="color:var(--goldLit)">'+summary.readyToFuse+' monture(s) prêtes à fusionner'+(summary.active?' · '+esc(summary.active.name)+' : '+esc(mountEffectLabelGO122(summary.active)):'')+'</div>'+btn("Aller aux raids",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</div>'+mountStableOverviewGO127()+mountFiltersHTMLGO127(items)+(rows||'<div class="card mt8 mute small">Aucune monture dans ce filtre.</div>')+'</div>';
+ const general='<p>Débloque des montures en campagne et gagne des duels d’entraînement pour les maîtriser. Leurs bonus s’appliquent uniquement aux duels gratuits.</p>'+
+  '<p>Collection : '+summary.owned+'/'+summary.total+' · Maîtrise max. : '+summary.mastered+'/'+summary.total+' · Fusion max. : '+summary.fullyFused+'/'+summary.total+
+  ' · '+summary.readyToFuse+' prêtes à fusionner.</p>'+meter(100*summary.owned/Math.max(1,summary.total),C.gold)+mountStableOverviewGO127();
+ return topbar("Montures")+'<div class="pad mt6 srProg254 srMount254"><section class="card frame srProgHero254"><div class="srProgHead254">'+
+  '<div><p class="srProgKicker254">En duel d’entraînement</p><h2>'+(active?esc(active.name):'Aucune monture active')+'</h2>'+
+  '<p class="srProgHint254">'+(summary.active?esc(mountEffectLabelGO122(summary.active)):'Choisis une monture débloquée dans ton écurie.')+'</p></div>'+
+  (summary.active?mountPortraitGO127(summary.active,86):'')+'</div>'+
+  btn("Duels d’entraînement",{small:true,cls:"blue",act:"go",arg:"raid",dis:busy})+'</section>'+
+  '<section class="card frame srProgBlock254"><div class="srProgHead254"><h2>Invoquer un doublon</h2><span class="pill">'+forge.seals+'/100 sceaux</span></div>'+
+  btn("Invoquer · 3 sceaux",{small:true,cls:"purple",act:"mountSummonGO124",dis:busy||forge.seals<3||!pool.length})+
+  srProgressDetails254("mount-invocation","Comment gagner des sceaux ?",'<p>Chaque duel gagné rapporte un sceau. Chaque tirage coûte 3 sceaux et choisit au hasard parmi les '+pool.length+
+    ' montures débloquées éligibles. La fusion coûte 3 doublons et ajoute 2 points de bonus en duel par étoile (3 étoiles max.), sans minerai ni rubis.</p>')+'</section>'+
+  '<section class="srProgBlock254"><h2>Mon écurie <span class="pill">'+summary.owned+'/'+summary.total+'</span></h2><p class="srProgHint254">'+
+  (summary.next?'À débloquer : '+esc(summary.next.name)+' · étage '+summary.next.floor:'Toutes les montures débloquées.')+'</p>'+
+  mountFiltersHTMLGO127(items)+(rows||'<p class="srProgHint254">Aucune monture dans ce filtre.</p>')+'</section>'+
+  srProgressDetails254("mount-guide","Guide et comparateur",general)+'</div>';
 }
 
 function raidContractPanelGO119(link){
