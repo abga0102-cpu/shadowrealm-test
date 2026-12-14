@@ -59,16 +59,22 @@ async function run(engine,name,width,height){
   await page.waitForFunction(()=>!!document.getElementById('srPremiumUiV209'));
   const visual=await page.evaluate(()=>{
     const dock=document.querySelector('#homeForge.dock239'),tabs=document.querySelector('#tabs'),hud=document.querySelector('#hud'),btn=dock.querySelector('[data-act=forgeFilter]');
-    const before=combat.bg;
+    const before=combat, beforeFloor=S.floor, beforeStep=S.step;
     const backgrounds=[];
     try{
-      for(const key of ENV_KEYS){combat.bg=key;drawArena();backgrounds.push({key,style:getComputedStyle(document.querySelector('#arenaBg')).backgroundImage});}
-    }finally{combat.bg=before;drawArena();}
+      for(const [index,key] of ENV_KEYS.entries()){
+        S.floor=index*10+1;S.step=1;
+        combat=spawnCampaign(S);
+        attachArena();drawArena();
+        const bg=document.querySelector('#arenaBg');
+        backgrounds.push({key,combatBg:combat.bg,actualFloor:combat.floor,inline:bg.style.backgroundImage,style:getComputedStyle(bg).backgroundImage,mounted:arenaNodes.bg===bg,connected:arenaEl.isConnected});
+      }
+    }finally{S.floor=beforeFloor;S.step=beforeStep;combat=before;attachArena();drawArena();}
     return {tabs:getComputedStyle(tabs).backgroundImage,hud:getComputedStyle(hud).backgroundImage,button:getComputedStyle(btn).backgroundImage,backgrounds,buttonHeight:btn.getBoundingClientRect().height};
   });
   assert.match(visual.tabs,/66, 100, 84/);assert.match(visual.hud,/36, 75, 67/);
   assert.match(visual.button,/255, 228, 156/);assert.ok(visual.buttonHeight>=44);
-  for(const scene of visual.backgrounds)assert.ok(scene.style.includes('/art/'+scene.key+'.jpg'),JSON.stringify(scene));
+  for(const scene of visual.backgrounds){assert.equal(scene.combatBg,scene.key,JSON.stringify(scene));assert.equal(scene.mounted,true,JSON.stringify(scene));assert.ok(scene.style.includes('/art/'+scene.key+'.jpg'),JSON.stringify(scene));}
   console.log('PASS '+name+' '+width+'x'+height+' Emberwood UI and six actual arena backgrounds');
   const sprites=await page.evaluate(async()=>{
     const expected={hero:[358,348],enemy_goblin:[379,384],enemy_orc:[382,384],enemy_skeleton:[381,384]},result=[];
