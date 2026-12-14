@@ -39,15 +39,28 @@ async function run(engine,name,width,height){
  const shot=async label=>{await page.waitForTimeout(420);await page.screenshot({path:'/tmp/'+label+width+'.png'})};
  const review=async()=>{await page.locator('[data-act=forgeReviewGO209]').tap();await page.locator('.srForgeChoiceGO209').waitFor()};
  await page.locator('.strike279').tap();await review();
- await shot(process.argv[5]||'after');
+ await page.evaluate(()=>{
+   const it=forgePendingGO209()[0],cur=S.equipped[it.slot];
+   cur.affixes=[{key:'skillcd',value:2.5},{key:'movespeed',value:3}];
+   it.affixes=[{key:'skilldmg',value:7},{key:'crit',value:-1.5},{key:'hp',value:0}];
+   it.name="Ceinture du crépuscule éternel";
+   closeModal();showForgeResult([]);
+ });
+ await page.waitForTimeout(1400);await shot('bonus304');
+ const lines=page.locator('.drop303 .bonus304');
+ assert.deepEqual(await lines.allTextContents(),['-2.5% Recharge Compétences','+3% Vitesse de déplacement','+7% Dégâts des Compétences','-1.5% Chance critique']);
+ assert.ok(await lines.evaluateAll(nodes=>nodes.every(n=>{
+   const r=n.getBoundingClientRect(),b=n.closest('.compareBody242').getBoundingClientRect();
+   return r.height>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&n.scrollWidth<=n.clientWidth+1;
+ })));
  console.log(await page.locator('.srForgeChoiceGO209').innerText());
  const details=page.locator('.drop303'),act=a=>page.locator('[data-act=forge'+a+'GO209]').tap({timeout:5000});
  const pending=()=>page.evaluate(()=>forgePendingGO209().map(it=>it.id));
  const initial=await pending();
- assert.equal(await details.locator('.minus').count(),1);
- await details.tap();await shot('details');
+ assert.equal(await details.locator(':scope > .line304 .minus').count(),1);
+ await details.locator('.more303').tap();await shot('details304');
  assert.equal(await page.locator('.compare239 .srForgeChoiceCardGO209').count(),2);
- await details.tap();assert.deepEqual(await pending(),initial);
+ await details.locator('.more303').tap();assert.deepEqual(await pending(),initial);
  await act('Sell');assert.deepEqual(await pending(),[]);
  await page.evaluate(()=>{
    S.tree.levels.sp_forge1=1;
@@ -57,7 +70,7 @@ async function run(engine,name,width,height){
  await page.waitForFunction(()=>forgePendingGO209().length>0,null,{timeout:8000});
  const ids=await pending();console.log('Auto',ids.length);
  assert.equal(ids.length,3);assert.equal(await details.count(),0);
- await review();await shot('empty');
+ await review();await shot('empty304');assert.equal(await lines.count(),0);
  assert.match(await details.innerText(),/Case vide/);
  await act('Equip');assert.equal(await page.evaluate(id=>Object.values(S.equipped).some(it=>it?.id===id),ids[0]),true);
  assert.deepEqual(await pending(),ids.slice(1));
@@ -67,7 +80,7 @@ async function run(engine,name,width,height){
    refreshDerived();closeModal();showForgeResult([]);
  });
  console.log(await details.innerText());
- assert.equal(await details.locator('.plus').count(),1);
+ assert.equal(await details.locator(':scope > .line304 .plus').count(),1);
  await act('Equip');const swapped=await pending();console.log('swapped',swapped);
  assert.ok(swapped.includes('old303')&&swapped.includes(ids[2])&&!swapped.includes(ids[1]));
  assert.deepEqual(errors,[]);console.log('PASS');

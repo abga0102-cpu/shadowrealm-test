@@ -1582,10 +1582,10 @@ function attachArena() {
    ACTIONS (delegated click handling)
    ========================================================================= */
 /* GO209 laboratory comparison. */
-function forgeCompareCardGO209(it,label){
+function forgeCompareCardGO209(it,label,drop=false){
  if(!it)return '<section class="srForgeChoiceCardGO209"><small>'+label+'</small><b>Vide</b></section>';
  const rarity=RARITY[it.rarity]||RARITY[String(it.rarity).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"_")]||{c:"#9FB0C8",label:String(it.rarity)};
- const color=rarity.c,affixes=(it.affixes||[]).map(a=>'<div class="tiny" style="color:'+affixColor(a)+'">'+esc(affixText(a))+'</div>').join("");
+ const color=rarity.c,affixes=(it.affixes||[]).filter(a=>!drop||dropBonus304(a)).map(a=>'<div class="tiny" style="color:'+affixColor(a)+'">'+esc(drop?dropBonus304(a):affixText(a))+'</div>').join("");
  const stats=[['ATQ',it.damage],['PV',it.hp],['Déf.',equipmentDefenseRating(it)]]
   .filter(([,value])=>Number(value)>0)
   .map(([name,value])=>'<div class="kv"><span>'+name+'</span><b>'+fmtEquipStat(value)+'</b></div>').join('');
@@ -1597,13 +1597,26 @@ function forgeComparisonGO232(state,item){
  const before=computePower(state),after=computePower(trial),field=ShadowreachForgePrimaryGO230.field(item.slot);
  return {current,before,after,delta:Math.round(after-before),primaryLabel:field==="damage"?"ATQ":"PV",primaryDelta:Number(item[field]||0)-Number(current&&current[field]||0)};
 }
-function forgeDropSummary303(it,model){
+function dropBonus304(a){
+ if(!a||!Object.hasOwn(AFFIX_BY_KEY,a.key)||!Number.isFinite(Number(a.value))||!Number(a.value))return "";
+ // Keep the game's cooldown convention. Already signed values need only one sign.
+ return affixText(a).replace(/^[+-]-/,"-");
+}
+function dropRow304(it,model,fresh){
+ if(!it)return '<span class="empty304">Équipé · Case vide</span>';
  const rare=RARITY[it.rarity]||RARITY[String(it.rarity).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"_")]||{c:"#9FB0C8",label:String(it.rarity)};
+ const delta=model.primaryDelta,field=model.primaryLabel==="ATQ"?"damage":"hp";
+ const arrow=fresh&&model.current?(delta>0?'<b class="plus"> ▲</b>':delta<0?'<b class="minus"> ▼</b>':' ='):'';
+ const bonuses=(it.affixes||[]).map(dropBonus304).filter(Boolean).map(t=>'<span class="bonus304">'+esc(t)+'</span>').join('');
+ return '<span class="row304" style="--metal:'+rare.c+'"><span class="compareArt290" aria-hidden="true">'+slotIcon(it.slot,40,it,true)+'</span>'+
+  '<span class="info304"><span class="line304"><small>'+(fresh?'Nouveau':'Équipé')+' · '+esc(rare.label)+'</small><strong>'+fmtEquipStat(it[field])+' '+model.primaryLabel+arrow+'</strong></span>'+
+  '<b>'+esc(equipmentDisplayName(it))+'</b>'+bonuses+'</span></span>';
+}
+function forgeDropSummary303(it,model){
  const delta=model.delta,tone=delta>0?'plus':delta<0?'minus':'';
  const change=delta?(delta>0?'+':'−')+fmt(Math.abs(delta))+' puissance':'Puissance inchangée';
- return '<summary class="drop303" style="--metal:'+rare.c+'"><span class="compareArt290" aria-hidden="true">'+slotIcon(it.slot,44,it,true)+'</span>'+
-   '<span class="dropInfo303"><small>'+esc(rare.label)+(model.current?'':' · Case vide')+'</small><strong>'+esc(equipmentDisplayName(it))+'</strong>'+
-   '<b class="'+tone+'">'+change+'</b></span><span class="more303">Détails</span></summary>';
+ return '<summary class="drop303">'+dropRow304(model.current,model,false)+dropRow304(it,model,true)+
+  '<span class="line304"><b class="'+tone+'">'+change+'</b><span class="more303">Détails</span></span></summary>';
 }
 function showForgeResult(res){
  const sold=(Array.isArray(res)?res:[]).filter(r=>r.recycled).reduce((sum,r)=>sum+(Number(r.gold)||0),0);
@@ -1617,7 +1630,7 @@ function showForgeResult(res){
  openModal('<div class="srForgeChoiceGO209 compareSimple290"><div class="compareBody242"><details class="compareDetails290">'+
   forgeDropSummary303(it,comparison)+
   '<p style="color:'+color+'">Puissance : '+fmt(comparison.before)+' → '+fmt(comparison.after)+'</p><div class="srForgeChoiceGridGO209 compare239">'+
-  forgeCompareCardGO209(cur,'Équipé')+forgeCompareCardGO209(it,'Nouveau')+'</div><p>'+why+'</p></details></div>'+
+  forgeCompareCardGO209(cur,'Équipé',true)+forgeCompareCardGO209(it,'Nouveau',true)+'</div><p>'+why+'</p></details></div>'+
   '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>',title);
  if(typeof window.__srPositionForgeChoiceGO242==="function")window.__srPositionForgeChoiceGO242();
 }

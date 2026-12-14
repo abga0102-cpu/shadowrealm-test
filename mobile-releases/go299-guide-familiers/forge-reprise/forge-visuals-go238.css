@@ -540,16 +540,18 @@ body.srFantasyArt273 #app.srHomeFullArena:has(.dock239){
 .star302{width:74px;height:74px;margin:-37px;clip-path:polygon(50% 0,57% 40%,95% 22%,63% 50%,100% 61%,57% 59%,50% 100%,43% 60%,0 78%,35% 50%,0 35%,43% 41%);background:radial-gradient(white 24%,#fff16e 54%,#ff8914)}
 
 /* Forge result. The complete comparison scrolls above the two fixed actions. */
-.compareDetails290 summary.drop303{
- display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;
- background:#11243c;border-radius:9px;border-left:3px solid var(--metal);padding:8px;color:#fff
-}
-.compareDetails290 summary.drop303::before,.drop303::-webkit-details-marker{display:none}
-.drop303 .compareArt290{width:44px;height:44px}
-.dropInfo303{display:grid;gap:3px;line-height:1.15;overflow-wrap:anywhere}
-.dropInfo303 small{font-size:11px;color:var(--metal);font-weight:700}
-.dropInfo303 strong{font-size:15px}
-.dropInfo303 b{font-size:13px}
+.compareDetails290 summary.drop303{display:grid;gap:4px;padding:0;color:white}
+.compareDetails290 summary.drop303::before,.drop303::-webkit-details-marker,
+.compareDetails290[open] .drop303>:is(.row304,.empty304){display:none}
+.drop303 .row304{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;
+ background:#102139;border-radius:8px;border-left:3px solid var(--metal);padding:5px 7px}
+.drop303 .row304:nth-child(2){background:#153644}
+.drop303 .compareArt290{width:40px;height:40px}
+.info304{display:grid;gap:1px;line-height:1.18;font-size:13px;overflow-wrap:anywhere}
+.line304{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.info304 small{color:var(--metal);font-size:11px;font-weight:700}
+.bonus304{font-size:12px;color:#c6edff}
+.drop303>.line304,.empty304{padding:4px 8px}
 .more303{color:#ffda8c;font-weight:700}
 .more303::after{content:" ▾"}
 [open]>.drop303 .more303::after{content:" ▴"}
