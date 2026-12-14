@@ -340,17 +340,7 @@ body.srFantasyArt273 #app #screen #homeForge.dock239 .gear239[data-arg=""] img{
  opacity:.7;filter:none
 }
 
-/* GO280 • Elemental light follows the equipped familiar's attack. */
-#app [data-companion-species]::before{
- content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
- background:radial-gradient(closest-side,var(--pet-color),transparent);
- opacity:calc(.26 + .42 * var(--pet-pulse));transform:scale(calc(1 + .35 * var(--pet-pulse)));
-}
-#app [data-companion-species] img{
- filter:drop-shadow(0 1px 1px #21132a) drop-shadow(0 0 2px var(--pet-color));
-}
-#app [data-companion-species]::after{
- content:"";position:absolute;left:8%;top:24%;width:12%;aspect-ratio:1;
- transform:rotate(45deg);background:white;box-shadow:0 0 5px 2px var(--pet-color);
- opacity:var(--pet-pulse);pointer-events:none;
-}
+/* Walking layers inherit the frame from their owner. */
+.feet282{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bootNear282{transform:var(--near282,none)}
+.bootFar282{transform:var(--far282,none)}

@@ -142,7 +142,7 @@ function outfit238(items,frame=0){
  }
  const boots=i=>plate(4,i,'M-8 -17 Q0 -21 8 -17 L6 -5 11 2 9 5 -10 5 -8 -4Z','M-7 -14 0 -11 7 -14 M-8 0 Q0 -4 9 0',i===6);
  const cuff=i=>plate(3,i,'M-7 -10 7 -10 6 -2 4 3 -5 3 -7 -2Z','M-6 -7 0 -4 6 -7');
- const layers=boots(6)+boots(7)+
+ const layers='<g class="bootNear282">'+boots(6)+'</g><g class="bootFar282">'+boots(7)+'</g>'+
   plate(1,2,'M-16 -9 -6 -6 1 -2 9 -7 16 -9 14 2 11 11 1 17 -12 11 -15 2Z','M-14 -4 1 4 14 -4 M-12 3 1 12 12 3 M1 0V15')+
   plate(2,3,'M-15 -4 14 -4 15 3 -15 3Z','M-5 -3 4 -3 4 2 -5 2Z')+
   plate(5,8,'M0 -5 5 0 0 7 -5 0Z','M-2 0 0 -2 2 0')+
@@ -773,7 +773,7 @@ function reconcileArenaGO141(layer,html){
     const children=Array.from(fresh.children).map(n=>n===(nextSkin||target)?(skin||image):keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
     if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
     const keep=new Set(children);
-    for(const n of Array.from(live.children))if(!keep.has(n))n.remove();
+    for(const n of Array.from(live.children))if(!keep.has(n)&&!n.classList.contains("feet282"))n.remove();
     let cursor=live.firstElementChild;
     for(const n of children){if(n===cursor)cursor=cursor.nextElementSibling;else live.insertBefore(n,cursor);}
     return live;
@@ -854,24 +854,18 @@ function forgeGroundBelowSheetGO246(ground,sheetTop){
 }
 /* GO261: the equipped familiar follows the hero visually; no combat state writes. */
 const forgeCompanionReducedMotion261=typeof matchMedia==="function"?matchMedia("(prefers-reduced-motion: reduce)"):null;
-function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth,clock,attackP){
+function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth){
   if(!p||unit<=0||frameWidth<=0)return "";
   const species=petSpecies(p).id,src=petArt(p);
   if(!src)return "";
   const flying=species==="oiseau"||species==="dragonnet";
-  const size=unit*(flying?.73:.68),quiet=!!forgeCompanionReducedMotion261?.matches;
-  const bird=species==="oiseau",cat=species==="felin";
-  const beat=quiet?0:Math.sin(clock*(bird?.018:flying?.006:.009));
-  const leap=quiet?0:Math.sin(Math.max(0,Math.min(1,attackP))*Math.PI);
-  // A diving bird, gliding dragon, springing cat or short wolf bound.
-  const lift=flying?.46+beat*(bird?.045:.06)-leap*(bird?.24:.12):leap*(cat?.24:.09);
-  const tilt=flying?beat*(bird?6:3)+leap*(bird?18:9):beat*2-leap*(cat?12:5);
-  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.99+unit*(cat?.22:.14)*leap));
-  const top=Math.max(4,groundY-size-unit*lift);
-  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(groundY-top-5)+'px;transform:scaleX('+(1-.35*leap)+')"></div>';
+  const size=unit*(flying?.73:.68);
+  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.99));
+  const top=Math.max(4,groundY-size-(flying?unit*.46:0));
+  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(size-5)+'px"></div>';
   return '<div class="unit" aria-hidden="true" data-fighter-go141="companion" data-companion-species="'+esc(species)+
-   '" style="--pet-color:'+esc(petElement(p).c)+';--pet-pulse:'+leap+';pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
-   '<img src="'+esc(src)+'" alt="" draggable="false" style="transform:rotate('+tilt+'deg)"></div>';
+   '" style="pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
+   '<img src="'+esc(src)+'" alt="" draggable="false"></div>';
 }
 let lastPaint281=null,visualStep281=0;
 // Only interpolate the current simulation interval. Never write into combat.
@@ -1046,7 +1040,7 @@ function drawArena() {
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
     if(forgeHomeScene&&c.ctx==="campaign"&&S.activePetId!=null){
       const equippedPet=(S.pets||[]).find(p=>p&&p.id===S.activePetId);
-      html+=forgeCompanionHTML261(equippedPet,P.hero*scale+lunge,groundY,size,w,t,attackP);
+      html+=forgeCompanionHTML261(equippedPet,P.hero*scale,groundY,size,w);
     }
 
     const stance=heroTime281>0?'strike':heroMoving?'stride':'idle';

@@ -72,12 +72,7 @@
     }
     const moving=Math.abs(dx)>0.0005&&active;st.moving=moving;
     if(moving){
-      const q=st.phase*Math.PI*2;
-      const slipComp=Math.sin(q)*strideWorld*0.105;
-      const target=logicalX-st.dir*slipComp;
-      st.visual+=(target-st.visual)*0.68;
-      const maxLag=strideWorld*0.18;
-      if(Math.abs(st.visual-logicalX)>maxLag)st.visual=logicalX-Math.sign(logicalX-st.visual)*maxLag;
+      st.visual=logicalX;
       return{x:st.visual,phase:st.phase,moving:true,dir:st.dir};
     }
     st.visual+=(logicalX-st.visual)*0.78;
@@ -109,7 +104,47 @@
     Object.assign(state,{init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false});
     enemies.clear();
   }
+  // Paint only the lower legs from the decoded sprite. A linear stance
+  // cancels forward travel while the other foot swings through.
+  const feet282=new WeakMap();
+  function walk282(unit,img,gait,flip){
+    if(!img?.complete||!img.naturalWidth||forgeCompanionReducedMotion261?.matches)return;
+    const canvas=feet282.get(unit)||document.createElement("canvas");
+    if(!feet282.has(unit)){
+      canvas.className="feet282";
+      canvas.setAttribute("aria-hidden","true");
+      canvas.width=canvas.height=192;
+      feet282.set(unit,canvas);
+    }
+    const ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    const n=canvas.width,ratio=Math.min(n/img.naturalWidth,n/img.naturalHeight);
+    const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+    const knee=.745*n,split=(flip?.5:.55)*n;
+    ctx.clearRect(0,0,n,n);
+    for(let i=0;i<2;i++){
+      const u=(gait.phase+i*.5)%1,plant=u<.5,t=plant?2*u:2*u-1;
+      const dx=(plant?.5-t:smooth01(t)-.5)*.16*(gait.dir||1)*(flip?-1:1);
+      const dy=plant?0:-.055*Math.sin(Math.PI*t);
+      const reach=flip?.17:.19;
+      ctx.save();
+      if(flip){ctx.translate(n,0);ctx.scale(-1,1)}
+      ctx.translate(0,knee);
+      ctx.transform(1,0,dx/reach,1+dy/reach,0,0);
+      ctx.beginPath();ctx.rect(i?split:0,-2,i?n-split:split,n);ctx.clip();
+      ctx.drawImage(img,(n-w)/2,n-h-knee,w,h);
+      ctx.restore();
+      if(!flip)unit.style.setProperty(i?"--far282":"--near282","translate("+px(dx*200)+","+px(dy*200)+")");
+    }
+    if(!canvas.isConnected)img.after(canvas);
+    canvas.hidden=false;
+    img.style.clipPath="inset(0 0 25.5% 0)";
+  }
   function disableLegs(unit,img){
+    const feet=feet282.get(unit);
+    if(feet)feet.hidden=true;
+    const base=img?.classList.contains("heroSkin238")?img.querySelector("img"):img;
+    if(base)base.style.clipPath="";
     if(unit.classList.contains("srWalkPseudo169"))unit.classList.remove("srWalkPseudo169");
     if(img){
       setPoseStyleGO184(img,"clipPath","");
@@ -214,10 +249,13 @@
       if(isHeroUnit(hero)){
         const skin=hero.querySelector(":scope > .heroSkin238");
         const img=skin||hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
-        const logical=walkX281(heroState,Number(c.heroX||0)),strideWorld=Math.max(5.8,size*0.155)/Math.max(0.01,scale);
+        const logical=walkX281(heroState,Number(c.heroX||0)),strideWorld=Math.max(5.8,size*0.32)/Math.max(0.01,scale);
         const active=!(c.heroAttacking>0)&&!(c.heroHit>0)&&!(c.heroStun>0);
         const gait=gaitPhase(heroState,logical,strideWorld,Math.max(18,strideWorld*2.5),active);
         hero.style.left=(gait.x*scale-size/2).toFixed(2)+"px";
+        // Follow the walking position only. Attack offsets never move the pet.
+        const pet=fighters.get("companion");
+        if(pet)pet.style.left=Math.max(2,gait.x*scale-size*.99).toFixed(2)+"px";
         const equipV410=heroEquipV410(hero);
         hero.classList.toggle("srEquipV410Enabled",equipV410);
         const backWrap=equipV410?hero.querySelector(":scope > .srEquipBackWrap"):null;
@@ -232,6 +270,7 @@
           if(equipV410||skin){
             if(legWrap)legWrap.style.transform=tf;
             disableLegs(hero,img);
+            if(skin)walk282(hero,skin.querySelector("img"),gait,false);
           }else{
             if(legWrap)legWrap.style.transform="none";
             articulate(hero,img,gait.phase,size,gait.dir||1,false,PROFILES.hero);
@@ -288,7 +327,7 @@
         const img=unit.querySelector(":scope > img");if(!img)return;
         const size=parseFloat(unit.style.width)||64,profile=e.boss?"boss":(e.small?"small":"normal");
         let st=enemyState.get(e.id);if(!st){st={init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false};enemyState.set(e.id,st);}
-        const stridePx=e.boss?Math.max(8,size*0.17):(e.small?Math.max(4.5,size*0.21):Math.max(6,size*0.16));
+        const stridePx=size*.32;
         const strideWorld=stridePx/Math.max(0.01,scale),logical=walkX281(st,Number(e.x||0));
         const active=!(e.attacking>0)&&!(e.hitFlash>0)&&!(e.flying>0)&&!(e.stagger>0)&&!(e.vanish>0);
         const gait=gaitPhase(st,logical,strideWorld,Math.max(20,strideWorld*(e.boss?2.2:2.8)),active);
@@ -296,7 +335,11 @@
         if(active&&gait.moving){
           const p=bodyPose(gait.phase,profile);unit.style.transform="translate(0px,0px)";
           img.style.transform="scaleX(-1) translateY("+p.lift.toFixed(2)+"px) rotate("+p.lean.toFixed(2)+"deg) scaleY("+p.squash.toFixed(4)+")";
-          if(window.__srRuntimePerf217&&window.__srRuntimePerf217.mobile)disableLegs(unit,img);else{const morph=profileForEnemy(e,img);if(morph)articulate(unit,img,gait.phase,size,1,true,morph);else disableLegs(unit,img);}
+          disableLegs(unit,img);
+          if(profileForEnemy(e,img)){
+            img.style.transform="scaleX(-1)";
+            walk282(unit,img,gait,true);
+          }
           const shadow=unit.querySelector(":scope > .ushadow");if(shadow){const b=e.boss?0.985:0.972,r=e.boss?0.015:0.028;shadow.style.transform="scaleX("+(b+p.contact*r).toFixed(3)+")";shadow.style.opacity=(0.52+p.contact*0.09).toFixed(3);}
         }else disableLegs(unit,img);
       });
