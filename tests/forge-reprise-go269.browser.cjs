@@ -22,7 +22,19 @@ async function run(engine,name,width,height){
   await page.getByRole('button',{name:'Reprendre ma sauvegarde'}).click();
   await page.waitForFunction(()=>typeof S!=='undefined'&&S?.playerName==='GO269 fixture'&&document.querySelector('#homeForge')&&forgeLabOwnerGO215);
   await page.evaluate(()=>closeModal());
-  await page.waitForFunction(()=>!document.querySelector('#homeForge.srFeatureLocked')&&!document.querySelector('#tutorialCard'));
+  try{
+   await page.waitForFunction(()=>!document.querySelector('#homeForge.srFeatureLocked')&&!document.querySelector('#tutorialCard'));
+  }catch(err){
+   console.error('UNLOCK DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({
+    floor:S.floor,recordFloor:S.recordFloor,checkpoint:S.checkpoint,level:S.level,forge:S.forge.level,
+    unlocked:window.__srProgressionUnlocksV316?.forgeUnlocked?.(),
+    forgeClass:document.querySelector('#homeForge')?.className,
+    lockText:document.querySelector('#homeForge .srFeatureLock')?.textContent,
+    tutorial:document.querySelector('#tutorialCard')?.dataset.tutorialKey,
+    seen:S.tutorial?.seen,route,saveBlocked:saveLoadGuardV430.blocked,bootErrors:window.__srBootErrors
+   }))));
+   throw err;
+  }
   console.log('READY '+name+' '+width+'x'+height+' restored advanced fixture');
   const settings=page.locator('#homeForge .settings239');
   await settings.locator('summary').click();
