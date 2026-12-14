@@ -1,0 +1,32 @@
+name: GO274 Forge biomes browser
+on:
+  push:
+    branches: [preview/forge-go274-biomes]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm baseline and only intended runtime changes
+        run: |
+          git merge-base --is-ancestor "ac8ecf9cc52c65086992761b626656c631ffde80" HEAD
+          test "$(git diff --name-only ac8ecf9cc52c65086992761b626656c631ffde80 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-lab-game-1.js' 'mobile-releases/go251/forge-reprise/forge-lab.html' 'mobile-releases/go251/forge-reprise/art/biomes/env_forest.svg' 'mobile-releases/go251/forge-reprise/art/biomes/env_ruins.svg' 'mobile-releases/go251/forge-reprise/art/biomes/env_ice.svg' 'mobile-releases/go251/forge-reprise/art/biomes/env_demon.svg' 'mobile-releases/go251/forge-reprise/art/biomes/env_dragon.svg' 'mobile-releases/go251/forge-reprise/art/biomes/env_celestial.svg' | sort)"
+          git diff --check ac8ecf9cc52c65086992761b626656c631ffde80 HEAD -- mobile-releases/go251/forge-reprise
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js tests/forge-reprise-tutorial-go271.test.js
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test actual isolated Forge app on mobile browser engines
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory mobile-releases/go251 > /tmp/go269-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/forge-reprise/forge-lab.html >/dev/null && break; sleep 1; done
+          node tests/forge-reprise-go274.browser.cjs

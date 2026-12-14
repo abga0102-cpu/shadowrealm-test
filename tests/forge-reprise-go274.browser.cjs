@@ -1,0 +1,100 @@
+const { chromium, webkit, devices } = require('playwright');
+const assert = require('node:assert/strict');
+const url='http://127.0.0.1:8080/forge-reprise/forge-lab.html';
+async function run(engine,name,width,height){
+ const browser=await engine.launch({headless:true});
+ try {
+  const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height},deviceScaleFactor:1});
+  const page=await context.newPage();page.setDefaultTimeout(15000);
+  const errors=[];page.on('pageerror',e=>errors.push(String(e.message)));
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go274-forge-biomes');
+  await page.locator('#forgeRestore258').waitFor();
+  const fixture=await page.evaluate(()=>{
+   const original=defaultState('GO269 fixture');original.migrations={campaign800V322:true};original.level=40;original.floor=25;original.step=1;original.recordFloor=25;original.checkpoint=25;original.forge.summonCount=100;original.forge.lifetimeCount=100;original.tutorial.seen=Object.fromEntries(['combat','equipement','competence','familier','forge','raid','megaBoss','tree','rebirth'].map(k=>[k,true]));original.tutorial.forgeIntroCompletedV321=true;original.minerai=10000;original.gold=10000;original.forge.level=36;original.forge.autoForge=false;original.forge.filter=false;
+   const raw=JSON.stringify(original),plan=ShadowreachForgeProfileCheck.prepare(raw,Object.keys(defaultState('Héros')));
+   if(!plan.ok||!plan.changed)throw Error('fixture '+JSON.stringify(plan));
+   return {original:raw,copy:JSON.stringify(plan.state),birth:original.firstSeen};
+  });
+  const inputs=page.locator('#forgeRestore258 input[type=file]');
+  await inputs.nth(0).setInputFiles({name:'copy.json',mimeType:'application/json',buffer:Buffer.from(fixture.copy)});
+  await inputs.nth(1).setInputFiles({name:'original.json',mimeType:'application/json',buffer:Buffer.from(fixture.original)});
+  await page.getByRole('button',{name:'Reprendre ma sauvegarde'}).click();
+  await page.waitForFunction(()=>typeof S!=='undefined'&&S?.playerName==='GO269 fixture'&&document.querySelector('#homeForge')&&forgeLabOwnerGO215);
+  await page.evaluate(()=>closeModal());
+  try{
+   await page.waitForFunction(()=>!document.querySelector('#homeForge.srFeatureLocked')&&!document.querySelector('#tutorialCard'));
+  }catch(err){
+   console.error('UNLOCK DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>({
+    floor:S.floor,recordFloor:S.recordFloor,checkpoint:S.checkpoint,level:S.level,forge:S.forge.level,
+    unlocked:window.__srProgressionUnlocksV316?.forgeUnlocked?.(),
+    forgeClass:document.querySelector('#homeForge')?.className,
+    lockText:document.querySelector('#homeForge .srFeatureLock')?.textContent,
+    tutorial:document.querySelector('#tutorialCard')?.dataset.tutorialKey,
+    seen:S.tutorial?.seen,route,saveBlocked:saveLoadGuardV430.blocked,bootErrors:window.__srBootErrors
+   }))));
+   throw err;
+  }
+  assert.equal(await page.evaluate(()=>S.tutorial.seen.combat),true);
+  console.log('READY '+name+' '+width+'x'+height+' restored advanced fixture');
+  const material=await page.evaluate(()=>{
+    const dock=document.querySelector('#homeForge.dock239'), arena=document.querySelector('#arena'), bg=document.querySelector('#arenaBg'), shade=document.querySelector('#arenaShade');
+    return {theme:document.body.classList.contains('srFantasyArt273'),appClass:document.querySelector('#app').className,dock:getComputedStyle(dock).backgroundImage,shade:getComputedStyle(shade).backgroundImage,filter:getComputedStyle(bg).filter,arena:arena.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  console.log('MATERIAL '+name+' '+width+'x'+height+' '+JSON.stringify(material));
+  assert.equal(material.theme,true);assert.match(material.dock,/41, 75, 80/);assert.match(material.shade,/radial-gradient/);assert.match(material.filter,/saturate\(1.22\)/);assert.ok(material.arena>0);assert.equal(material.overflow,false);
+  console.log('PASS '+name+' '+width+'x'+height+' fantasy materials');
+  const scenes=await page.evaluate(async()=>{
+    const result=[];
+    for(const key of ENV_KEYS){
+      const image=new Image();image.src=bgFor(key);await image.decode();
+      result.push({key,src:bgFor(key),w:image.naturalWidth,h:image.naturalHeight});
+    }
+    return result;
+  });
+  assert.equal(scenes.length,6);assert.equal(new Set(scenes.map(x=>x.src)).size,6);
+  for(const scene of scenes){assert.match(scene.src,/^art\/biomes\/env_.*\.svg$/);assert.equal(scene.w,960);assert.equal(scene.h,960);}
+  console.log('PASS '+name+' '+width+'x'+height+' six biome assets decoded');
+  const settings=page.locator('#homeForge .settings239');
+  await settings.locator('summary').click();
+  await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===true);
+  // Change a presentation-relevant value to force the actual Forge renderer to refresh.
+  await page.evaluate(()=>{S.minerai+=100;render();});
+  await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===true);
+  await settings.locator('summary').click();
+  await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===false);
+  await page.evaluate(()=>{S.minerai+=100;render();});
+  await page.waitForFunction(()=>document.querySelector('#homeForge .settings239')?.open===false);
+  console.log('PASS '+name+' '+width+'x'+height+' disclosure');
+  await page.locator('#homeForge [data-act="forgeFilter"]').click();
+  const modal=page.locator('.srForgeFilterModal458');
+  await modal.waitFor();assert.match(await modal.innerText(),/Minerai disponible/);
+  const filter=modal.locator('details.filter');if(!await filter.evaluate(e=>e.open))await filter.locator('summary').click();
+  const common=modal.locator('[data-act=forgeKeep][data-arg=COMMUN]');
+  await common.click();await page.waitForFunction(()=>document.querySelector('[data-act=forgeKeep][data-arg=COMMUN]')?.textContent.includes('VENTE SI FILTRE ACTIF'));
+  assert.match(await common.innerText(),/\+5 Or/);assert.equal(await common.getAttribute('aria-pressed'),'false');
+  await modal.locator('[data-act=forgeFilterToggle]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-act=forgeKeep][data-arg=COMMUN]')?.textContent.includes('VENTE AUTO'));
+  await modal.locator('[data-act=forgeFilterToggle]').click();
+  await modal.locator('[data-act=forgeKeepAll]').click();
+  console.log('PASS '+name+' '+width+'x'+height+' filter');
+  // Forge one paid item using the real action/animation/transaction pipeline.
+  await modal.locator('[data-act=forgeFromAuto254][data-arg="1"]').click();
+  await page.locator('.srForgeChoiceGO209').waitFor({timeout:25000});
+  const equip=page.locator('.srForgeChoiceGO209 [data-act=forgeEquipGO209]');
+  assert.match(await equip.innerText(),/ÉQUIPER/);const id=await equip.getAttribute('data-arg');
+  assert.match(await page.locator('.srForgeChoiceGO209 [data-act=forgeSellGO209]').innerText(),/VENDRE.*Or/);
+  console.log('PASS '+name+' '+width+'x'+height+' forge comparison');
+  await equip.click();
+  await page.waitForFunction(id=>Object.values(S.equipped).some(it=>it?.id===id),id);
+  assert.equal(await page.evaluate(()=>saveNow()),true);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(id=>typeof S!=='undefined'&&S?.playerName==='GO269 fixture'&&Object.values(S.equipped).some(it=>it?.id===id)&&forgeLabOwnerGO215,id);
+  const after=await page.evaluate(()=>({birth:S.firstSeen,forge:S.forge.level,backup:ShadowreachForgeScopeGO223.checkpointStorage.getItem(ShadowreachForgeCutoverLab.BACKUP),verified:forgeLabOwnerGO215.session.readVerified().ok}));
+  assert.equal(after.birth,fixture.birth);assert.equal(after.forge,36);assert.equal(after.backup,fixture.original);assert.equal(after.verified,true);
+  assert.deepEqual(errors,[]);
+  console.log('PASS '+name+' '+width+'x'+height+' restore, disclosure, filter, forge, equip, reload');
+  await context.close();
+ }finally{await browser.close()}
+}
+(async()=>{for(const [engine,name] of [[chromium,'Chromium'],[webkit,'WebKit']])for(const [w,h] of [[320,568],[390,844]])await run(engine,name,w,h)})().catch(e=>{console.error(e);process.exitCode=1});
