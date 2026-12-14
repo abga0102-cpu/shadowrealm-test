@@ -1,3 +1,8 @@
+## GO277 — 14 décembre 2026
+Décision du propriétaire : poursuivre Shadowreach sur Codex; clôturer ici les tâches de livraison et de continuité possibles. ChatGPT conserve Djordan World. Pas de nouvelle refonte runtime concurrente sur Shadowreach. Ne pas interpréter la passation comme autorisation de fusion, reset, changement de compte, protection, économie ou dépenses. Les décisions de design GO276 restent valides : fantasy originale, gameplay Forge Master, illustrations détaillées conservées tant que remplaçants non validés.
+
+---
+
 ## GO276 — 14 décembre 2026
 
 GO276 : utilisateur ne voit pas différence sur GO271, priorité livraison visuelle. Nouveau thème Emberwood visible sur forge/HUD/skills/nav, conserver illustrations originales détaillées; retirer décor ruines imposé. Ne pas présenter comme nouveaux sprites. Snapshot isolé pour test HTTP en parallèle de recette, aucune promotion avant validation complète. Préserver profil, origine et les sept autres règles. Pas de changement gameplay, économie, protection ou coût volontaire.
