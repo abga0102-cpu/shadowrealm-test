@@ -1,3 +1,9 @@
+## GO268 — 14 décembre 2026
+
+GO268 : lot UX élargi, clarification des coûts et des échanges sans changement de règles; conserver choix GO267. Déploiement mobile uniquement après validation.
+
+---
+
 ## GO267 — 14 décembre 2026
 
 GO267 : choix ergonomique de conserver options Forge ouvertes lors des rafraîchissements et respecter fermeture utilisateur, sans changement de gameplay. Candidat isolé, pas de promotion ni changement de compte. Djordan : fermeture explicite du défi quotidien et focus restitué.
