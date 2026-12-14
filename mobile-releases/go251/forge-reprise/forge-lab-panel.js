@@ -46,7 +46,8 @@ function forgeHTML(){
  const ore=fmt(S.minerai);
  const label='Forge niv. '+S.forge.level+state;
  const summary='<summary><strong>'+label+'</strong><span>⌄</span></summary>';
- const settings='<details class="settings239"'+(upgrading>Date.now()&&speedOpen()?' open':'')+'>'+summary+
+ const settingsOpen=srForgeSettingsOpen267||(upgrading>Date.now()&&speedOpen());
+ const settings='<details class="settings239"'+(settingsOpen?' open':'')+'>'+summary+
   '<div class="tools239">'+upgradeHTML()+
   (upgrading>Date.now()&&speedOpen()?'<div class="srForgeInlineAccels511" role="region" aria-label="Runes de forge"><div class="srForgeSpeedList266">'+forgeAccelHTML()+'</div></div>':'')+
   '<div class="mastery239"></div>'+ascendCta('forge')+
@@ -59,11 +60,25 @@ function replaceForge(html){try{var t=document.createElement('template');t.inner
 /* V531: preserve the Forge's own scroll position across Home redraws.
    The panel is replaced on each render, otherwise a tap on accelerators
    can make its content jump back to the top. No gameplay/save changes. */
+var srForgeSettingsOpen267=false; // presentation only, never persisted in the player save
 var srForgeScroll531=0;
 var srForgeParentScroll532=0;
 function forgeParent532(){var el=document.getElementById('homeForge');return el&&el.closest('#screen.fixed>.pad.mt4');}
 function rememberForgeScroll531(){
- try{var el=document.getElementById('homeForge');if(el)srForgeScroll531=Math.max(0,el.scrollTop||0);var parent=forgeParent532();if(parent)srForgeParentScroll532=Math.max(0,parent.scrollTop||0);}catch(_){}
+ try{
+  var el=document.getElementById('homeForge');
+  if(el){
+   srForgeScroll531=Math.max(0,el.scrollTop||0);
+   var settings=el.querySelector('.settings239');
+   if(settings){
+    srForgeSettingsOpen267=!!settings.open;
+    // A deliberate collapse also closes the Rune subpanel; a render must not reopen it.
+    if(!srForgeSettingsOpen267&&speedOpen())setSpeedOpen(false);
+   }
+  }else srForgeSettingsOpen267=false;
+  var parent=forgeParent532();
+  if(parent)srForgeParentScroll532=Math.max(0,parent.scrollTop||0);
+ }catch(_){}
 }
 SCREENS.accueil=function(){
  rememberForgeScroll531();
