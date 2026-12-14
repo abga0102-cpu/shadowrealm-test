@@ -859,9 +859,9 @@ function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth,clock,attackP){
   const species=petSpecies(p).id,src=petArt(p);
   if(!src)return "";
   const flying=species==="oiseau"||species==="dragonnet";
-  const size=unit*(flying?.56:.54),quiet=!!forgeCompanionReducedMotion261?.matches;
+  const size=unit*(flying?.68:.62),quiet=!!forgeCompanionReducedMotion261?.matches;
   const motion=quiet?0:Math.sin(clock*.009),leap=quiet?0:Math.sin(attackP*Math.PI);
-  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.78+unit*.19*leap));
+  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.93+unit*.15*leap));
   const top=Math.max(4,groundY-size-(flying?unit*.43+motion*unit*.045:0)-leap*unit*(flying?.12:.17));
   const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(size-5)+'px"></div>';
   return '<div class="unit" aria-hidden="true" data-fighter-go141="companion" data-companion-species="'+esc(species)+

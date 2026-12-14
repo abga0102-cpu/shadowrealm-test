@@ -24,8 +24,14 @@ function actionsHTML(){
  if(forgeAnimActive())return forgeStrike238(forgeAnim);
  if(forgePendingGO209().length)return '<div class="srForgeActions266">'+btn("Décider · "+forgePendingGO209().length+" pièce(s)",{cls:"green",act:"forgeReviewGO209",style:"min-height:44px"})+'</div>';
  const active=S.forge.autoForge, batch=Math.max(1,Number(S.forge.autoBatch||1));
- const label=active?'Auto · Actif ×'+batch+' ⌄':'Auto · Forge et filtre ⌄';
- return '<div class="srForgeActions266">'+btn(label,{cls:active?'green':'blue',act:'forgeFilter',style:'flex:1;min-width:0'})+'</div>';
+ const label=active?'Auto ×'+batch:'Auto';
+ const manual='<button type="button" class="strike279" data-act="forgeFromAuto254" data-arg="1" aria-label="Forger une pièce">'+
+  '<svg viewBox="0 0 64 48" width="48" height="38" aria-hidden="true">'+
+  '<path fill="#fa9332" stroke="#572e21" stroke-width="2" d="M5 42L7 29 15 34 22 21 41 35 50 26 55 42Z"/>'+
+  '<path fill="#465878" stroke="#15213a" stroke-width="3" stroke-linejoin="round" d="M3 9H19V5H58V18H48Q35 27 51 33L53 39H13L15 33Q31 27 20 19Q8 19 3 9Z"/>'+
+  '<path fill="#a2cde1" d="M6 10H20V7H56V12H22L17 16Z"/><path fill="#829abd" d="M17 33H48L50 36H16Z"/>'+
+  '<path fill="#ffd367" d="M34 14L39 20 34 27 29 20Z"/></svg><strong>Forger</strong></button>';
+ return '<div class="srForgeActions266">'+manual+btn(label,{cls:active?'green':'blue',act:'forgeFilter',style:'flex:1;min-width:0'})+'</div>';
 }
 // Forge mastery is shared. Each card shows the actual stat of the worn item.
 function wornGrid239(){
