@@ -600,14 +600,25 @@ const FRAME_CACHE = {};
    fall back to the idle sprite for any frame that is not decoded yet, so a slow
    network degrades to "no attack pose" instead of "no character". */
 const IMG_CACHE = {};
+// GO275: "complete" only means the download ended, not that the image is
+// decoded. Keep the existing pose until a replacement is ready to paint.
+const IMG_DECODED_GO275 = new WeakSet();
 function preloadImg(url) {
   if (!url) return null;
-  if (!IMG_CACHE[url]) { const im = new Image(); im.src = url; IMG_CACHE[url] = im; }
+  if (!IMG_CACHE[url]) {
+    const im = new Image();
+    IMG_CACHE[url] = im;
+    im.src = url;
+    if (typeof im.decode === "function") {
+      im.decode().then(() => { if (im.complete && im.naturalWidth > 0) IMG_DECODED_GO275.add(im); }, () => {});
+    }
+  }
   return IMG_CACHE[url];
 }
 function imgReady(url) {
   const im = IMG_CACHE[url];
-  return !!(im && im.complete && im.naturalWidth > 0);
+  return !!(im && im.complete && im.naturalWidth > 0 &&
+    (typeof im.decode !== "function" || IMG_DECODED_GO275.has(im)));
 }
 function preloadFrames(key) {
   if (!key) return;

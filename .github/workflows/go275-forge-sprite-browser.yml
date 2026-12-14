@@ -1,0 +1,32 @@
+name: GO275 Forge sprite browser
+on:
+  push:
+    branches: [preview/forge-go275-sprite-stability]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm baseline and only intended runtime changes
+        run: |
+          git merge-base --is-ancestor "02b89812b63ea5f34fbd8ea39a31699951011ab4" HEAD
+          test "$(git diff --name-only 02b89812b63ea5f34fbd8ea39a31699951011ab4 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-lab-game-3.js' 'mobile-releases/go251/forge-reprise/forge-lab.html' 'mobile-releases/go251/forge-reprise/forge-visuals-go238.css' | sort)"
+          git diff --check 02b89812b63ea5f34fbd8ea39a31699951011ab4 HEAD -- mobile-releases/go251/forge-reprise
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js tests/forge-reprise-tutorial-go271.test.js tests/forge-reprise-sprite-decode-go275.test.js
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test actual isolated Forge app on mobile browser engines
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory mobile-releases/go251 > /tmp/go269-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/forge-reprise/forge-lab.html >/dev/null && break; sleep 1; done
+          node tests/forge-reprise-go275.browser.cjs

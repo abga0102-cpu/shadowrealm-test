@@ -229,7 +229,10 @@ body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .floorTxt{
 body.srFantasyArt273 #app:has(#homeForge.dock239) #arena .fPill:not(.elite):not(.boss){
  background:#163747e8!important;border-color:#96c5be!important;color:#f2f9ec!important
 }
-body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit:not([data-fighter-go141="companion"]){
+/* GO275: apply material grade to the sprite, not the fighter container.
+   Preserve inline enemy rarity glows, vanish and hit effects. */
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141="hero"] .heroSkin238>img,
+body.srFantasyArt273 #app:has(#homeForge.dock239) #aLayer .unit[data-fighter-go141^="enemy-"]>img{
  filter:saturate(1.15) brightness(1.06) drop-shadow(0 3px 2px #13263770)!important
 }
 body.srFantasyArt273 #app #screen #homeForge.dock239{
