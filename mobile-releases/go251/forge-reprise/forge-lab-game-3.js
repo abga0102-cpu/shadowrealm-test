@@ -1714,7 +1714,7 @@ function renderHUD() {
           '<span class="plus" data-act="go" data-arg="accueil">' + ic("plus", 10) + "</span></div>" +
         '<div class="hudBtn' + (harvestNotify(S) ? " ready" : "") + '" role="button" aria-label="Récolte automatique" data-act="harvest" title="Récolte automatique">' +
           ic("moon", 14) + (harvestNotify(S) ? '<span class="dot"></span>' : "") + "</div>" +
-        '<div class="hudBtn" role="button" aria-label="Chat Monde et Clan" data-act="go" data-arg="chat" title="Chat Monde &amp; Clan">' + ic("chat", 14) + "</div>" +
+        '<div class="hudBtn" role="button" aria-label="Chat Monde" data-act="go" data-arg="chat" title="Chat Monde">' + ic("chat", 14) + "</div>" +
         '<div class="menuBtn" data-act="go" data-arg="parametres">' + ic("menu", 15) + "</div>" +
       "</div>" +
     "</div>";

@@ -54,6 +54,116 @@ function wornGrid239(){
    slotIcon(slot,32,item)+'<span>'+esc2(value)+'</span></button>';
  }).join('')+'</div>';
 }
+// Session-only world chat. Transport is loaded only after explicit consent.
+// world-transport284.js bundles joinRoom from trystero 0.25.4 (esbuild 0.25.12, ESM).
+const world284=(()=>{
+ const log=[],peers=new Set(),muted=new Set(),recent=new Map();
+ let room=null,action=null,busy=false,pending=false,unread=0,last=0,epoch=0;
+ const dialog=document.createElement('dialog');
+ dialog.id='world284';
+ dialog.setAttribute('aria-label','Chat Monde');
+ dialog.innerHTML='<header><strong>Monde</strong><small role="status"></small><button aria-label="Fermer">×</button></header>'+
+ '<section role="log"></section><p></p><button class="join284">Rejoindre le salon</button>'+
+ '<form><input aria-label="Message" maxlength="160" placeholder="Ton message…" autocomplete="off" enterkeyhint="send"><button>Envoyer</button></form>';
+ document.body.append(dialog);
+ const find=q=>dialog.querySelector(q),feed=find('section'),join=find('.join284'),input=find('input');
+ const unlocked=()=>Number(S.level)>=RULES.CHAT_UNLOCK_LEVEL;
+ const clean=(v,n)=>typeof v==='string'?v.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
+ function lines(){
+   return log.slice(-2).map(m=>'<span><b>'+esc2(m.name)+'</b> '+esc2(m.text)+'</span>').join('')||
+    '<span><b>Monde</b> '+(!unlocked()?'Disponible au niveau '+RULES.CHAT_UNLOCK_LEVEL:room?(peers.size?'Écrire un message':'En attente de joueurs…'):'Ouvrir le chat')+'</span>';
+ }
+ function preview(){
+   return '<button type="button" class="worldPeek284" aria-label="Ouvrir le chat Monde">'+ic('chat',22)+'<span>'+lines()+'</span><i>'+(unread||'›')+'</i></button>';
+ }
+ function status(){
+   const bar=document.querySelector('.worldPeek284');
+   if(bar){bar.querySelector(':scope>span').innerHTML=lines();bar.querySelector(':scope>i:last-child').textContent=unread||'›'}
+   find('small').textContent=busy?'Connexion…':room?peers.size+' autre'+(peers.size===1?' joueur':'s joueurs'):'Hors ligne';
+   join.textContent=room?'Quitter le salon':'Rejoindre le salon';
+   join.disabled=busy||!unlocked();
+   find('form').hidden=!room;
+   find('form button').disabled=pending||!peers.size||!clean(input.value,160);
+ }
+ function paint(){
+   const bottom=feed.scrollHeight-feed.clientHeight-feed.scrollTop<35;
+   feed.replaceChildren();
+   for(const m of log){
+     const row=document.createElement('div'),name=document.createElement('b');
+     name.textContent=m.name;
+     row.append(name,document.createTextNode(' '+m.text));
+     if(m.peer){
+       const hide=document.createElement('button');
+       hide.textContent='Masquer';hide.setAttribute('aria-label','Masquer '+m.name);
+       hide.onclick=()=>{muted.add(m.peer);for(let i=log.length-1;i>=0;i--)if(log[i].peer===m.peer)log.splice(i,1);paint()};
+       row.append(hide);
+     }
+     feed.append(row);
+   }
+   if(bottom)feed.scrollTop=feed.scrollHeight;
+   status();
+ }
+ function add(m){
+   log.push(m);if(log.length>60)log.shift();
+   if(!dialog.open&&m.peer)unread=Math.min(99,unread+1);
+   paint();
+ }
+ const info=text=>{find('p').textContent=text};
+ const consent='Salon public en direct. Connexion directe entre joueurs, adresse IP potentiellement visible. Pseudos non vérifiés. Messages de cette session uniquement.';
+ function leave(){
+   ++epoch;const old=room;room=action=null;busy=pending=false;
+   peers.clear();recent.clear();muted.clear();log.length=unread=0;input.value='';
+   if(old)Promise.resolve(old.leave()).catch(()=>{});
+   info(consent);paint();
+ }
+ join.onclick=async()=>{
+   if(room)return leave();
+   if(!unlocked()||busy)return;
+   const token=++epoch;
+   busy=true;status();
+   try{
+     const mod=await import('./world-transport284.js?v=284');
+     if(token!==epoch)return;
+     room=mod.joinRoom({appId:'shadowreach-world-284'},'monde');
+     action=room.makeAction('chat284');
+     room.onPeerJoin=id=>{if(token===epoch){peers.add(id);info('Salon public · Ne partage aucune donnée personnelle.');status()}};
+     room.onPeerLeave=id=>{if(token===epoch){peers.delete(id);recent.delete(id);status()}};
+     action.onMessage=(m,{peerId})=>{
+       if(token!==epoch||!peers.has(peerId)||muted.has(peerId)||Date.now()-(recent.get(peerId)||0)<900)return;
+       const name=clean(m?.name,24),text=clean(m?.text,160);
+       if(!name||!text)return;
+       recent.set(peerId,Date.now());add({name,text,peer:peerId});
+     };
+     busy=false;info('Recherche de joueurs en ligne…');status();
+   }catch{leave();info('Connexion indisponible. Réessaie plus tard. '+consent)}
+ };
+ input.oninput=status;
+ find('form').onsubmit=async e=>{
+   e.preventDefault();
+   const text=clean(input.value,160),name=clean(S.playerName,24)||'Héros',token=epoch;
+   if(!text||!action||!peers.size||pending)return;
+   if(Date.now()-last<1000)return info('Patiente une seconde avant de renvoyer.');
+   last=Date.now();pending=true;status();
+   try{
+     await action.send({name,text});
+     if(token!==epoch)return;
+     add({name:'Moi',text});input.value='';feed.scrollTop=feed.scrollHeight;
+     info('Salon public · Messages de cette session.');
+   }catch{if(token===epoch)info('Envoi impossible. Réessaie.')}
+   finally{if(token===epoch){pending=false;status()}}
+ };
+ find('header button').onclick=()=>dialog.close();
+ window.addEventListener('pagehide',leave);
+ window.addEventListener('click',e=>{
+   if(!e.target.closest?.('.worldPeek284,[data-act="go"][data-arg="chat"]'))return;
+   e.preventDefault();e.stopImmediatePropagation();
+   unread=0;
+   if(!room)info(unlocked()?consent:'Chat disponible au niveau '+RULES.CHAT_UNLOCK_LEVEL);
+   status();dialog.showModal();feed.scrollTop=feed.scrollHeight;
+ },true);
+ return {preview};
+})();
+
 function forgeHTML(){
  const upgrading=Number(S.forge.upgradeEnd||0);
  const state=upgrading?(upgrading>Date.now()?' · En cours':' · Prêt'):'';
@@ -68,7 +178,7 @@ function forgeHTML(){
   '<div class="links239"><button data-act="go" data-arg="equipement">Détails du héros</button><button data-act="rarityInfo">Raretés</button><a class="srArmoryGalleryLink" href="armurerie.html" target="_blank" rel="noopener">Armurerie ↗</a></div></div></details>';
  return '<div class="card frame homeForge srForgePanel266 dock239" id="homeForge">'+
   '<div class="dockHead239">'+settings+'<span class="srForgeMineral266" aria-label="Minerai">'+ic('minerai',14)+'<b>'+ore+'</b></span>'+'</div>'+
-  (forgeAnimActive()?'':wornGrid239())+actionsHTML()+'</div>';
+  (forgeAnimActive()?'':wornGrid239())+actionsHTML()+world284.preview()+'</div>';
 }
 function replaceForge(html){try{var t=document.createElement('template');t.innerHTML=String(html||'');var old=t.content.querySelector('#homeForge');if(!old)return html;var holder=document.createElement('template');holder.innerHTML=forgeHTML();var neu=holder.content.firstElementChild;if(!neu)return html;old.replaceWith(neu);return t.innerHTML;}catch(e){console.warn('Forge renderer V266 fallback',e);return html;}}
 /* V531: preserve the Forge's own scroll position across Home redraws.

@@ -370,3 +370,31 @@ body.srFantasyArt273 #app #screen #homeForge.dock239:has(.strike279):not(:has(de
 body.srFantasyArt273 #app.srHomeFullArena:has(.dock239){
  --srForgeH:calc(24px + 2 * clamp(44px,6.3dvh,56px) + clamp(68px,11dvh,98px))!important
 }
+/* GO284 • World preview stays outside the combat repaint loop. */
+body.srFantasyArt273 #app.srHomeFullArena:has(.dock239 .worldPeek284){
+ --srForgeH:calc(71px + 2 * clamp(44px,6.3dvh,56px) + clamp(68px,11dvh,98px))!important
+}
+.worldPeek284{display:flex;align-items:center;gap:9px;grid-column:1/-1;background:#21374a;color:#fff;border:1px solid #122638;border-radius:9px;padding:3px 10px;text-align:left;width:100%;height:44px;min-width:0;font:600 12px/17px system-ui}
+.worldPeek284>span{min-width:0;flex:1}
+.worldPeek284>span>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.worldPeek284 b,#world284 b{color:#ffda8b;margin-right:4px}
+.worldPeek284>i:last-child{font:bold 17px system-ui;color:#89edec}
+#homeForge:has(details[open]) .worldPeek284{display:none}
+#world284{box-sizing:border-box;margin:auto auto max(8px,env(safe-area-inset-bottom));width:min(96vw,460px);height:min(68dvh,530px);background:#14273b;color:#fff;border:2px solid #bf925c;border-radius:18px;padding:12px;font:14px/1.45 system-ui}
+#world284[open]{display:flex;flex-direction:column;gap:8px}
+#world284::backdrop{background:#07152791}
+#world284 header,#world284 form:not([hidden]){display:flex;align-items:center;gap:8px}
+#world284 header strong{font-size:19px;color:#ffdc91}
+#world284 small{flex:1}
+#world284 section{flex:1;overflow:auto;overscroll-behavior:contain;background:#0a1a2a;border-radius:10px;padding:8px;overflow-wrap:anywhere}
+#world284 section:empty:before{content:"Les nouveaux messages apparaîtront ici.";color:#a7becf}
+#world284 section div{padding:5px;border-bottom:1px solid #ffffff1a}
+#world284 p{font-size:12px;color:#c5dbea;margin:0}
+#world284 button,#world284 input{min-height:44px;min-width:44px;border:0;border-radius:10px;padding:6px 10px;background:#316da3;color:white;font:700 14px system-ui}
+#world284 form button,#world284 .join284:has(+form[hidden]){background:#ffcf74;color:#312434}
+#world284 button:disabled{opacity:.55}
+#world284 section button{background:transparent;color:#9ad5ec;font-size:12px;margin-left:4px;min-height:34px}
+#world284 input{flex:1;min-width:0;background:#fff;color:#152842;font:16px system-ui}
+@media(max-height:700px){
+ body:has(.worldPeek284) #srAchArenaLauncher138{top:min(43%,calc(100dvh - 388px - env(safe-area-inset-bottom)))!important}
+}

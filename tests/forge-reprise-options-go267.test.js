@@ -6,7 +6,7 @@ const source=fs.readFileSync(path.join(__dirname,'../mobile-releases/go251/forge
 test('GO267 Forge settings preserve the live disclosure across Home redraws',()=>{
  const extract=name=>{const m=source.match(new RegExp('function '+name+'\\([^\\n]*\\)\\s*\\{[^]*?\\n\\}'));assert.ok(m,name);return m[0]};
  const harness=new Function('document','S','speedOpen','setSpeedOpen','fmt','ic','upgradeHTML','forgeAccelHTML','ascendCta','forgeAnimActive','wornGrid239','actionsHTML',
-  'var srForgeSettingsOpen267=false,srForgeScroll531=0,srForgeParentScroll532=0;'+
+  'var world284={preview:()=>String()},srForgeSettingsOpen267=false,srForgeScroll531=0,srForgeParentScroll532=0;'+
   extract('forgeHTML')+'\n'+extract('rememberForgeScroll531')+'\nfunction forgeParent532(){return null}\nreturn {remember:rememberForgeScroll531,html:forgeHTML};');
  let node=null,speed=false;
  const S={forge:{level:36,upgradeEnd:0},minerai:100};
