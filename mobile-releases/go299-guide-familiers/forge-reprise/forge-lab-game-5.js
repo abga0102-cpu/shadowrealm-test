@@ -1597,15 +1597,13 @@ function forgeComparisonGO232(state,item){
  const before=computePower(state),after=computePower(trial),field=ShadowreachForgePrimaryGO230.field(item.slot);
  return {current,before,after,delta:Math.round(after-before),primaryLabel:field==="damage"?"ATQ":"PV",primaryDelta:Number(item[field]||0)-Number(current&&current[field]||0)};
 }
-function forgeCompareQuick290(it,label,model,isNew){
- if(!it)return '<section class="compareRow290 compareEmpty290" style="--metal:#6688a0"><div><small>'+label+'</small><strong>Emplacement vide</strong></div></section>';
+function forgeDropSummary303(it,model){
  const rare=RARITY[it.rarity]||RARITY[String(it.rarity).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"_")]||{c:"#9FB0C8",label:String(it.rarity)};
- const delta=model.primaryDelta,attack=model.primaryLabel==="ATQ",value=Number(it[attack?"damage":"hp"])||0;
- const tone=delta>0?'plus':delta<0?'minus':'equal';
- const signal=isNew&&model.current?'<span class="compareDelta290 '+tone+'" role="img" aria-label="'+
-  (delta>0?'En hausse':delta<0?'En baisse':'Identique')+'">'+(delta>0?'▲':delta<0?'▼':'=')+'</span>':'';
- return '<section class="compareRow290" style="--metal:'+rare.c+'"><div class="compareArt290" aria-hidden="true">'+slotIcon(it.slot,42,it,true)+'</div><div><small>'+label+' · '+esc(rare.label)+'</small><strong>'+esc(equipmentDisplayName(it))+
-  '</strong><b>'+fmtEquipStat(value)+(attack?' ATQ':' PV')+'</b>'+signal+'</div></section>';
+ const delta=model.delta,tone=delta>0?'plus':delta<0?'minus':'';
+ const change=delta?(delta>0?'+':'−')+fmt(Math.abs(delta))+' puissance':'Puissance inchangée';
+ return '<summary class="drop303" style="--metal:'+rare.c+'"><span class="compareArt290" aria-hidden="true">'+slotIcon(it.slot,44,it,true)+'</span>'+
+   '<span class="dropInfo303"><small>'+esc(rare.label)+(model.current?'':' · Case vide')+'</small><strong>'+esc(equipmentDisplayName(it))+'</strong>'+
+   '<b class="'+tone+'">'+change+'</b></span><span class="more303">Détails</span></summary>';
 }
 function showForgeResult(res){
  const sold=(Array.isArray(res)?res:[]).filter(r=>r.recycled).reduce((sum,r)=>sum+(Number(r.gold)||0),0);
@@ -1615,14 +1613,12 @@ function showForgeResult(res){
  const color=delta>0?"var(--greenLit)":delta<0?"var(--redLit)":"var(--textMute)";
  const buttons=btn(cur?"ÉCHANGER":"ÉQUIPER",{cls:"green",primary:true,act:"forgeEquipGO209",arg:it.id,arg2:seq})+btn("VENDRE · "+fmt(ShadowreachForgeFlow.salePrice(it))+" Or",{cls:"red",act:"forgeSellGO209",arg:it.id,arg2:seq});
  const why=cur?'Échanger équipe la nouvelle pièce et remet l’ancienne à comparer.':'Équiper garde cette pièce.';
- const plus=delta>0?"+":delta<0?"−":"";
- const total=delta?'<span class="compareTotal290 '+(delta>0?'plus':'minus')+'">'+plus+fmt(Math.abs(delta))+' puissance</span>':'';
- openModal('<div class="srForgeChoiceGO209 compareSimple290"><div class="compareBody242"><div class="compareRows290">'+
-  forgeCompareQuick290(cur,'Équipé',comparison,false)+forgeCompareQuick290(it,'Nouveau',comparison,true)+'</div>'+
-  '<div class="compareMeta290"><details class="compareDetails290"><summary>Détails'+(pending.length>1?' · '+pending.length+' pièces':'')+'</summary>'+
+ const title=pending.length>1?'Butin · '+pending.length+' à examiner':'Butin de forge';
+ openModal('<div class="srForgeChoiceGO209 compareSimple290"><div class="compareBody242"><details class="compareDetails290">'+
+  forgeDropSummary303(it,comparison)+
   '<p style="color:'+color+'">Puissance : '+fmt(comparison.before)+' → '+fmt(comparison.after)+'</p><div class="srForgeChoiceGridGO209 compare239">'+
-  forgeCompareCardGO209(cur,'Équipé')+forgeCompareCardGO209(it,'Nouveau')+'</div><p>'+why+'</p></details>'+total+'</div></div>'+
-  '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>','Équipement');
+  forgeCompareCardGO209(cur,'Équipé')+forgeCompareCardGO209(it,'Nouveau')+'</div><p>'+why+'</p></details></div>'+
+  '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>',title);
  if(typeof window.__srPositionForgeChoiceGO242==="function")window.__srPositionForgeChoiceGO242();
 }
 function forgeDecisionGO209(id,action,seq){const r=forgeResolveGO209(id,action,seq);if(!r.ok){toast(saveLoadGuardV430.blocked?"Sauvegarde non vérifiée : forge bloquée.":"Décision déjà traitée ou invalide.",false);return;}closeModal();toast((action==="equip"?(r.swappedId?"Échange effectué":"Équipé"):"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);render();if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();}

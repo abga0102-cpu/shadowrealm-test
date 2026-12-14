@@ -538,3 +538,19 @@ body.srFantasyArt273 #app.srHomeFullArena:has(.dock239){
 .wave302{width:102px;height:26px;margin:-13px -51px;border-radius:50%;border:3px solid #fffbd5;box-shadow:0 0 0 2px #0072bd,0 0 10px 4px #48f8ff,inset 0 0 8px #15baff}
 .chip302{width:11px;height:19px;margin:-9px -5px;clip-path:polygon(50% 0,100% 49%,46% 100%,0 46%);background:conic-gradient(#fff 0 22%,#22dfff 22% 52%,#134fbd 52% 76%,#80ffff 76%)}
 .star302{width:74px;height:74px;margin:-37px;clip-path:polygon(50% 0,57% 40%,95% 22%,63% 50%,100% 61%,57% 59%,50% 100%,43% 60%,0 78%,35% 50%,0 35%,43% 41%);background:radial-gradient(white 24%,#fff16e 54%,#ff8914)}
+
+/* Forge result. The complete comparison scrolls above the two fixed actions. */
+.compareDetails290 summary.drop303{
+ display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;
+ background:#11243c;border-radius:9px;border-left:3px solid var(--metal);padding:8px;color:#fff
+}
+.compareDetails290 summary.drop303::before,.drop303::-webkit-details-marker{display:none}
+.drop303 .compareArt290{width:44px;height:44px}
+.dropInfo303{display:grid;gap:3px;line-height:1.15;overflow-wrap:anywhere}
+.dropInfo303 small{font-size:11px;color:var(--metal);font-weight:700}
+.dropInfo303 strong{font-size:15px}
+.dropInfo303 b{font-size:13px}
+.more303{color:#ffda8c;font-weight:700}
+.more303::after{content:" ▾"}
+[open]>.drop303 .more303::after{content:" ▴"}
+.compareSimple290 .decisions241>.btn{font-size:13px!important;padding-inline:4px!important}
