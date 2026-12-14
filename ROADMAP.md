@@ -1,3 +1,9 @@
+## GO275 — 14 décembre 2026
+
+GO276 : lire résultat CI 49200019389; corriger cause si échec, pas d'affaiblissement test. Si vert, comparer visuels réels, publier snapshot exact du candidat validé sur hébergement Pages existant, vérifier octets/MIME et ne modifier que la règle /forge-reprise/ en gardant retour GO271, si sécurité/livraison prouvées. Priorité au résultat accessible, pas d'autres candidats inutiles. Réserver les nouvelles illustrations de qualité à une vraie passe artistique, préserver sprites et poses actuels; Djordan build exact 5a55481 et recette complète dès capacité gratuite.
+
+---
+
 ## GO274 — 14 décembre 2026
 
 GO275 : vérifier disponibilité gratuite de preview exacte GO274, comparer les décors sur mobile 320/390 px avec les sprites réels, mesurer rendu et lisibilité. Créer prototypes héros et adversaires originaux en préservant canevas, poses, ancrages, superpositions équipement et collisions; garder version originale jusqu'à validation. Ne pas accumuler de builds non livrés ni toucher au compte. Préserver GO271 stable, recueillir confirmation utilisateur sur profil réel. Djordan : recette exacte mobile préparée, vérifier quota avant build.

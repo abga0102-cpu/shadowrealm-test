@@ -1,3 +1,9 @@
+## GO275 — 14 décembre 2026
+
+GO275 : test initial 12 poses attendu vs 14 réel corrigé avec dimensions PNG vérifiées; WebKit a révélé ancien filtre premium sur conteneur écrasant effet ennemi, corrigé dans owner. CI 49200019389/job 151355154476 : in_progress/sans conclusion, contrôle arbre et tests Node verts à la dernière consultation. Les prototypes SVG sont concepts non définitifs; les JPEG détaillés redevenus défaut. HTTP final authentifié et profil exact téléphone non vérifiés; utilisateur répond oui on continue. Route GO271 conservée. Pas de publication candidat GO275.
+
+---
+
 ## GO274 — 14 décembre 2026
 
 GO273 correction scope DOM validée; GO274 six SVG décodent sur Chromium/WebKit et non-régression sauvegarde passe en environnement isolé. Validation esthétique humaine/captures et performance comparative non effectuées; sprites et poses non renouvelés. Vercel aucun déploiement au SHA GO274, limite gratuite GO273; ne pas déployer via contournement. Version et profil téléphone réel non confirmés, alias GO271 conservé.

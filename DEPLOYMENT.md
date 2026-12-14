@@ -1,3 +1,9 @@
+## GO275 — 14 décembre 2026
+
+GO275 : aucune modification de l'alias ou règles. Route mobile 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e active, GO271 Pages 8c32722 toujours base stable. Candidat 2dde0611114fca3550d00637fceb5752e17c0871, CI 49200019389/job 151355154476 : in_progress/sans conclusion, contrôle arbre et tests Node verts à la dernière consultation. Ne pas publier avant recette complète. Réutiliser méthode snapshot exact Pages + vérification octets/MIME + modification de la seule règle /forge-reprise/ après preuve, sans nouveau build Vercel manuel, ni changement d'adresse/stockage. Ne pas forcer MAJ sans contrôle réel.
+
+---
+
 ## Réparation accès mobile — 14 décembre 2026
 
 Réparation incident mobile : Pages GO271 snapshot exact publié SHA 8c327222f552b3f0a895d4d50dd58806860c118b, run Pages 49198058172 SUCCESS, QA run 49198121490 job 151348935534 SUCCESS (21 HTTP 200 exacts). Règle ajoutée 62fb65eb-cc55-4412-866d-8502d9f1dff7, exclusivement hostname shadowreach-test-mobile-ccercle.vercel.app et GET/HEAD /forge-reprise/ fichiers; rewrite sans changement URL vers https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go271/forge-reprise/$1. Version active 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e, ancienne 2d4720e5-de63-435d-8b81-2fa08d9ca3d8 conservée pour retour arrière. Sept règles historiques et alias GO271 intacts, aucun staging. 494 fichiers couverts. HTTP final authentifié non obtenu : ne pas confondre route active avec succès iPhone. Ne pas réinstaller, effacer ou forcer MAJ. Vérifier ouverture normale et profil.
