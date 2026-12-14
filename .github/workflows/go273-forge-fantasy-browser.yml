@@ -1,0 +1,32 @@
+name: GO273 Forge fantasy browser
+on:
+  push:
+    branches: [preview/forge-go273-fantasy-art]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm baseline and only intended runtime changes
+        run: |
+          git merge-base --is-ancestor "56f1fd929db7a306bf6f4b52a90aead9cc4d8dc4" HEAD
+          test "$(git diff --name-only 56f1fd929db7a306bf6f4b52a90aead9cc4d8dc4 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-visuals-go238.css' 'mobile-releases/go251/forge-reprise/forge-lab.html' | sort)"
+          git diff --check 56f1fd929db7a306bf6f4b52a90aead9cc4d8dc4 HEAD -- mobile-releases/go251/forge-reprise
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js tests/forge-reprise-tutorial-go271.test.js
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test actual isolated Forge app on mobile browser engines
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory mobile-releases/go251 > /tmp/go269-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/forge-reprise/forge-lab.html >/dev/null && break; sleep 1; done
+          node tests/forge-reprise-go273.browser.cjs
