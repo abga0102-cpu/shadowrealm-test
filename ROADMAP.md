@@ -1,3 +1,9 @@
+## GO276 — 14 décembre 2026
+
+GO277 ou fin GO276 : lire CI 49201811025 et probe 49202076605, vérifier Pages 49202072038. Si échec, corriger cause, snapshot immuable séparé si runtime change. Si tous verts, modifier seule destination de règle mobile existante, garder GO271 retour, aucune nouvelle adresse ni reset. Priorité utilisateur : changement perceptible livré, avis sur interface avant autres candidats. Djordan attendre levée limite Vercel et recette exacte.
+
+---
+
 ## GO275 — 14 décembre 2026
 
 GO276 : lire résultat CI 49200019389; corriger cause si échec, pas d'affaiblissement test. Si vert, comparer visuels réels, publier snapshot exact du candidat validé sur hébergement Pages existant, vérifier octets/MIME et ne modifier que la règle /forge-reprise/ en gardant retour GO271, si sécurité/livraison prouvées. Priorité au résultat accessible, pas d'autres candidats inutiles. Réserver les nouvelles illustrations de qualité à une vraie passe artistique, préserver sprites et poses actuels; Djordan build exact 5a55481 et recette complète dès capacité gratuite.

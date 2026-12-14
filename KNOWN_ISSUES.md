@@ -1,3 +1,9 @@
+## GO276 — 14 décembre 2026
+
+GO276 : premier test transition artificielle combat.bg a échoué, fond glace (le verrou ruines est enlevé), test corrigé vers vrai spawnCampaign sur six étages. CI 49201811025/job 151360883706 : in_progress/sans conclusion, arbre et Node verts à la dernière consultation. Pas de validation esthétique humaine ni nouveaux sprites. Snapshot candidat isolé, aucun changement route mobile. Contraste extrêmes gradient du résumé forge 3.33:1 et CTA actif 3.93:1, contraste derrière texte au centre non mesuré, à vérifier/ajuster avant refonte suivante. Ne pas annoncer livraison GO276 sans gates.
+
+---
+
 ## GO275 — 14 décembre 2026
 
 GO275 : test initial 12 poses attendu vs 14 réel corrigé avec dimensions PNG vérifiées; WebKit a révélé ancien filtre premium sur conteneur écrasant effet ennemi, corrigé dans owner. CI 49200019389/job 151355154476 : in_progress/sans conclusion, contrôle arbre et tests Node verts à la dernière consultation. Les prototypes SVG sont concepts non définitifs; les JPEG détaillés redevenus défaut. HTTP final authentifié et profil exact téléphone non vérifiés; utilisateur répond oui on continue. Route GO271 conservée. Pas de publication candidat GO275.

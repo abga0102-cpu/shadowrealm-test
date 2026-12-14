@@ -1,3 +1,9 @@
+## GO276 — 14 décembre 2026
+
+GO276 : GO275 CI SUCCESS. GO276 runtime f9394805dc36b40526c12d23cfcf78930323f1c8 identique à 500 blobs du snapshot Pages dc20eb6a9f75ef054bae79f0bb32b32f1af680ac (ancienne arborescence conservée). Branche test b1346df, CI 49201811025/job 151360883706 : in_progress/sans conclusion, arbre et Node verts à la dernière consultation. Pages run 49202072038 et probe HTTP run 49202076605 (SHA a1e4eeb) à contrôler. Destination isolée https://abga0102-cpu.github.io/shadowrealm-test/mobile-releases/go276/forge-reprise/forge-lab.html, jamais utiliser pour profil réel. Route mobile GO271 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e inchangée. Après les deux gates vertes, modifier exclusivement destination de règle 62fb65eb-cc55-4412-866d-8502d9f1dff7 vers go276; comparer 7 règles et conditions, promouvoir version, vérifier route et alias, conserver retour GO271. HTTP authentifié appareil non vérifié, ouverture normale sans force.
+
+---
+
 ## GO275 — 14 décembre 2026
 
 GO275 : aucune modification de l'alias ou règles. Route mobile 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e active, GO271 Pages 8c32722 toujours base stable. Candidat 2dde0611114fca3550d00637fceb5752e17c0871, CI 49200019389/job 151355154476 : in_progress/sans conclusion, contrôle arbre et tests Node verts à la dernière consultation. Ne pas publier avant recette complète. Réutiliser méthode snapshot exact Pages + vérification octets/MIME + modification de la seule règle /forge-reprise/ après preuve, sans nouveau build Vercel manuel, ni changement d'adresse/stockage. Ne pas forcer MAJ sans contrôle réel.

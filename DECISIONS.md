@@ -1,3 +1,9 @@
+## GO276 — 14 décembre 2026
+
+GO276 : utilisateur ne voit pas différence sur GO271, priorité livraison visuelle. Nouveau thème Emberwood visible sur forge/HUD/skills/nav, conserver illustrations originales détaillées; retirer décor ruines imposé. Ne pas présenter comme nouveaux sprites. Snapshot isolé pour test HTTP en parallèle de recette, aucune promotion avant validation complète. Préserver profil, origine et les sept autres règles. Pas de changement gameplay, économie, protection ou coût volontaire.
+
+---
+
 ## GO275 — 14 décembre 2026
 
 GO275 : conserver les illustrations peintes détaillées originales plutôt que remplacer par prototypes vectoriels de qualité inférieure; garder prototypes GO274 pour revue séparée. Améliorer rendu combat par décodage avant échange et appliquer filtres esthétiques aux images, pas au conteneur des ennemis; préserver dimensions, ancrages, équipement et effets rares. Ne pas annoncer nouveaux dessins créés. Ne publier que candidat exact vert sur origine mobile récupérée.
