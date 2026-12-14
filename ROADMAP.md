@@ -1,3 +1,9 @@
+## GO276 — livraison confirmée côté serveur
+
+GO276 livraison finale : CI 49201811025/job 151360883706 SUCCESS, 12/12 Node, quatre parcours réels Chromium/WebKit 320x568/390x844 tous PASS, six fonds de campagne effectivement affichés, thème Emberwood, 14 poses, restauration sauvegarde synthétique/forge/équipement/reload/secours. Pages 49202072038 SUCCESS et QA 49202076605/job 151361749367 SUCCESS : 27 fichiers HTTP 200/MIME et octets exacts. Snapshot 500 blobs dc20eb6a9f75ef054bae79f0bb32b32f1af680ac. Règle mobile 62fb65eb-cc55-4412-866d-8502d9f1dff7 modifiée seulement vers /mobile-releases/go276/forge-reprise/$1, nom/description actualisés; diff contrôlé (flag staged false dans diff, action ~ confirmée), version eaf07d90-279e-45fe-b25c-2ecc347a2d99 promue puis confirmée active sans staging, sept autres règles strictement identiques, conditions et alias permanent inchangés. Retour GO271 : version 4ef4b7e5-6af3-4c7b-b436-d5fdbe82952e. Aucun changement de stockage, adresse, progression, économie ou protection; pas de frais volontaire. HTTP final authentifié et appareil réel non vérifiés : ouvrir normalement application, ne pas forcer MAJ ni réinstaller. Contraste extrêmes gradient à revoir; illustrations personnages inchangées. Prochain : avis utilisateur sur rendu réellement servi et qualité visuelle, correction contraste, Djordan quota 402.
+
+---
+
 ## GO276 — 14 décembre 2026
 
 GO277 ou fin GO276 : lire CI 49201811025 et probe 49202076605, vérifier Pages 49202072038. Si échec, corriger cause, snapshot immuable séparé si runtime change. Si tous verts, modifier seule destination de règle mobile existante, garder GO271 retour, aucune nouvelle adresse ni reset. Priorité utilisateur : changement perceptible livré, avis sur interface avant autres candidats. Djordan attendre levée limite Vercel et recette exacte.
