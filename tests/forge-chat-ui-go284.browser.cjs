@@ -2,13 +2,13 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const url='http://127.0.0.1:8080/forge-reprise/forge-lab.html';
 const members=new Map();let imported=0,credentialFetches=0;
-const transport=`export function joinRoom(config,roomId,callbacks){window.observedRelay=config.turnConfig;window.fireConnectError=()=>callbacks.onJoinError({error:'test-only error'});const r={leave(){return window.bridge284('leave')},makeAction(){const action={send:(payload)=>window.bridge284('send',payload)};window.receive284=(name,payload)=>{if(name==='message')action.onMessage?.(payload.message,{peerId:payload.peer}); else if(name==='join')r.onPeerJoin?.(payload.peer); else if(name==='leave')r.onPeerLeave?.(payload.peer)};return action;}};window.bridge284('join');return r}`;
+const transport=`export function joinRoom(config,roomId,callbacks){window.observedRelay=config.rtcConfig?.iceServers;window.observedPolicy=config.rtcConfig?.iceTransportPolicy;window.observedRoom=config.appId;window.fireConnectError=()=>callbacks.onJoinError({error:'test-only error'});const r={leave(){return window.bridge284('leave')},makeAction(){const action={send:(payload)=>window.bridge284('send',payload)};window.receive284=(name,payload)=>{if(name==='message')action.onMessage?.(payload.message,{peerId:payload.peer}); else if(name==='join')r.onPeerJoin?.(payload.peer); else if(name==='leave')r.onPeerLeave?.(payload.peer)};return action;}};window.bridge284('join');return r}`;
 async function open(browser,name,width=390,height=844){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height},deviceScaleFactor:1});
   await context.route('**/world-transport284.js?*',route=>{imported++;return route.fulfill({contentType:'application/javascript',body:transport})});
   await context.route('**/test-turn-credentials',route=>{credentialFetches++;return route.fulfill({json:{iceServers:[{urls:'stun:ignored.invalid'},{urls:['turns:relay-fixture.invalid:443','https://ignored.invalid'],username:'ephemeral-fixture',credential:'ephemeral-fixture-secret'}]}})});
   const page=await context.newPage();page.setDefaultTimeout(45000);
-  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const meta=document.createElement('meta');meta.name='shadowreach-world-relay';meta.content='/test-turn-credentials';document.head.append(meta)}));
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const meta=document.querySelector('meta[name=shadowreach-world-relay]')||document.createElement('meta');meta.name='shadowreach-world-relay';meta.content='/test-turn-credentials';meta.dataset.required='true';if(!meta.isConnected)document.head.append(meta)}));
   async function tell(other,kind,payload){await other.evaluate(([k,p])=>window.receive284?.(k,p),[kind,payload]);}
   await page.exposeBinding('bridge284',async (_source,kind,message)=>{
     if(kind==='join'){for(const [id,other] of members){await tell(page,'join',{peer:id});await tell(other,'join',{peer:name})}members.set(name,page);}
@@ -60,6 +60,8 @@ async function open(browser,name,width=390,height=844){
   assert.equal(credentialFetches,0,'Opening the chat does not fetch relay credentials');
   await a.locator('#world284 .join284').click();
   await a.waitForFunction(()=>typeof window.receive284==='function');
+  assert.equal(await a.evaluate(()=>window.observedPolicy),'relay');
+  assert.equal(await a.evaluate(()=>window.observedRoom),'shadowreach-world-284-private-pilot');
   assert.deepEqual(await a.evaluate(()=>window.observedRelay),[{urls:['turns:relay-fixture.invalid:443'],username:'ephemeral-fixture',credential:'ephemeral-fixture-secret'}]);
   await a.evaluate(()=>window.fireConnectError());
   await a.getByRole('button',{name:'Réessayer la connexion'}).click();

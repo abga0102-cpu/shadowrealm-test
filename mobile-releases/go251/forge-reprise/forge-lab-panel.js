@@ -118,26 +118,35 @@ const world284=(()=>{
  function armWait(token){cancelWait();waitTimer=setTimeout(()=>{if(token===epoch)reportUnavailable(waiting)},12000)}
  async function roomConfig(){
    const config={appId:'shadowreach-world-284'};
-   const configured=document.querySelector('meta[name="shadowreach-world-relay"]')?.content?.trim();
-   if(!configured)return config;
+   const meta=document.querySelector('meta[name="shadowreach-world-relay"]');
+   const configured=meta?.content?.trim();
+   const required=meta?.dataset.required==='true';
+   if(required)config.appId='shadowreach-world-284-private-pilot';
+   if(!configured&&!required)return config;
+   let reason='relay_unavailable';
    try{
+     if(!configured)throw Error(reason);
      const endpoint=new URL(configured,location.href);
-     if(endpoint.origin!==location.origin||!['https:','http:'].includes(endpoint.protocol))return config;
+     if(endpoint.origin!==location.origin||!['https:','http:'].includes(endpoint.protocol))throw Error(reason);
      const ctl=new AbortController();relayRequest=ctl;
      const timer=setTimeout(()=>ctl.abort(),4000);
      try{
-       const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctl.signal});
-       if(!response.ok)return config;
+       const response=await fetch(endpoint,{method:required?'POST':'GET',cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctl.signal});
+       if(!response.ok){reason=response.status===503?'relay_not_configured':response.status===429?'relay_quota':reason;throw Error(reason)}
        const {iceServers}=await response.json();
-       if(!Array.isArray(iceServers))return config;
+       if(!Array.isArray(iceServers))throw Error(reason);
        const turnConfig=iceServers.slice(0,4).flatMap(server=>{
          if(typeof server?.username!=='string'||!server.username||typeof server.credential!=='string'||!server.credential)return [];
          const urls=[server.urls].flat().filter(url=>typeof url==='string'&&/^turns?:[^\s]+$/i.test(url)).slice(0,4);
          return urls.length?[{urls,username:server.username,credential:server.credential}]:[];
        });
+       if(required){
+         if(!turnConfig.length)throw Error(reason);
+         return {...config,rtcConfig:{iceServers:turnConfig,iceTransportPolicy:'relay'}};
+       }
        if(turnConfig.length)config.turnConfig=turnConfig;
      }finally{clearTimeout(timer);if(relayRequest===ctl)relayRequest=null}
-   }catch{/* Direct mode remains available when the optional relay cannot be reached. */}
+   }catch{if(required)throw Error(reason);}
    return config;
  }
  function leave(){
@@ -167,7 +176,7 @@ const world284=(()=>{
        recent.set(peerId,Date.now());add({name,text,peer:peerId});
      };
      busy=false;if(!peers.size){info('Recherche de joueurs en ligne…');armWait(token)}status();
-   }catch{if(token===epoch){leave();info('Connexion indisponible. Réessaie plus tard. '+consent)}}
+   }catch(error){if(token===epoch){leave();info(error?.message==='relay_not_configured'?'Le relais privé du chat n’est pas encore activé sur cet aperçu.':error?.message==='relay_quota'?'Le relais a atteint sa limite pour le moment. Réessaie plus tard.':'Connexion indisponible. Réessaie plus tard. '+consent)}}
  }
  join.onclick=()=>room?leave():connect();
  retry.onclick=()=>{leave();return connect()};
