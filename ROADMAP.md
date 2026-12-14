@@ -1,3 +1,9 @@
+## GO267 — 14 décembre 2026
+
+GO268 : vérifier HEADs/agents et état Vercel du candidat Djordan 6d20785 (si READY vérifier exact SHA, si absent ne pas inventer ni multiplier les builds). Recette réelle mobile de la porte Défi du jour (FR/EN, clavier, focus, fermeture, aucun effet sur les salles), et du panneau Forge GO267 (options ouvertes lors des ticks, fermeture volontaire, runes, scroll, 320/390px, compte synthétique). Exécuter nouveaux tests natifs et CI autorisée gratuite si disponible. Shadowreach: vérifier la version mobile actuelle et le chemin réel; ne publier sur origine habituelle qu'après recette et contrôle sauvegarde, ne pas promouvoir aperçu isolé ou réassigner alias à l'aveugle. Djordan: ne pas toucher Penaltys ni relancer ancien GO249. Poursuivre les corrections concrètes si tests possibles. Éviter les builds de docs et frais, sans changer intégrations sans accord.
+
+---
+
 ## GO266 — 14 décembre 2026
 
 GO267 : reprendre branches récentes vérifiées, ne pas refaire les 44 386/36 assertions. Priorité utile : recette mobile réelle du GO264 et de la preview Calcul, identifier accès de test autorisé (pas de contournement de protection ni frais), puis traiter défauts concrets; si environnement local disponible, tester les interactions de démarrage rapide et options en FR/EN, ainsi que l'ergonomie QG hors Penaltys. Shadowreach garder même chemin/stockage, vérifier version et progression réelle avant modification de sauvegarde ou livraison. Aucun redéploiement ancien, pas de merge PR #504 à l'aveugle. Ne pas promouvoir les builds automatiques de docs.

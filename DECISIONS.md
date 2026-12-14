@@ -1,3 +1,9 @@
+## GO267 — 14 décembre 2026
+
+GO267 : choix ergonomique de conserver options Forge ouvertes lors des rafraîchissements et respecter fermeture utilisateur, sans changement de gameplay. Candidat isolé, pas de promotion ni changement de compte. Djordan : fermeture explicite du défi quotidien et focus restitué.
+
+---
+
 ## GO266 — 14 décembre 2026
 
 GO266 : tests sur données synthétiques, aucune modification du profil réel. Maintenir GO264 sans publication aveugle. Ne pas promouvoir un build de docs.
