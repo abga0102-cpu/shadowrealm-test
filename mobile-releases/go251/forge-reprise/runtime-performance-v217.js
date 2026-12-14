@@ -1,6 +1,6 @@
 /* SHADOWREACH · Runtime performance consolidation V217
    - Restores the core combat simulation cadence to ~30 Hz instead of the V156 16 ms override.
-   - Caps the expensive DOM arena renderer to ~30 FPS on coarse-pointer/mobile devices.
+   - Caps the expensive DOM arena renderer to ~60 FPS on coarse-pointer/mobile devices.
    - Skips arena work entirely while its DOM is detached or the page is hidden.
    - Keeps V156/V157/V169 combat behavior, damage, cooldowns, rewards and saves unchanged.
    This is a runtime scheduling authority only. */
@@ -29,14 +29,12 @@ window.setInterval=function(fn,delay){
   return inheritedSetInterval.apply(window,[fn,delay].concat(args));
 };
 
-/* game-3 owns a perpetual requestAnimationFrame loop. Its drawArena rebuilds
-   #aLayer with innerHTML, then V169 walks and restyles those freshly-created DOM
-   nodes. On mobile that work does not need 60 executions/second. The simulation
-   remains independent; only visual DOM rebuilding is capped. */
+/* Keep display refresh independent of simulation. Carry the remaining
+   fraction forward so jitter at 60 Hz does not halve the draw rate. */
 if(typeof window.drawArena==='function'){
   var inheritedDrawArena=window.drawArena;
   var lastArenaDraw=-Infinity,lastArenaNode=null,lastVisualCombat=null;
-  var MOBILE_FRAME_MS=32; // ~31 FPS, enough for combat readability without 60 DOM rebuilds/s.
+  var MOBILE_FRAME_MS=1000/60;
   window.drawArena=function(){
     try{
       if(document.hidden||typeof arenaEl==='undefined'||!arenaEl||!arenaEl.isConnected){
@@ -46,7 +44,11 @@ if(typeof window.drawArena==='function'){
         var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
         var currentCombat=typeof combat!=='undefined'?combat:null;
         // Never delay the first paint after an arena or combat replacement.
-        if(lastArenaNode===arenaEl&&lastVisualCombat===currentCombat&&now-lastArenaDraw<MOBILE_FRAME_MS)return;
+        var elapsed=now-lastArenaDraw;
+        if(lastArenaNode===arenaEl&&lastVisualCombat===currentCombat&&elapsed<50){
+          if(elapsed<MOBILE_FRAME_MS-2)return;
+          now=lastArenaDraw+Math.floor((elapsed+2)/MOBILE_FRAME_MS)*MOBILE_FRAME_MS;
+        }
         lastArenaNode=arenaEl;lastVisualCombat=currentCombat;lastArenaDraw=now;
       }
     }catch(_){}
@@ -58,7 +60,7 @@ if(typeof window.drawArena==='function'){
 /* Expose read-only diagnostic state for future profiling without rendering UI. */
 window.__srRuntimePerf217={
   mobile:MOBILE,
-  visualFrameMs:MOBILE?32:0,
+  visualFrameMs:MOBILE?MOBILE_FRAME_MS:0,
   expectedSimulationMs:33,
   combatTickHooked:function(){return combatTickHooked;}
 };

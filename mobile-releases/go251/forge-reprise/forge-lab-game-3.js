@@ -873,11 +873,20 @@ function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth,clock,attackP){
    '" style="--pet-color:'+esc(petElement(p).c)+';--pet-pulse:'+leap+';pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
    '<img src="'+esc(src)+'" alt="" draggable="false" style="transform:rotate('+tilt+'deg)"></div>';
 }
+let lastPaint281=null,visualStep281=0;
+// Only interpolate the current simulation interval. Never write into combat.
+function visualTime281(left){
+  return left>0?Math.max(0,left-visualStep281):0;
+}
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
   arenaCombatRef=syncArenaCombatGO181(arenaCombatRef,c,P,HERO_START);
-  arenaT += 16;
+  const now281=performance.now();
+  const elapsed281=lastPaint281===null?16:Math.min(50,now281-lastPaint281);
+  lastPaint281=now281;
+  arenaT += elapsed281;
+  visualStep281=c?.status==="fight"?Math.min(.033,Math.max(0,(Date.now()-lastTick)/1000)):0;
   const t = arenaT;
   const w = arenaEl.clientWidth || 360;
   const scale = w / AW;
@@ -979,12 +988,12 @@ function drawArena() {
 
   // smoothing toward the simulation snapshot
   // V154: slightly tighter visual follow reduces the last bit of skating without exposing simulation steps.
-  P.hero += (c.heroX - P.hero) * 0.16;
+  P.hero += (c.heroX - P.hero) * (1-Math.pow(.84,elapsed281/16.667));
   const live = {};
   c.enemies.forEach((e) => {
     live[e.id] = 1;
     if (P.en[e.id] == null) P.en[e.id] = e.x;
-    P.en[e.id] += (e.x - P.en[e.id]) * 0.13;
+    P.en[e.id] += (e.x - P.en[e.id]) * (1-Math.pow(.87,elapsed281/16.667));
   });
   Object.keys(P.en).forEach((id) => { if (!live[id]) delete P.en[id]; });
 
@@ -1007,13 +1016,14 @@ function drawArena() {
   // projectiles
   c.projs.forEach((p) => {
     const pa = ASSETS["proj_" + (p.kind || "arrow")];
+    const projectedX=Number.isFinite(p.toX)?p.x+(p.toX-p.x)*.5*visualStep281/.033:p.x;
     const key=p.id==null?"":' data-projectile-go203="'+esc(String(p.id))+'"';
     html += pa
-      ? '<div class="proj"'+key+' style="left:' + (p.x * scale - 11) + "px;top:" + (groundY - 30 * vs) +
+      ? '<div class="proj"'+key+' style="left:' + (projectedX * scale - 11) + "px;top:" + (groundY - 30 * vs) +
         'px;width:22px;height:10px;background:none;box-shadow:none"><img src="' + pa +
         '" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px ' +
         p.color + ')"></div>'
-      : '<div class="proj"'+key+' style="left:' + (p.x * scale - 5) + "px;top:" + (groundY - 26 * vs) + "px;" +
+      : '<div class="proj"'+key+' style="left:' + (projectedX * scale - 5) + "px;top:" + (groundY - 26 * vs) + "px;" +
         "background:" + p.color + ";box-shadow:0 0 7px " + p.color + '"></div>';
   });
 
@@ -1022,12 +1032,13 @@ function drawArena() {
     const size = uni;
     // Marche naturelle : aucun saut vertical. Le déplacement vient de heroX,
     // avec seulement un léger transfert de poids pour éviter l'effet de glisse.
+    const heroTime281=visualTime281(c.heroAttacking);
     const walkPhase = t * 0.0115;
     const idle = heroMoving ? 0 : Math.sin(t * 0.0036) * 0.8;
     const hop = 0;
     const tilt = heroMoving ? Math.sin(walkPhase) * 2.35 : Math.sin(t * 0.0030) * 0.8;
-    const attackP = c.heroAttacking > 0 ? Math.max(0, Math.min(1, 1 - c.heroAttacking / ATTACK_WINDOW)) : 0;
-    const lunge = c.heroAttacking > 0 ? Math.sin(attackP * Math.PI) * 9 : 0;
+    const attackP = heroTime281 > 0 ? Math.max(0, Math.min(1, 1 - heroTime281 / ATTACK_WINDOW)) : 0;
+    const lunge = heroTime281 > 0 ? Math.sin(attackP * Math.PI) * 9 : 0;
     const knock = c.heroHit > 0 ? -Math.min(5, c.heroHit * 16) : 0;
     const sc = 1;   // the hero holds one size: no breathing, no attack punch
     const auraPulse = 1 + Math.sin(t * 0.006) * 0.06;
@@ -1038,8 +1049,8 @@ function drawArena() {
       html+=forgeCompanionHTML261(equippedPet,P.hero*scale+lunge,groundY,size,w,t,attackP);
     }
 
-    const stance=c.heroAttacking>0?'strike':heroMoving?'stride':'idle';
-    const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",c.heroAttacking,t);
+    const stance=heroTime281>0?'strike':heroMoving?'stride':'idle';
+    const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",heroTime281,t);
     const pose=attackFrames("hero").indexOf(heroSrc)+1;
     html += '<div class="unit" data-fighter-go141="hero" data-stance="'+stance+'" style="left:' + (P.hero * scale - size / 2) + 'px;top:' + (groundY - size) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + (idle + hop) + 'px);z-index:4">' +
@@ -1049,11 +1060,11 @@ function drawArena() {
         'transform:scale(' + auraPulse + ');box-shadow:0 0 14px ' + auraColor + '"></div>' : '') +
 
       '<div class="heroSkin238" style="transform:rotate('+tilt+'deg) scale('+sc+')"><img src="'+heroSrc+'" alt="">'+outfit238(S.equipped,pose)+'</div>'+
-      (visualWeapon ? weaponHTML(visualWeapon, weaponColor, c.heroAttacking > 0, t, size) : '') +
-      (c.heroAttacking > 0 && visualWeapon
+      (visualWeapon ? weaponHTML(visualWeapon, weaponColor, heroTime281 > 0, t, size) : '') +
+      (heroTime281 > 0 && visualWeapon
         ? (RANGED_IDS.includes(visualWeapon)
-            ? releaseHTML(c.heroAttacking, size, weaponColor)
-            : slashHTML(c.heroAttacking, size))
+            ? releaseHTML(heroTime281, size, weaponColor)
+            : slashHTML(heroTime281, size))
         : '') +
       (c.heroHit > 0 ? sparkHTML(c.heroHit, 0.15, size, '#FF9A5A') : '') +
       '<div class="hpMini" style="top:-12px"><i style="width:' + hpPct + '%"></i></div>' +
@@ -1067,16 +1078,17 @@ function drawArena() {
     const phase = (x % 100) / 16;
     const idle = Math.sin(t * 0.0045 + phase) * 2 + Math.sin(t * 0.0019 + phase) * 1;
     const tilt = Math.sin(t * 0.0045 + phase) * 2.4;
-    const enemyAttackP = e.attacking > 0 ? Math.max(0, Math.min(1, 1 - e.attacking / ATTACK_WINDOW)) : 0;
-    const lunge = (e.attacking > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? e.recoil * 44 : 0);
+    const enemyTime281=visualTime281(e.attacking);
+    const enemyAttackP = enemyTime281 > 0 ? Math.max(0, Math.min(1, 1 - enemyTime281 / ATTACK_WINDOW)) : 0;
+    const lunge = (enemyTime281 > 0 ? -Math.sin(enemyAttackP * Math.PI) * 10 : 0) + (e.recoil > 0 ? visualTime281(e.recoil) * 44 : 0);
     const knock = e.hitFlash > 0 ? Math.min(5, e.hitFlash * 18) : 0;
     const hpPct = arenaHealthPercentGO203(e.hp,e.maxHP);
-    html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" data-stance="'+(e.attacking>0?'strike':'idle')+'" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
+    html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" data-stance="'+(enemyTime281>0?'strike':'idle')+'" style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
-      '<img src="' + (spriteFrame(e.type.img, e.attacking) || ASSETS.enemy_goblin) + '" ' +
+      '<img src="' + (spriteFrame(e.type.img, enemyTime281) || ASSETS.enemy_goblin) + '" ' +
       'style="transform:scaleX(-1) rotate(' + tilt + 'deg)">' +
       (e.hitFlash > 0 ? sparkHTML(e.hitFlash, 0.15, size, '#FFFFFF') : '') +
       '<div class="hpMini foe" style="top:-12px"><i style="width:' + hpPct + '%;background:' +
@@ -1165,7 +1177,18 @@ function updateCombatHud() {
     }
   });
 }
-function rafLoop() { drawArena(); updateCombatHud(); requestAnimationFrame(rafLoop); }
+let hudTick281=null,hudCombat281=null,hudBar281=null;
+function rafLoop() {
+  if(!document.hidden){
+    drawArena();
+    const bar=document.getElementById("skillbar");
+    if(lastTick!==hudTick281||combat!==hudCombat281||bar!==hudBar281){
+      updateCombatHud();
+      hudTick281=lastTick;hudCombat281=combat;hudBar281=bar;
+    }
+  }
+  requestAnimationFrame(rafLoop);
+}
 
 /* ---------------- SANCTUAIRE / FUSION ----------------
    Horizontal conversion system. No timer: a valid recipe resolves instantly.

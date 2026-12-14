@@ -51,6 +51,16 @@
     if(weapon==="arbalete")return{x:0.69,y:0.54,rot:-7};
     return{x:0.64,y:0.52,rot:-27};
   }
+  // Blend successive logical steps without continuing across teleports.
+  function walkX281(st,x){
+    if(!st.init||st.step281!==lastTick||st.goal281!==x){
+      st.from281=st.init&&combat?.status==="fight"?(st.goal281??x):x;
+      st.step281=lastTick;
+      st.goal281=x;
+    }
+    if(Math.abs(x-st.from281)>18)return x;
+    return st.from281+(x-st.from281)*visualStep281/.033;
+  }
   function gaitPhase(st,logicalX,strideWorld,teleportWorld,active){
     if(!st.init){st.init=true;st.lastLogical=logicalX;st.visual=logicalX;st.travel=0;st.dir=0;st.phase=0;}
     const dx=logicalX-st.lastLogical;st.lastLogical=logicalX;
@@ -152,7 +162,7 @@
 
   weaponHTML=function(weapon,color,attacking,t,size){
     const {art,h,w,gx,gy}=combatWeaponVisualGO144(S,weapon,size);
-    const left=attacking&&typeof combat!=="undefined"&&combat?Number(combat.heroAttacking||0):0;
+    const left=attacking&&typeof combat!=="undefined"&&combat?visualTime281(combat.heroAttacking):0;
     const p=attackP(left),ranged=RANGED_IDS.includes(weapon);
     const hand=attacking&&ranged?rangedHand(weapon,p):handForP(p);
     const walkSway=!attacking&&heroState.moving?Math.sin(heroState.phase*Math.PI*2)*1.6:Math.sin(t*0.0034)*1.0;
@@ -192,10 +202,11 @@
     if(visualCombatGO164!==c){
       visualCombatGO164=c;resetVisualGaitGO184(heroState,enemyState);
     }
+    const scale=arenaEl?(arenaEl.clientWidth||360)/AW:1;
     baseDraw169();
     try{
       if(!c||!arenaEl||!arenaNodes||!arenaNodes.layer)return;
-      const scale=(arenaEl.clientWidth||360)/AW;
+
       const units=Array.from(arenaNodes.layer.querySelectorAll(":scope > .unit"));
       if(!units.length){pruneEnemyGaitGO198(enemyState,[]);return;}
       const fighters=fighterNodesGO164(units);
@@ -203,7 +214,7 @@
       if(isHeroUnit(hero)){
         const skin=hero.querySelector(":scope > .heroSkin238");
         const img=skin||hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
-        const logical=Number(c.heroX||0),strideWorld=Math.max(5.8,size*0.155)/Math.max(0.01,scale);
+        const logical=walkX281(heroState,Number(c.heroX||0)),strideWorld=Math.max(5.8,size*0.155)/Math.max(0.01,scale);
         const active=!(c.heroAttacking>0)&&!(c.heroHit>0)&&!(c.heroStun>0);
         const gait=gaitPhase(heroState,logical,strideWorld,Math.max(18,strideWorld*2.5),active);
         hero.style.left=(gait.x*scale-size/2).toFixed(2)+"px";
@@ -229,10 +240,10 @@
         }else{
           disableLegs(hero,img);
         }
-        if(img&&c.heroAttacking>0){
+        if(img&&visualTime281(c.heroAttacking)>0){
           if(equipV410){
             if(ASSETS.hero_bare_v412&&img.getAttribute('src')!==ASSETS.hero_bare_v412&&imgReady(ASSETS.hero_bare_v412))img.src=ASSETS.hero_bare_v412;
-            const p=attackP(c.heroAttacking);let lean=0,y=0,sx=1,sy=1;
+            const p=attackP(visualTime281(c.heroAttacking));let lean=0,y=0,sx=1,sy=1;
             if(RANGED_IDS.includes(D.weapon)){
               if(D.weapon==="arc"){
                 const draw=p<0.62?clamp01((p-0.20)/0.42):Math.max(0,1-(p-0.62)/0.28);lean=-2.2+draw*3.2;y=-draw*1.2;sx=1-draw*0.012;sy=1+draw*0.008;
@@ -256,7 +267,7 @@
           }else if(RANGED_IDS.includes(D.weapon)){
             /* Preserve the exact V408 ranged pose when V411 is not enabled. */
             if(!skin&&ASSETS.hero&&img.getAttribute('src')!==ASSETS.hero&&imgReady(ASSETS.hero))img.src=ASSETS.hero;
-            const p=attackP(c.heroAttacking);let lean=0,y=0,sx=1,sy=1;
+            const p=attackP(visualTime281(c.heroAttacking));let lean=0,y=0,sx=1,sy=1;
             if(D.weapon==="arc"){
               const draw=p<0.62?clamp01((p-0.20)/0.42):Math.max(0,1-(p-0.62)/0.28);lean=-2.2+draw*3.2;y=-draw*1.2;sx=1-draw*0.012;sy=1+draw*0.008;
             }else if(D.weapon==="arbalete"){
@@ -278,7 +289,7 @@
         const size=parseFloat(unit.style.width)||64,profile=e.boss?"boss":(e.small?"small":"normal");
         let st=enemyState.get(e.id);if(!st){st={init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false};enemyState.set(e.id,st);}
         const stridePx=e.boss?Math.max(8,size*0.17):(e.small?Math.max(4.5,size*0.21):Math.max(6,size*0.16));
-        const strideWorld=stridePx/Math.max(0.01,scale),logical=Number(e.x||0);
+        const strideWorld=stridePx/Math.max(0.01,scale),logical=walkX281(st,Number(e.x||0));
         const active=!(e.attacking>0)&&!(e.hitFlash>0)&&!(e.flying>0)&&!(e.stagger>0)&&!(e.vanish>0);
         const gait=gaitPhase(st,logical,strideWorld,Math.max(20,strideWorld*(e.boss?2.2:2.8)),active);
         unit.style.left=(gait.x*scale-size/2).toFixed(2)+"px";
