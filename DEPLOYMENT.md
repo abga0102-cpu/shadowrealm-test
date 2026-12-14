@@ -1,3 +1,9 @@
+## GO274 — 14 décembre 2026
+
+GO274 : branche preview/forge-go274-biomes SHA 02b89812b63ea5f34fbd8ea39a31699951011ab4, CI 49194077778/job 151335796935 SUCCESS (9 Node, quatre parcours navigateur, 24 décodages). Aucun déploiement au SHA détecté; aucun POST volontaire après limite gratuite GO273. Alias historique GO271 dpl_7Jg9GWSFxwbhvimzU9CU5SVu4B1X READY revérifié; aucune modification origine, routes ou alias. Ne pas forcer MAJ. GO273 ac8ecf9 également vert mais non déployé. Prochain : preuve preview exacte, capture visuelle et contrôle sauvegarde/profil avant livraison autorisée.
+
+---
+
 ## GO271 — 14 décembre 2026
 
 GO271 : CI 49190878245 job 151325472677 SUCCESS (9 Node, quatre parcours réels 320/390 Chromium/WebKit). Release 56f1fd929db7a306bf6f4b52a90aead9cc4d8dc4 identique à 519 entrées runtime QA d74e2b2. Vercel Hobby, build auto dpl_7Jg9GWSFxwbhvimzU9CU5SVu4B1X READY. Alias permanent shadowreach-test-mobile-ccercle.vercel.app réassigné vers ce déploiement, get_deployment confirme SHA et READY; version routes 2d4720e5-de63-435d-8b81-2fa08d9ca3d8 inchangée, aucun staging, aucune redirection demandée. GO264 dpl_CPSKcFbqUuudSBoEzBqPQGzu6sA4 conservé comme référence de retour compatible si nécessaire. Racine historique GO251 inchangée, /forge-reprise/ non réécrite. Pas de GET authentifié ni contrôle utilisateur réel, pas de nouveau lien temporaire, pas de MAJ forcée conseillée. Ouverture normale puis confirmation numéro/profil.

@@ -1,3 +1,9 @@
+## GO274 — 14 décembre 2026
+
+GO275 : vérifier disponibilité gratuite de preview exacte GO274, comparer les décors sur mobile 320/390 px avec les sprites réels, mesurer rendu et lisibilité. Créer prototypes héros et adversaires originaux en préservant canevas, poses, ancrages, superpositions équipement et collisions; garder version originale jusqu'à validation. Ne pas accumuler de builds non livrés ni toucher au compte. Préserver GO271 stable, recueillir confirmation utilisateur sur profil réel. Djordan : recette exacte mobile préparée, vérifier quota avant build.
+
+---
+
 ## GO271 — 14 décembre 2026
 
 GO suivant : obtenir preuve du numéro et profil sur l'app habituelle, distinguer racine GO251 du chemin /forge-reprise/ GO271, ne pas modifier origine ou effacer stockage. Si conforme, poursuivre lots UX et direction artistique fantasy cartoon inspirée Endless Loot : définir palette et styles d'actifs originaux, prototype séparé de l'économie et de la sauvegarde, tests géométrie/performance mobile. Djordan : terminer build et recette réelle, hors Penaltys.

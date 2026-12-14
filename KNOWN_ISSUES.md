@@ -1,3 +1,9 @@
+## GO274 — 14 décembre 2026
+
+GO273 correction scope DOM validée; GO274 six SVG décodent sur Chromium/WebKit et non-régression sauvegarde passe en environnement isolé. Validation esthétique humaine/captures et performance comparative non effectuées; sprites et poses non renouvelés. Vercel aucun déploiement au SHA GO274, limite gratuite GO273; ne pas déployer via contournement. Version et profil téléphone réel non confirmés, alias GO271 conservé.
+
+---
+
 ## GO271 — 14 décembre 2026
 
 GO271 : ancien tutoriel obsolète corrigé et testé réellement sur profil synthétique (9 Node, quatre parcours navigateur verts). Publication alias GO271 confirmée par métadonnées et routes intactes, mais GET authentifié final et version installée non prouvés. API fichiers Git Vercel 404; ne pas créer de partage temporaire ni promettre une MAJ forcée sûre. La racine reste GO251; confirmer chemin /forge-reprise/ et profil utilisateur avant toute nouvelle modification. Ne pas relancer CI verte sans raison.
