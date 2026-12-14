@@ -8,7 +8,7 @@ async function run(engine,name,width,height){
   const page=await context.newPage();page.setDefaultTimeout(15000);
   const errors=[];page.on('pageerror',e=>errors.push(String(e.message)));
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go275-forge-sprites');
+  assert.equal(await page.locator('meta[name=shadowreach-build]').getAttribute('content'),'2026.12.14.go275b-forge-sprites');
   await page.locator('#forgeRestore258').waitFor();
   const fixture=await page.evaluate(()=>{
    const original=defaultState('GO269 fixture');original.migrations={campaign800V322:true};original.level=40;original.floor=25;original.step=1;original.recordFloor=25;original.checkpoint=25;original.forge.summonCount=100;original.forge.lifetimeCount=100;original.tutorial.seen=Object.fromEntries(['combat','equipement','competence','familier','forge','raid','megaBoss','tree','rebirth'].map(k=>[k,true]));original.tutorial.forgeIntroCompletedV321=true;original.minerai=10000;original.gold=10000;original.forge.level=36;original.forge.autoForge=false;original.forge.filter=false;
@@ -48,13 +48,15 @@ async function run(engine,name,width,height){
     const result=[];
     for(const key of ENV_KEYS){
       const image=new Image();image.src=bgFor(key);await image.decode();
-      result.push({key,src:bgFor(key),w:image.naturalWidth,h:image.naturalHeight});
+      const concept=new Image();concept.src='art/biomes/'+key+'.svg';await concept.decode();
+      result.push({key,src:bgFor(key),w:image.naturalWidth,h:image.naturalHeight,cw:concept.naturalWidth,ch:concept.naturalHeight});
     }
     return result;
   });
   assert.equal(scenes.length,6);assert.equal(new Set(scenes.map(x=>x.src)).size,6);
-  for(const scene of scenes){assert.match(scene.src,/^art\/biomes\/env_.*\.svg$/);assert.equal(scene.w,960);assert.equal(scene.h,960);}
-  console.log('PASS '+name+' '+width+'x'+height+' six biome assets decoded');
+  for(const scene of scenes){assert.equal(scene.src,'art/'+scene.key+'.jpg');assert.ok(scene.w>0&&scene.h>0);assert.equal(scene.cw,960);assert.equal(scene.ch,960);}
+  console.log('PASS '+name+' '+width+'x'+height+' six painted biomes and six concept assets decoded');
+  await page.waitForFunction(()=>!!document.getElementById('srPremiumUiV209'));
   const sprites=await page.evaluate(async()=>{
     const expected={hero:[358,348],enemy_goblin:[379,384],enemy_orc:[382,384],enemy_skeleton:[381,384]},result=[];
     for(const [key,dims] of Object.entries(expected)){

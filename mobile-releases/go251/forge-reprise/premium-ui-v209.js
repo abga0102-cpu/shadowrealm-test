@@ -869,7 +869,8 @@ body{
     linear-gradient(180deg,transparent 68%,rgba(3,23,36,.12))!important;
 }
 #app.srHomeFullArena #aDecor{filter:brightness(1.06) saturate(1.06) drop-shadow(0 3px 3px rgba(0,0,0,.15))!important}
-#app.srHomeFullArena #aLayer .unit{filter:saturate(1.05) brightness(1.035) drop-shadow(0 4px 4px rgba(0,0,0,.28))!important}
+#app.srHomeFullArena #aLayer .unit>img,
+#app.srHomeFullArena #aLayer .unit .heroSkin238>img{filter:saturate(1.05) brightness(1.035) drop-shadow(0 4px 4px rgba(0,0,0,.28))!important}
 #app.srHomeFullArena #arena .floorTxt{
   border-color:#E3B652!important;
   background:linear-gradient(180deg,rgba(48,119,171,.95),rgba(11,55,91,.96))!important;
@@ -1131,10 +1132,9 @@ body{
     linear-gradient(180deg,rgba(4,31,49,0) 0%,rgba(3,22,35,.02) 52%,rgba(2,15,24,.15) 100%)!important;
 }
 #app.srHomeFullArena #aDecor{filter:brightness(1.12) saturate(1.08)!important}
-#app.srHomeFullArena #aLayer .unit{
-  scale:.82!important;
-  filter:saturate(1.08) brightness(1.05) drop-shadow(0 4px 4px rgba(0,0,0,.26))!important;
-}
+#app.srHomeFullArena #aLayer .unit{scale:.82!important}
+#app.srHomeFullArena #aLayer .unit>img,
+#app.srHomeFullArena #aLayer .unit .heroSkin238>img{filter:saturate(1.08) brightness(1.05) drop-shadow(0 4px 4px rgba(0,0,0,.26))!important}
 #app.srHomeFullArena #arena .floorTag{
   top:calc(var(--srHudH) + 2px)!important;
   gap:4px!important;
@@ -1413,10 +1413,9 @@ body{
 #app.srHomeFullArena #aDecor{
   filter:brightness(1.03) saturate(1.04) drop-shadow(0 3px 3px rgba(0,0,0,.20))!important;
 }
-#app.srHomeFullArena #aLayer .unit{
-  scale:.80!important;
-  filter:saturate(1.05) brightness(1.03) drop-shadow(0 4px 4px rgba(0,0,0,.30))!important;
-}
+#app.srHomeFullArena #aLayer .unit{scale:.80!important}
+#app.srHomeFullArena #aLayer .unit>img,
+#app.srHomeFullArena #aLayer .unit .heroSkin238>img{filter:saturate(1.05) brightness(1.03) drop-shadow(0 4px 4px rgba(0,0,0,.30))!important}
 
 /* Stage hierarchy like the reference: title floats over the scenery, not inside a cyan plate. */
 #app.srHomeFullArena #arena .floorTxt{

@@ -19,7 +19,7 @@ jobs:
       - name: Confirm baseline and only intended runtime changes
         run: |
           git merge-base --is-ancestor "02b89812b63ea5f34fbd8ea39a31699951011ab4" HEAD
-          test "$(git diff --name-only 02b89812b63ea5f34fbd8ea39a31699951011ab4 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-lab-game-3.js' 'mobile-releases/go251/forge-reprise/forge-lab.html' 'mobile-releases/go251/forge-reprise/forge-visuals-go238.css' | sort)"
+          test "$(git diff --name-only 02b89812b63ea5f34fbd8ea39a31699951011ab4 HEAD -- mobile-releases/go251/forge-reprise | sort)" = "$(printf '%s\n' 'mobile-releases/go251/forge-reprise/forge-lab-game-1.js' 'mobile-releases/go251/forge-reprise/forge-lab-game-3.js' 'mobile-releases/go251/forge-reprise/forge-lab.html' 'mobile-releases/go251/forge-reprise/forge-visuals-go238.css' 'mobile-releases/go251/forge-reprise/premium-ui-v209.js' | sort)"
           git diff --check 02b89812b63ea5f34fbd8ea39a31699951011ab4 HEAD -- mobile-releases/go251/forge-reprise
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test tests/forge-reprise-options-go267.test.js tests/forge-reprise-clarity-go268.test.js tests/forge-reprise-tutorial-go271.test.js tests/forge-reprise-sprite-decode-go275.test.js

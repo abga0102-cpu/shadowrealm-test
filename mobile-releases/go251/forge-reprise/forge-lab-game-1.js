@@ -606,16 +606,16 @@ function ic(name, size, style) {
 }
 
 /* ---------------------------- environments --------------------------------
-   GO274 preview: original static vector landscapes; legacy JPEGs remain in
-   ASSETS for compatibility. No change to biome keys, terrain or combat.
+   The six painted biomes remain the default. Vector concepts are retained for
+   separate art review, without changing scene keys, terrain or combat.
    -------------------------------------------------------------------------- */
 const SCENES = {
-  env_forest:    "art/biomes/env_forest.svg",     /* Foret Enchantee        */
-  env_ruins:     "art/biomes/env_ruins.svg",      /* Ruines Oubliees        */
-  env_ice:       "art/biomes/env_ice.svg",        /* Royaume Glace          */
-  env_demon:     "art/biomes/env_demon.svg",      /* Forteresse Demoniaque  */
-  env_dragon:    "art/biomes/env_dragon.svg",     /* Royaume du Dragon      */
-  env_celestial: "art/biomes/env_celestial.svg",  /* Royaume Celeste        */
+  env_forest:    "art/env_forest.jpg",     /* Foret Enchantee        */
+  env_ruins:     "art/env_ruins.jpg",      /* Ruines Oubliees        */
+  env_ice:       "art/env_ice.jpg",        /* Royaume Glace          */
+  env_demon:     "art/env_demon.jpg",      /* Forteresse Demoniaque  */
+  env_dragon:    "art/env_dragon.jpg",     /* Royaume du Dragon      */
+  env_celestial: "art/env_celestial.jpg",  /* Royaume Celeste        */
 };
 const ENV_KEYS = ["env_forest", "env_ruins", "env_ice", "env_demon", "env_dragon", "env_celestial"];
 const ENV_NAMES = {
