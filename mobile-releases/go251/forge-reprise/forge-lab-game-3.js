@@ -859,14 +859,19 @@ function forgeCompanionHTML261(p,heroX,groundY,unit,frameWidth,clock,attackP){
   const species=petSpecies(p).id,src=petArt(p);
   if(!src)return "";
   const flying=species==="oiseau"||species==="dragonnet";
-  const size=unit*(flying?.68:.62),quiet=!!forgeCompanionReducedMotion261?.matches;
-  const motion=quiet?0:Math.sin(clock*.009),leap=quiet?0:Math.sin(attackP*Math.PI);
-  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.93+unit*.15*leap));
-  const top=Math.max(4,groundY-size-(flying?unit*.43+motion*unit*.045:0)-leap*unit*(flying?.12:.17));
-  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(size-5)+'px"></div>';
+  const size=unit*(flying?.73:.68),quiet=!!forgeCompanionReducedMotion261?.matches;
+  const bird=species==="oiseau",cat=species==="felin";
+  const beat=quiet?0:Math.sin(clock*(bird?.018:flying?.006:.009));
+  const leap=quiet?0:Math.sin(Math.max(0,Math.min(1,attackP))*Math.PI);
+  // A diving bird, gliding dragon, springing cat or short wolf bound.
+  const lift=flying?.46+beat*(bird?.045:.06)-leap*(bird?.24:.12):leap*(cat?.24:.09);
+  const tilt=flying?beat*(bird?6:3)+leap*(bird?18:9):beat*2-leap*(cat?12:5);
+  const x=Math.max(2,Math.min(frameWidth-size-2,heroX-unit*.99+unit*(cat?.22:.14)*leap));
+  const top=Math.max(4,groundY-size-unit*lift);
+  const shadow=flying?"":'<div class="ushadow" style="width:'+size*.65+'px;left:'+size*.18+'px;top:'+(groundY-top-5)+'px;transform:scaleX('+(1-.35*leap)+')"></div>';
   return '<div class="unit" aria-hidden="true" data-fighter-go141="companion" data-companion-species="'+esc(species)+
-   '" style="pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
-   '<img src="'+esc(src)+'" alt="" draggable="false" style="transform:rotate('+((flying?4:2)*motion-6*leap)+'deg)"></div>';
+   '" style="--pet-color:'+esc(petElement(p).c)+';--pet-pulse:'+leap+';pointer-events:none;left:'+x+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;z-index:3">'+shadow+
+   '<img src="'+esc(src)+'" alt="" draggable="false" style="transform:rotate('+tilt+'deg)"></div>';
 }
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
