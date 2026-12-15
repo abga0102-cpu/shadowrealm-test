@@ -1,0 +1,17 @@
+{
+  "id": "/forge-reprise/",
+  "name": "Shadowreach Forge",
+  "short_name": "Forge GO258",
+  "start_url": "/forge-reprise/forge-lab.html",
+  "scope": "/forge-reprise/",
+  "display": "standalone",
+  "theme_color": "#101b2c",
+  "background_color": "#101b2c",
+  "icons": [
+    {
+      "src": "art/ui/avatar_ring.png",
+      "sizes": "160x160",
+      "type": "image/png"
+    }
+  ]
+}

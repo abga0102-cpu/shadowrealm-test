@@ -1,0 +1,127 @@
+/* Clairière vive. Only the marked early, opted-in Practice home carries these styles. */
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]){
+ --srHudH:55px;--srForgeH:112px;
+ background:#122f27;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) > #hud{
+ background:linear-gradient(180deg,#0b261eeb,transparent)!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) > #hud > .pbox,
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339="locked"]) > #hud > .col{
+ visibility:hidden;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > #skillbar:not(:has([data-act="castSkill"])),
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) .srStarterRoadmapV461{
+ display:none!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #arena #aSub,
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #aDecor{
+ display:none!important;
+}
+html[data-clairiere-art339="ready"] #app.srHomeFullArena .campaignWorld[data-clairiere339] #arenaBg{
+ background-image:url("art/concepts/clairiere-bg.webp")!important;
+ background-position:center 55%!important;background-size:cover!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #arenaShade{
+ background:linear-gradient(180deg,#0b201f22 0%,transparent 42%,#092c2540 100%)!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #arena .floorTag{
+ left:50%!important;transform:translateX(-50%)!important;top:calc(var(--srHudH) - 13px)!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #arena .floorTxt{
+ background:#183f33cf!important;color:#fff4d6!important;border:1px solid #d5ef9770!important;
+ padding:5px 13px!important;border-radius:20px!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] .clairiereCue339{
+ position:absolute;z-index:23;top:calc(var(--srHudH) + 35px);left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100% - 24px);margin:0;padding:5px 9px;border-radius:7px;
+ color:#f8fff2;background:#123528cb;text-align:center;font:700 13px/1.35 system-ui;
+ pointer-events:none;
+}
+body[data-starter-guide325] #app.srHomeFullArena .campaignWorld[data-clairiere339] .clairiereCue339,
+body[data-forge-lesson321] #app.srHomeFullArena .campaignWorld[data-clairiere339] .clairiereCue339{visibility:hidden}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > .pad.mt4{
+ min-height:var(--srForgeH)!important;max-height:var(--srForgeH)!important;padding:0!important;
+ background:linear-gradient(180deg,#183d30,#102922)!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge.srForgePanel266{
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ align-items:center!important;justify-content:center!important;gap:0!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge.srForgePanel266 > :not(.srForgeActions266):not(.clairiereForgeLock339){
+ display:none!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge.srForgePanel266 > .srForgeActions266{
+ display:flex!important;flex:0 0 78px!important;width:145px!important;margin:0!important;
+ justify-content:center!important;align-items:center!important;opacity:1!important;pointer-events:auto!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge .srForgeActions266 > :not(.strike279){
+ display:none!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge .srForgeActions266 .strike279{
+ width:124px!important;height:76px!important;min-height:44px!important;margin:0!important;
+ background:none!important;border:0!important;box-shadow:none!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #homeForge .srForgeActions266 .strike279 > svg{
+ max-height:72px!important;width:auto!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339="locked"]) #homeForge .strike279{
+ filter:saturate(.6);opacity:.7;pointer-events:none!important;
+}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339="locked"]) #homeForge .strike279 .stock283{display:none!important}
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339="locked"]) #homeForge .clairiereForgeLock339{
+ margin:1px 0 0;opacity:1!important;color:#e5efdb;font:700 13px/1.2 system-ui;
+}
+
+/* A starter skill is already playable at 1-2, even before the first Forge. */
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > #skillbar > .slot:not([data-act="castSkill"]),
+#app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > #skillbar > .autoSk[data-act="locked"],
+body[data-skill-guide338]:has(.campaignWorld[data-clairiere339]) #forgeGuide321{
+ display:none!important;
+}
+/* Outrank the older dock / premium surface only in this test scene. */
+body #app.srHomeFullArena:has(.campaignWorld[data-clairiere339]){
+ --srHudH:55px!important;--srForgeH:112px!important;
+}
+body #app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > .pad.mt4 > #homeForge.dock239{
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body #app.srHomeFullArena:has(.campaignWorld[data-clairiere339]) #screen.fixed > .pad.mt4 > #homeForge.dock239 > .srForgeActions266{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+}
+body #app.srHomeFullArena .campaignWorld[data-clairiere339] #arena .floorTag #aLabel.floorTxt{
+ width:max-content!important;max-width:none!important;white-space:nowrap!important;color:#fff4d6!important;
+ background:#183f33e8!important;border:1px solid #d5ef9770!important;border-radius:20px!important;
+ text-align:center;
+}
+body #app.srHomeFullArena .campaignWorld[data-clairiere339] #arena .floorTag{
+ width:max-content!important;white-space:nowrap!important;
+}
+/* Keep the persistent exit available without covering the early crystal/caption. */
+body:has(.campaignWorld[data-clairiere339]) #srPracticeSwitch317{
+ bottom:calc(176px + env(safe-area-inset-bottom))!important;
+ min-height:36px!important;font-size:12px!important;background:#14362edb!important;
+}
+body:has(.campaignWorld[data-clairiere339]) #srAchArenaLauncher138{
+ display:none!important;
+}
+html[data-clairiere-art339="ready"] #app.srHomeFullArena .campaignWorld[data-clairiere339] #arenaBg{
+ filter:none!important;
+}
+html[data-clairiere-art339="ready"] #app.srHomeFullArena .campaignWorld[data-clairiere339] #arenaBg::after{
+ display:none!important;background:none!important;
+}
+#app.srHomeFullArena .campaignWorld[data-clairiere339] #aLayer .unit{
+ scale:.85!important;transform-origin:50% 100%!important;
+}
+/* The hand-drawn costumes carry their own cape and sunny shading. Replace the
+   old magic ring and extra cloth with one consistent ground-contact shadow. */
+html[data-clairiere-poses344] .campaignWorld[data-clairiere339] #aLayer .unit .ushadow{
+ height:9%!important;border:0!important;
+ background:radial-gradient(ellipse,#382717a8 8%,#54402866 49%,#54402800 73%)!important;
+ box-shadow:none!important;
+}
+html[data-clairiere-poses344] .campaignWorld[data-clairiere339] #aLayer .unit .ushadow::before,
+html[data-clairiere-poses344] .campaignWorld[data-clairiere339] #aLayer .heroSkin238::before{display:none!important}
