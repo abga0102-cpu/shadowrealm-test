@@ -417,8 +417,16 @@ function switchEquipmentPreviewGO206(enabled){
  if(!persistBeforeReloadGO160()){toast("Sauvegarde non vérifiée : changement visuel annulé.",false);return false;}
  location.replace(equipmentPreviewURLGO206(location.href,enabled));return true;
 }
+function practiceVisualSettings351(){
+ if(!PRACTICE_GO317||!encreDuel350)return '';
+ const active=encreDuel350.enabled();
+ return '<div class="card mt8" style="padding:12px"><b>Visuel de l’arène</b>'+
+  '<p style="font-size:13px;margin:6px 0 8px">Actuel : '+(active?'Encre vive':'Classique')+'</p>'+
+  btn(active?'Revenir au visuel classique':'Activer Encre vive',{cls:"ghost",act:"togglePracticeVisual351",style:"min-height:44px;width:100%"})+
+  '<p style="font-size:12px;margin:8px 0 0">Encre vive est à l’essai aux étages 1 à 3.</p></div>';
+}
 function scrParametres() {
-  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">'+(LAB_CUTOVER_GO222?"Copie convertie, indépendante de la partie originale. Les progressions ne sont pas synchronisées.":forgeLabOwnerGO215?"Profil de test persistant, séparé du jeu original.":"Profil temporaire. La progression disparaît au rechargement.")+'</div><div class="card mt8"><b>Version '+esc(APP_BUILD)+'</b><div class="mt8">'+btn("Exporter la copie de test",{act:"exportSave",cls:"ghost"})+'</div>'+(forgeLabOwnerGO215?'<div class="mt8">'+btn("Sauvegarder et vérifier",{act:"saveNow",cls:"green"})+btn("Forcer la mise à jour",{act:"freshReload",cls:"blue"})+'</div>':'')+(PRACTICE_GO317?'<div class="mt8">'+btn("Recommencer la Partie test",{cls:"ghost",act:"askPracticeRestart337",style:"min-height:44px;width:100%"})+'</div>':'')+(LAB_CUTOVER_GO222?'<div class="mt8">'+btn("Exporter le fichier original intact",{act:"exportOriginalGO224",cls:"ghost"})+'</div><div class="mt8">'+btn(ShadowreachForgeRouteGO225.preferred(ShadowreachForgeScopeGO223.routeStorage)?"Nouvelle forge au démarrage : activée":"Reprendre cette forge au démarrage",{act:"preferForgeCopyGO225",cls:"green"})+btn("Retour à la partie originale",{act:"leaveForgeCopyGO224",cls:"blue"})+'</div><p class="tiny mute">Le retour ne transfère pas les progrès effectués dans la copie.</p>':'')+'</div></div>';
+  if(SMOKE)return topbar("Laboratoire Forge")+'<div class="pad mt8"><div class="notice">'+(LAB_CUTOVER_GO222?"Copie convertie, indépendante de la partie originale. Les progressions ne sont pas synchronisées.":forgeLabOwnerGO215?"Profil de test persistant, séparé du jeu original.":"Profil temporaire. La progression disparaît au rechargement.")+'</div>'+practiceVisualSettings351()+'<div class="card mt8"><b>Version '+esc(APP_BUILD)+'</b><div class="mt8">'+btn("Exporter la copie de test",{act:"exportSave",cls:"ghost"})+'</div>'+(forgeLabOwnerGO215?'<div class="mt8">'+btn("Sauvegarder et vérifier",{act:"saveNow",cls:"green"})+btn("Forcer la mise à jour",{act:"freshReload",cls:"blue"})+'</div>':'')+(PRACTICE_GO317?'<div class="mt8">'+btn("Recommencer la Partie test",{cls:"ghost",act:"askPracticeRestart337",style:"min-height:44px;width:100%"})+'</div>':'')+(LAB_CUTOVER_GO222?'<div class="mt8">'+btn("Exporter le fichier original intact",{act:"exportOriginalGO224",cls:"ghost"})+'</div><div class="mt8">'+btn(ShadowreachForgeRouteGO225.preferred(ShadowreachForgeScopeGO223.routeStorage)?"Nouvelle forge au démarrage : activée":"Reprendre cette forge au démarrage",{act:"preferForgeCopyGO225",cls:"green"})+btn("Retour à la partie originale",{act:"leaveForgeCopyGO224",cls:"blue"})+'</div><p class="tiny mute">Le retour ne transfère pas les progrès effectués dans la copie.</p>':'')+'</div></div>';
   return topbar("Réglages") +
     '<div class="pad mt6">' +
       '<div class="card frame"><div class="between"><div class="row gap10">' +
@@ -2469,6 +2477,7 @@ const ACT = {
   claimEvent: (a) => { claimEvent(a); toast(S.eventClaims[a] ? "Récompense réclamée" : "Objectif non atteint", S.eventClaims[a]); },
 
   // settings
+  togglePracticeVisual351: () => {if(!PRACTICE_GO317||!encreDuel350||route!=="parametres")return;encreDuel350.toggle();render();},
   recoverSave: () => { if (window.__srSaveRecoveryV341) window.__srSaveRecoveryV341.open(); },
   saveNow: () => { const ok=saveNow()===true;toast(ok?(forgeLabOwnerGO215?"Sauvegarde de laboratoire vérifiée":"Copie de test vérifiée en mémoire"):"Sauvegarde de test non vérifiée",ok); },
   freshReload: () => forceFreshReload(),

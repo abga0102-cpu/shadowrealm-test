@@ -945,15 +945,32 @@ function visualTime281(left){
 }
 /* Shadowreach: experimental rendering only. No input, save or combat mutations. */
 const encreDuel350=(()=>{
- const enabled=new URL(location.href).searchParams.get('encre')!=='0'&&window.__srPracticeRequested317===true;
- if(!enabled)return null;
+ if(window.__srPracticeRequested317!==true)return null;
+ const preferenceKey='visual.encre.v1';
+ let enabled=new URLSearchParams(location.search).get('encre')!=='0';
+ try{enabled=enabled&&localStorage.getItem(preferenceKey)!=='0';}catch(_){}
  const images={}, rigs=new WeakMap(), art={
  f0:[265,478,.563],f1:[231,478,.563],f2:[264,478,.563],h1:[257,430,.455],
  i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49]};
- let ready=false;
- Promise.all(Object.keys(art).map(async key=>{const img=new Image();img.src='encre/'+key+'.webp';await img.decode();images[key]=img;})).then(()=>{ready=true;}).catch(()=>{});
+ let ready=false,loading=false;
+ function load(){
+  if(ready||loading)return;
+  loading=true;
+  Promise.all(Object.keys(art).map(async key=>{const img=new Image();img.src='encre/'+key+'.webp';await img.decode();images[key]=img;}))
+   .then(()=>{ready=true;},()=>{}).finally(()=>{loading=false;});
+ }
+ if(enabled)load();
+ function toggle(){
+  enabled=!enabled;
+  try{localStorage.setItem(preferenceKey,enabled?'1':'0');}catch(_){}
+  try{
+   const url=new URL(location.href);
+   if(url.searchParams.has('encre')){url.searchParams.delete('encre');history.replaceState(null,'',url.href);}
+  }catch(_){}
+  if(enabled)load();
+ }
  const supported=e=>e&&e.alive&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
- const scene=c=>ready&&c?.ctx==='campaign'&&c.floor<=3;
+ const scene=c=>enabled&&ready&&c?.ctx==='campaign'&&c.floor<=3;
  const sword=(weapon)=>weapon==='epee';
  function pose(left){
   if(left<=0)return 'i0';
@@ -999,7 +1016,7 @@ const encreDuel350=(()=>{
   paint(hero,h,heroLean,false);
   paint(foe,foeHit>.12?'f1':foeAttack>.06?'f2':'f0',foeHit>0?-.065*foeHit:foeAttack>.06?.07:0,true);
  }
- return {scene,draw};
+ return {scene,draw,toggle,enabled:()=>enabled};
 })();
 
 function drawArena() {
