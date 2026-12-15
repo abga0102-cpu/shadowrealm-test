@@ -958,6 +958,16 @@ let lastPaint281=null,visualStep281=0;
 function visualTime281(left){
   return left>0?Math.max(0,left-visualStep281):0;
 }
+/* Rendering clock: dead enemies no longer advance their hitFlash in tick.
+   Keep the same sprite for a short farewell instead of reviving classic art. */
+const encreEnemyDeath358=new WeakMap();
+function encreEnemyOpacity358(enemy,now){
+ if(enemy.alive){encreEnemyDeath358.set(enemy,null);return 1;}
+ let start=encreEnemyDeath358.get(enemy);
+ if(start===undefined||reduceImpact334.matches)return 0;
+ if(start===null){start=now;encreEnemyDeath358.set(enemy,start);}
+ return Math.max(0,1-(now-start)/180);
+}
 /* Shadowreach: experimental rendering only. No input, save or combat mutations. */
 const encreDuel350=(()=>{
  if(window.__srPracticeRequested317!==true)return null;
@@ -995,7 +1005,7 @@ const encreDuel350=(()=>{
   }catch(_){}
   if(enabled)load();
  }
- const supported=e=>e&&e.alive&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
+ const supported=e=>e&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
  const scene=c=>enabled&&c?.ctx==='campaign';
  const sword=(weapon)=>weapon==='epee';
  function pose(left){
@@ -1030,8 +1040,9 @@ const encreDuel350=(()=>{
   const units=new Map(Array.from(layer.querySelectorAll('[data-fighter-go141]'),unit=>[unit.dataset.fighterGo141,unit]));
   for(const enemy of c.enemies){
    const unit=units.get('enemy-'+enemy.id);
-   const id=enemy.type?.img, hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
-   const ranged=enemy.alive&&!enemy.boss&&!enemy.small&&enemy.ranged&&rangerFrames[id];
+   if(!unit)continue;
+   const id=enemy.type?.img, hit=enemy.alive?Math.min(1,(enemy.hitFlash||0)/.18):1,att=enemy.attacking||0;
+   const ranged=!enemy.boss&&!enemy.small&&enemy.ranged&&rangerFrames[id];
    if(ranged&&ready.has(id)){
     let frame=hit>.12?2:att>.055?1:0;
     if(id==='enemy_skeleton'&&frame!==2){
@@ -1257,7 +1268,10 @@ function drawArena() {
   }
 
   // ---- enemies ----
-  c.enemies.filter((e) => e.alive || e.hitFlash > 0).forEach((e) => {
+  c.enemies.forEach((e) => {
+    const opacity=encreScene?encreEnemyOpacity358(e,now281):1;
+    if(encreScene?opacity<=0:!e.alive&&!(e.hitFlash>0))return;
+    const encreDying=encreScene&&!e.alive;
     const size = e.boss ? uni * 1.45 : (e.small ? uni * 0.5 : uni);
     const x = (P.en[e.id] != null ? P.en[e.id] : e.x) * scale;
     const phase = (x % 100) / 16;
@@ -1274,20 +1288,21 @@ function drawArena() {
     const hpPct = arenaHealthPercentGO203(e.hp,e.maxHP);
     html += '<div class="unit" data-fighter-go141="enemy-' + esc(String(e.id)) + '" data-stance="'+(enemyTime281>0?'strike':'idle')+'"'+(onImpact?' data-brace334="true"':'')+' style="' + (e.vanish > 0 ? "opacity:.22;filter:brightness(.4);" : "") +
       (e.tint ? "filter:drop-shadow(0 0 7px " + e.tint + ") saturate(1.5);" : "") +
+      (encreDying?"opacity:"+opacity.toFixed(3)+";":"") +
       "left:" + (x - size / 2) + 'px;top:' + (groundY - size - (e.flying > 0 ? 44 * vs : 0)) + 'px;' +
       'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (lunge + knock) + 'px,' + idle + 'px);z-index:3">' +
       '<div class="ushadow" style="width:' + (size * 0.6) + 'px;left:' + (size * 0.2) + 'px;top:' + (size - 8) + 'px"></div>' +
       '<img src="' + (spriteFrame(e.type.img, enemyTime281) || ASSETS.enemy_goblin) + '" ' +
       'style="transform:scaleX(-1) rotate(' + tilt + 'deg) scaleY(' + (1-brace*.045) + ')">' +
-      (e.hitFlash > 0 ? sparkHTML(e.hitFlash, 0.15, size, '#FFFFFF') : '') +
-      '<div class="hpMini foe" style="top:-12px"><i style="width:' + hpPct + '%;background:' +
-      (e.boss ? "#E5484D" : "#ff7b3f") + '"></i></div>' +
+      (e.hitFlash > 0 && !encreDying ? sparkHTML(e.hitFlash, 0.15, size, '#FFFFFF') : '') +
+      (encreDying?'':'<div class="hpMini foe" style="top:-12px"><i style="width:' + hpPct + '%;background:' +
+      (e.boss ? "#E5484D" : "#ff7b3f") + '"></i></div>') +
       // Avoid stacked labels at melee range; all names remain in the roster.
-      (!forgeHomeScene || e === forgeFocusEnemy
+      (!encreDying && (!forgeHomeScene || e === forgeFocusEnemy)
         ? '<div class="foeTag" style="color:' + THREAT_C[threatOf(c, e)] + '">' +
           esc(e.name || e.type.name) + "</div>"
         : '') +
-      ((!forgeHomeScene || e === forgeFocusEnemy) ? (() => {
+      ((!encreDying && (!forgeHomeScene || e === forgeFocusEnemy)) ? (() => {
         return abilitiesOf(e).map((a) => {
           const st = a.state ? a.state(e) : "";
           return st ? '<div class="foeAbil" style="color:' + a.c + ";border-color:" + a.c + '">' + st + "</div>" : "";
