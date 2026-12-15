@@ -6,6 +6,7 @@ const style=document.createElement('style');style.textContent=`
 body[data-forge-lesson321] #app #tutorialCard[data-tutorial-key="forge"],
 body[data-forge-lesson321] #tutorialGuide,
 body[data-forge-lesson321] #app .srStarterRoadmapV461{display:none!important}
+body[data-forge-lesson321]:has(#overlay .dropOnly307) #srPracticeSwitch317{display:none!important}
 .forgeFocus321{outline:2px solid #ffdd83!important;outline-offset:3px;box-shadow:0 0 15px #f4bc4670!important}
 #forgeGuide321{position:fixed;z-index:640;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(224px,calc(100vw - 16px));transform:translateX(-50%)}
 #forgeGuide321[hidden]{display:none}
