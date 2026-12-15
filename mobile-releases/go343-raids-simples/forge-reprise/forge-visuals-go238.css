@@ -581,9 +581,11 @@ body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{displ
 #arena[data-encre-study] #arenaBg{background-image:url(encre/plate.webp)!important;background-position:center 73%!important;background-size:cover!important;filter:none!important;opacity:1!important}
 #arena[data-encre-study] #arenaBg:after{display:none!important}
 #arena[data-encre-study] .unit[data-encre-actor]{overflow:visible!important;transform:none!important;scale:1!important}
-#arena[data-encre-study] .unit[data-encre-actor] > .heroSkin238,
-#arena[data-encre-study] .unit[data-encre-actor] > .srWeapon,
-#arena[data-encre-study] .unit[data-encre-actor] > img{display:none!important}
+/* Encre frames already include feet, weapon and clothing. Keep only the
+   typed arena shadow/plates and the new actor visible, even during legacy gait. */
+#arena[data-encre-study] .unit[data-encre-actor] > :is(img,.heroSkin238,.srWeapon,.feet282,.srEquipBackWrap,.srEquipLegWrap,.srEquipFrontWrap){display:none!important}
+#arena[data-encre-study] .unit[data-encre-actor].srWalkPseudo169::before,
+#arena[data-encre-study] .unit[data-encre-actor].srWalkPseudo169::after{content:none!important}
 #arena[data-encre-study] .unit[data-encre-actor] > .encre-actor{pointer-events:none;position:absolute;display:block;bottom:0;left:-47%;width:194%;height:153%;max-width:none;z-index:1}
 #arena .unit .encre-actor{display:none}
 #arena[data-encre-study] .unit[data-encre-actor] .hpMini{z-index:3}

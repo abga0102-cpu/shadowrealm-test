@@ -971,8 +971,10 @@ const encreDuel350=(()=>{
  const rangerFrames={enemy_skeleton:['a0','a1','a2','a3'],enemy_mage:['w0','w1','w2']};
  for(const [keys,scale] of [[rangerFrames.enemy_skeleton,.47],[rangerFrames.enemy_mage,.48]])
   for(const key of keys)art[key]=[256,450,scale];
+ const axeFrames=['x0','x1','x2','x3','x4','x5'];
+ for(const key of axeFrames)art[key]=[256,450,.49];
  const groups={base:Object.keys(art).filter(k=>k[0]==='f'||k[0]==='i'||k==='h1'),
-  hammer:['m0','m1','m2','m3','m4','m5'],pet:['p0','p1','p2'],
+  hammer:['m0','m1','m2','m3','m4','m5'],axe:axeFrames,pet:['p0','p1','p2'],
   enemy_skeleton:rangerFrames.enemy_skeleton,enemy_mage:rangerFrames.enemy_mage};
  const ready=new Set(),pending=new Set();
  function load(){
@@ -1045,14 +1047,14 @@ const encreDuel350=(()=>{
     paint(unit,hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
    }
   }
-  const hammer=weapon==='masse'&&ready.has('hammer');
-  if(!hammer&&(!ready.has('base')||!sword(weapon)||!supported(target)))return;
+  const heavy=weapon==='masse'&&ready.has('hammer')?'m':weapon==='hache'&&ready.has('axe')?'x':null;
+  if(!heavy&&(!ready.has('base')||!sword(weapon)))return;
   const dis=target?target.x-c.heroX:0;
   const left=c.heroAttacking||0;
-  const h=hammer?(left>.173?'m1':left>.130?'m2':left>.080?'m3':left>.045?'m4':left>0?'m5':'m0'):pose(left);
+  const h=heavy?heavy+(left>.173?1:left>.130?2:left>.080?3:left>.045?4:left>0?5:0):pose(left);
   const approach=c.heroAttacking<=0&&dis>48;
   let heroLean=approach?-.07:0;
-  if(h==='i4'||h==='m4')heroLean=-.045;
+  if(h==='i4'||h==='m4'||h==='x4')heroLean=-.045;
   if(c.heroHit>0)heroLean+=.06;
   paint(units.get('hero'),h,heroLean,false);
  }
