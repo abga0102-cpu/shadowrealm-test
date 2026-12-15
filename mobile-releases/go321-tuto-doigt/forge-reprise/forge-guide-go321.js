@@ -53,6 +53,8 @@ function sync(){
  const review=awaiting&&typeof route!=='undefined'&&route==='accueil'&&!document.getElementById('overlay');
  if(first||result||review)document.body.dataset.forgeLesson321='true';
  else delete document.body.dataset.forgeLesson321;
+ const back=document.getElementById('srPracticeSwitch317');
+ if(back){const label=first||review?'Ma partie':'Partie test · Ma partie';if(back.textContent!==label)back.textContent=label;}
  if(result){
   const item=forgePendingGO209()[0];if(!item){reset();return;}
   const cmp=forgeComparisonGO232(state,item), equip=!cmp.current||cmp.delta>0;
