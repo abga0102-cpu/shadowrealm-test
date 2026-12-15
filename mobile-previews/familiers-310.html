@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Shadowreach · Améliorer un familier</title>
+<style>
+*{box-sizing:border-box}html{background:#090e18;color:#f5eee4;color-scheme:dark;font:16px/1.35 system-ui,sans-serif}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 12%,#372c3b 0,transparent 54%),linear-gradient(180deg,#161821,#090e18)}main{max-width:510px;margin:auto;padding:16px 14px 90px}.brand{display:flex;justify-content:space-between;align-items:center;color:#e5c597;letter-spacing:.15em;font:700 12px Georgia,serif}.demo{letter-spacing:0;border:1px solid #6b5b54;border-radius:20px;padding:4px 8px;color:#e9dfd6;font:700 11px system-ui}h1{font:700 clamp(25px,7vw,34px)/1.07 Georgia,serif;margin:15px 0 12px;letter-spacing:-.025em}h2{font-size:16px;margin:17px 0 8px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #ffdc9c;outline-offset:3px}button:disabled{opacity:.55;cursor:default}.target{position:relative;display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:12px;padding:12px;border:1px solid #8a674e;border-radius:15px;background:radial-gradient(circle at 50px 50%,#69484288,transparent 52%),#27212a;box-shadow:inset 0 1px #ffffff18,0 8px 24px #0004}.hero{width:85px;height:85px;object-fit:contain;filter:drop-shadow(0 10px 6px #0009)}.cap{color:#e5b986;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.target strong{display:block;font:700 21px/1.17 Georgia,serif}.sub{color:#ddd3dc;font-size:12px;margin:2px 0}.stats{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:650;margin-top:8px}.gain{color:#9fe0a2}.bar{width:100%;height:7px;display:block;margin:7px 0 2px;accent-color:#e3a65c}.change{border:0;background:transparent;color:#ffe0b0;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px;font-size:13px;font-weight:650}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tile{min-width:0;min-height:103px;padding:7px 3px 6px;position:relative;background:radial-gradient(ellipse at center,#3b333d,#222435 75%);border:1px solid #625663;border-radius:11px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.tile img{width:49px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 4px #0008)}.tile b{font-size:12px;line-height:1.12}.tile small{font-size:10px;color:#ddd2dd;line-height:1.25;margin-top:3px}.tile[aria-pressed=true]{border:2px solid #f3bb75;padding:6px 2px 5px;background:radial-gradient(ellipse at center,#785137,#332731 80%)}.tile[aria-pressed=true]:after{content:"✓";position:absolute;top:3px;right:4px;border-radius:50%;width:18px;height:18px;line-height:18px;background:#ffe0a6;color:#241a16;font-size:11px;font-weight:900}.dock{position:fixed;bottom:0;left:0;right:0;background:#151722f5;border-top:1px solid #615347;padding:8px 14px max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 20px #0006}.dock>div{max-width:482px;margin:auto}.cta{width:100%;min-height:46px;border:1px solid #ffe4a8;border-radius:10px;background:linear-gradient(180deg,#fbd799,#dfa55f);color:#28180c;font-weight:850}.note{font-size:12px;color:#e5d7cf;margin:9px 0 0}.summary{font-size:12px;color:#e7d8ca;display:flex;justify-content:space-between;margin-bottom:6px;gap:5px}.ok{margin:10px 0;padding:9px 10px;border:1px solid #6e9a73;border-radius:9px;background:#213a30;font-size:13px}.back{min-height:44px;width:100%;margin-top:8px;border:1px solid #786979;border-radius:10px;background:#231f2f}.grid + .note{margin-bottom:5px} [hidden]{display:none!important}
+</style></head>
+<body><main id="app"></main><footer class="dock" id="dock" hidden></footer><script>
+"use strict";
+const asset=new URL("../mobile-releases/go309-arc-main/forge-reprise/art/",location.href);
+const START=[
+ {id:"l1",name:"Loup",race:"Rare",level:3,xp:20,atk:28,hp:96,art:"pet_loup_normal.png"},
+ {id:"l2",name:"Loup",race:"Rare",level:1,xp:0,atk:18,hp:68,art:"pet_loup_normal.png",xpGift:25},
+ {id:"d1",name:"Dragonnet",race:"Rare",level:2,xp:35,atk:24,hp:80,art:"pet_dragonnet_feu.png",xpGift:30},
+ {id:"f1",name:"Félin",race:"Commun",level:1,xp:0,atk:8,hp:29,art:"pet_felin_normal.png",xpGift:15}
+];
+const START_EGGS=[{id:"e1",name:"Œuf rare",art:"eggs/rare.png",xpGift:35,n:2},{id:"e2",name:"Œuf commun",art:"eggs/commun.png",xpGift:20,n:3}];
+let pets=START.map(p=>({...p})),eggs=START_EGGS.map(e=>({...e})),target=null,picks={},rested=new Set(),done="",view="target";
+const image=(x,cls="")=>'<img alt="" class="'+cls+'" src="'+new URL(x.art,asset).href+'">';
+const petLabel=x=>x.race+' · Niv. '+x.level;
+function calc(){
+ const chosen=[...eggs,...pets].filter(x=>picks[x.id]);const xp=chosen.reduce((n,x)=>n+(x.xpGift||25)*picks[x.id],0),count=chosen.reduce((n,x)=>n+picks[x.id],0),lv=target?Math.floor((target.xp+xp)/100):0;
+ return{chosen,xp,count,lv,atk:lv*4,hp:lv*12};
+}
+function tile(x,isTarget){
+ const egg=x.id.startsWith("e"),available=egg?x.n:1,chosen=picks[x.id]||0,action=isTarget?"target":"pick";
+ const line=isTarget?petLabel(x):egg?available+" dispo · +"+x.xpGift+" XP":rested.has(x.id)?"A déjà aidé":"+ "+(x.xpGift||25)+" XP · gardé";
+ const lock=!isTarget&&(egg?!available:rested.has(x.id));
+ return '<button class="tile" data-'+action+'="'+x.id+'" '+(isTarget?'':'aria-pressed="'+!!chosen+'" ')+(lock?'disabled':'')+'>'+image(x)+'<b>'+x.name+'</b><small>'+line+(egg&&chosen?' · '+chosen+' pris':'')+'</small></button>';
+}
+function paint(focus){
+ const app=document.getElementById("app"),dock=document.getElementById("dock"),head='<header class="brand">SHADOWREACH <span class="demo">Partie fictive</span></header>';
+ const c=calc();
+ if(view==="target"){
+  app.innerHTML=head+'<h1>Améliorer un familier</h1><h2>Choisis ton familier</h2><section class="grid">'+pets.map(x=>tile(x,true)).join('')+'</section><p class="note">Les familiers restent dans ta collection.</p>';
+  dock.hidden=true;
+ }else{
+  const sum=target.xp+c.xp;
+  app.innerHTML=head+'<h1>Améliorer un familier</h1><section class="target">'+image(target,"hero")+'<div><div class="cap">Ton familier</div><strong>'+target.name+'</strong><p class="sub">'+petLabel(target)+(c.lv?' <span class="gain">→ '+(target.level+c.lv)+'</span>':'')+'</p><div class="stats"><span>ATQ '+target.atk+(c.atk?' <span class="gain">+'+c.atk+'</span>':'')+'</span><span>PV '+target.hp+(c.hp?' <span class="gain">+'+c.hp+'</span>':'')+'</span></div><progress class="bar" aria-label="Progression XP" value="'+(sum%100)+'" max="100"></progress><p class="sub">'+(sum%100)+' / 100 XP</p></div></section><button class="change" data-change>Changer de familier</button>'+(done?'<p role="status" class="ok">'+done+'</p>':'')+'<h2>Choisis des œufs ou des familiers</h2><section class="grid">'+[eggs[0],...pets.filter(x=>x.id!==target.id).slice(0,2),eggs[1],...pets.filter(x=>x.id!==target.id).slice(2)].map(x=>tile(x,false)).join('')+'</section><p class="note">Les œufs sélectionnés sont utilisés. Les familiers restent.</p>';
+  dock.hidden=false;
+  dock.innerHTML='<div><div class="summary"><span role="status">'+c.count+' sélectionné'+(c.count===1?'':'s')+' · +'+c.xp+' XP</span>'+(c.count?'<button class="change" style="min-height:auto" data-clear>Effacer</button>':'')+'</div><button class="cta" data-apply '+(!c.count?'disabled':'')+'>Améliorer (test)</button></div>';
+ }
+ if(focus){const el=document.querySelector(focus);if(el&&!el.disabled)el.focus({preventScroll:true});}
+}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b||b.disabled)return;
+ if(b.hasAttribute("data-change")){view="target";done="";picks={};paint('[data-target]');return;}
+ if(b.dataset.target){target=pets.find(x=>x.id===b.dataset.target);view="sources";picks={};done="";paint("[data-pick]");return;}
+ if(b.dataset.pick){
+  const id=b.dataset.pick,e=eggs.find(x=>x.id===id),n=picks[id]||0;
+  picks[id]=e?(n+1)%(e.n+1):Number(!n);done="";paint('[data-pick="'+id+'"]');return;
+ }
+ if(b.hasAttribute("data-clear")){picks={};paint("[data-pick]");return;}
+ if(b.hasAttribute("data-apply")){
+  const c=calc();if(!c.count)return;
+  for(const x of c.chosen){if(x.id.startsWith("e"))x.n-=picks[x.id];else rested.add(x.id);}
+  target.xp=(target.xp+c.xp)%100;target.level+=c.lv;target.atk+=c.atk;target.hp+=c.hp;
+  picks={};done="+"+c.xp+" XP · Tes "+pets.length+" familiers sont toujours là.";paint("[data-change]");
+ }
+});
+paint();
+</script></body></html>

@@ -1,0 +1,9 @@
+# Shadowreach : amélioration des familiers (reprise Codex)
+
+**Périmètre.** Branche de test séparée. Ne pas changer le chat, la forge, le combat ou la version mobile active. Reprendre le parcours de `mobile-previews/familiers-310.html` ; c'est un prototype autonome avec données fictives, sans accès à une sauvegarde.
+
+1. Choisir d'abord le familier cible par ID (deux Loups identiques restent deux choix), puis voir un seul inventaire mêlant les exemplaires possédés et les œufs en stock. La cible ne peut pas être son propre apport. Conserver la cible en vue ; afficher seulement niveaux, ATQ, PV, XP, gains et bouton d'amélioration.
+2. Prévisualiser les effets sans écrire. Ne pas appeler `fusePets` : dans GO309, `petFusionPlanGO264` choisit la cible automatiquement et `fusePets` retire des IDs, crée un nouvel ID et peut déplacer le principal. Repères : `forge-lab-game-2.js`, fonctions `petFusionPlanGO264` / `fusePets`; UI actuelle `familiar-flat-ui-authority-v309.js`, actions `previewPetFusion264` / `confirmPetFusion264`.
+3. Le chemin réel doit conserver **tous** les familiers, leurs IDs, leurs places d'équipe et leur progression. La cible garde son ID. Si les œufs sont utilisés, vérifier le vrai stock à la confirmation et déduire exclusivement les œufs choisis, une seule fois.
+4. Le plafond, l'XP et la façon de renouveler l'aide des familiers sont à définir avant une mise en ligne. Ne pas recopier les valeurs ni le verrou fictif de la démo. Prévenir toute progression illimitée en réutilisant le même doublon ou en appuyant deux fois. Pas de migration destructive ; test de rechargement et import des anciennes sauvegardes.
+5. Tests bloquants : cible et doublon identiques ; sélection mixte ; stock d'un œuf qui a changé ; annulation sans mutation ; double tap ; tous les IDs et les trois slots inchangés ; restauration et rechargement. Valider à 320 et 390 px avec sauvegarde fictive.
