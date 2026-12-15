@@ -970,7 +970,7 @@ const encreDuel350=(()=>{
   if(enabled)load();
  }
  const supported=e=>e&&e.alive&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
- const scene=c=>enabled&&ready&&c?.ctx==='campaign'&&c.floor<=3;
+ const scene=c=>enabled&&c?.ctx==='campaign';
  const sword=(weapon)=>weapon==='epee';
  function pose(left){
   if(left<=0)return 'i0';
@@ -1000,7 +1000,7 @@ const encreDuel350=(()=>{
   g.drawImage(im,-x*s,-y*s,im.width*s,im.height*s);g.restore();
  }
  function draw(layer,c,weapon,target){
-  if(!scene(c))return;
+  if(!ready||!scene(c))return;
   const active=sword(weapon)&&supported(target);
   if(!active)return;
   const hero=layer.querySelector('[data-fighter-go141="hero"]');
