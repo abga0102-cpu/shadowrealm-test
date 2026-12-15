@@ -1,0 +1,15 @@
+/* Only the opt-in starter duel hides legacy art and impact overlays. */
+#arena #aLayer .unit[data-duel347]{scale:1!important;overflow:visible!important}
+#arena .unit[data-duel347] .heroSkin238,#arena .unit[data-duel347]>img,
+#arena .unit[data-duel347] [data-impact-go183]{display:none!important}
+#arena #aLayer:has([data-duel347]) .float{display:none!important}
+#arena #aLayer .unit[data-duel347] .duel347{
+ position:absolute;display:block;max-width:none;bottom:0;left:-12%;width:124%;height:124%;overflow:visible;
+ pointer-events:none;filter:drop-shadow(0 1px 0 #fef1ad35)
+}
+#arena #aLayer .unit[data-duel347="orc"] .duel347{transform:scaleX(-1)}
+#arena #aLayer .unit[data-duel347] .hpMini{margin-top:-17px!important}
+#arena #aLayer .unit[data-duel347] .foeTag{display:none!important}
+#arena #aLayer .unit[data-duel347] .ushadow{top:94%!important;height:7%!important}
+#arena #aLayer .unit[data-duel347="hero"]{translate:calc(-1 * clamp(13px,4vw,16px)) 0}
+#arena #aLayer .unit[data-duel347="orc"]{translate:clamp(13px,4vw,16px) 0}
