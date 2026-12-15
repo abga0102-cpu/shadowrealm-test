@@ -1,115 +1,42 @@
-/* GO314 visual prototype: isolated to Shadowreach's canonical accomplishments modal. */
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"] {
-  --gr-black:#16131a;--gr-sheet:#261d27;--gr-ink:#fff1d2;
-  --gr-soft:#e0ceb4;--gr-gold:#e9ba73;--gr-edge:#775846;
-  padding:10px!important;color:var(--gr-ink);
-  background:radial-gradient(ellipse at 60% 0,#422637 0,transparent 58%),var(--gr-black)!important;
-  border:1px solid #6a4b41;border-radius:12px;
+/* GO316 : l’illustration porte le côté fantasy, pas les bordures. */
+#overlay:is(#overlay,#shadow316)>.card:has(.srAch139.passSimple289){background:#10141e!important;border-color:#2b3244!important;border-radius:20px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289[data-ach-canonical-v139="1"]{background:#10141e!important;padding:9px!important;border-radius:18px!important;color:#edf2ff}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero{
+ min-height:130px!important;display:flex!important;flex-direction:column;justify-content:center;isolation:isolate;
+ position:relative;overflow:hidden!important;padding:18px 34px 15px 13px!important;text-align:left!important;margin:0 0 13px!important;
+ background:linear-gradient(90deg,#121829 0,rgba(18,24,41,.93) 34%,rgba(18,24,41,0) 84%),url('astral316.svg') center 53%/cover!important;
+ border:0!important;border-radius:14px!important;box-shadow:none!important;
 }
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"] .achPassHero {
-  isolation:isolate;position:relative;overflow:hidden!important;margin:0 0 12px!important;
-  padding:24px 52px 20px 14px!important;text-align:left!important;border:1px solid #94684a!important;
-  border-radius:8px!important;background:radial-gradient(ellipse at 12% 100%,#6a362d,transparent 74%),linear-gradient(125deg,#38222d,#1d1924)!important;
-  box-shadow:inset 0 0 0 3px #201822,inset 0 0 0 4px #7f5a46,0 6px 14px #09070e80!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"] .achPassHero:after {
-  content:"✦";position:absolute;z-index:-1;right:9px;bottom:-29px;color:#dab68532;font:134px/1 Georgia;pointer-events:none;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero h2 {margin:0;color:#ffe9bb;font:bold clamp(20px,5vw,26px)/1.1 Georgia,serif!important;letter-spacing:-.3px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero p {margin:7px 0 0;color:#f8deb4;font:600 13px/1.3 system-ui!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero .passClose289 {min-width:44px!important;min-height:44px!important;top:8px!important;right:5px!important;color:#ffe9bb!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab {min-height:44px!important;background:#271f2b!important;border-color:#594451!important;color:#efddbd!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab.on {border-color:#e4b570!important;color:#241722!important;background:#e4b570!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achRewardFilters {margin-bottom:12px}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achRewardFilters button {min-height:44px!important;border-radius:6px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 {margin:12px 0}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 h3 {
-  color:#efd3a1!important;font:bold 17px/1.25 Georgia,serif!important;margin:0 1px 5px!important;text-transform:none!important;letter-spacing:0!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow {
-  border-radius:8px!important;padding:10px!important;border:1px solid var(--gr-edge)!important;
-  background:linear-gradient(112deg,#302331,var(--gr-sheet))!important;box-shadow:0 3px 10px #0e0a12a0!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimable466{
-  border-color:#c58b58!important;background:radial-gradient(ellipse at 92% 20%,#66322c,transparent 74%),#342633!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimed466 {opacity:1!important;background:#231f28!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjective {border-color:#8e675152!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveMark466{
-  color:#f7d8a6!important;background:#422735!important;border:1px solid #ac7652!important;border-radius:50%!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achRowClaimable466 .achObjectiveMark466 {
-  background:#94473e!important;color:#fff4d2!important;box-shadow:0 0 0 2px #b6644d55!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 b{color:#fff1d2!important;font-size:15px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 small{color:#e0ceb4!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 small:empty{display:none!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466 {height:5px!important;background:#171118!important;border-color:#6d4d40!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466 i {background:linear-gradient(90deg,#ad6151,#e8ba74)!important;box-shadow:none!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achRewardText {color:#f3dfb9!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward .btn[data-primary="true"] {background:#edbb76!important;color:#2c1920!important;border:1px solid #ffe1ab!important;box-shadow:none!important;font-weight:850!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achFold308 {background:#27202b!important;color:#ead8ba!important;border-color:#775846!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achFold308 > summary {min-height:44px!important;color:#ecdbbd!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 [data-ach-state="progress"] .achReward:not(.premium) > .achState:not(.done) {display:none!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward {
-  background:#251b27!important;border-color:#805b495e!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward .btn[data-primary="true"] {font:850 14px/1.2 system-ui!important;letter-spacing:0!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward .achState.done {font:700 12px/1.3 system-ui!important;color:#bae6ba!important}
-/* GO315. An illustrated quest atlas, not just a reskin. */
-#overlay:is(#overlay,#shadowGrimoire314)>.card:has(.srAch139.passSimple289){
- background:#15191c!important;border:1px solid #aa8b52!important;border-radius:6px!important;box-shadow:0 12px 40px #000b!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"]{
- --gr-ink:#f4ead1;--gr-soft:#e0d1a9;--gr-gold:#e5c27d;--gr-edge:#8e7958;
- background:repeating-linear-gradient(45deg,#16191b 0 2px,#181c1e 2px 3px)!important;
- border-color:#76694a!important;border-radius:4px!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"] .achPassHero{
- min-height:114px!important;padding:37px 38px 17px 12px!important;border-radius:4px!important;
- border-color:#b69a62!important;background:linear-gradient(90deg,#0c131af5 0,#0e181cc0 44%,transparent 100%),url('quest-atlas315.svg') center/cover no-repeat!important;
- box-shadow:inset 0 0 0 3px #10181c55,inset 0 0 0 4px #dcbf7c42!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero:before{
- content:"✦  CHRONIQUES DE SHADOW";position:absolute;top:15px;left:13px;
- color:#f0d7a0;font:700 9px/1 system-ui;letter-spacing:1.55px;z-index:1;pointer-events:none;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289[data-ach-canonical-v139="1"] .achPassHero:after{content:none!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero h2{color:#fff3d4!important;text-shadow:0 2px 5px #090e12!important;font-size:clamp(20px,5.4vw,27px)!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achPassHero p{color:#e5d9bb!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs{
- background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:0!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab{
- background:#202828!important;border:1px solid #665b43!important;color:#e3d4ad!important;font-size:0!important;
- border-radius:3px!important;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab:before{content:"✧";font:700 16px/1 serif}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab span{font-size:11px!important;line-height:1.2!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achTabs button.achTab.on{background:#d6be86!important;color:#241e19!important;border-color:#e8c37a!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achRewardFilters button{border:1px solid #73664e!important;background:#222725!important;color:#eadbb5!important;box-shadow:none!important;border-radius:4px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achRewardFilters button[aria-pressed=true]{background:#dfc58c!important;color:#281f15!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow{
- background:radial-gradient(ellipse at 0% 50%,#bba46d44,transparent 65%),linear-gradient(135deg,#e9d8ae,#ddc18d)!important;
- color:#30261c!important;border:1px solid #9a7c44!important;border-radius:4px!important;box-shadow:inset 0 0 0 3px #fff3cc5d,0 6px 12px #08080b90!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimable466{
- background:radial-gradient(ellipse at 0% 0%,#f7e6bd,transparent 68%),linear-gradient(135deg,#e7d4a0,#d6af72)!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimed466{background:#baaa85!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveMark466{
- border:1px solid #594d32!important;background:#374645!important;color:#fff4d3!important;outline:1px solid #a48d59;outline-offset:1px;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achRowClaimable466 .achObjectiveMark466{
- background:#84393e!important;border-color:#5b242c!important;box-shadow:inset 0 0 0 2px #c46c6377!important;
-}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 b{color:#2c231c!important;font:700 16px/1.26 Georgia,serif!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 small{color:#4b3b2c!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466{background:#baa178!important;border-color:#9c8258!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466 i{background:#576c59!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward{background:#6c4b2517!important;border-color:#a688574f!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achRewardText {color:#302316!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward .btn[data-primary=true]{background:#74343d!important;border-color:#542128!important;color:#fff1d2!important;border-radius:4px!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achGroup308 .achReward .achState.done{color:#264434!important;background:#52683d1a!important;border-color:#566e46!important}
-#overlay:is(#overlay,#shadowGrimoire314) .srAch139.passSimple289 .achFold308{background:#212523!important;border-color:#79684a!important;border-radius:4px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero:after{content:none!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero:before{content:"PROGRESSION";display:block!important;position:static!important;color:#b1bfdf;font:800 9px/1 system-ui;letter-spacing:1.55px;margin-bottom:8px;pointer-events:none}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero h2{color:#f4f6ff!important;margin:0!important;font:850 clamp(18px,5.25vw,23px)/1.08 system-ui!important;letter-spacing:-.7px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero p{color:#d5dff2!important;font:600 12px/1.35 system-ui!important;margin:7px 0 0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achPassHero .passClose289{min-width:44px!important;min-height:44px!important;right:4px!important;top:3px!important;background:#151c2bd9!important;border:0!important;color:#f4f6ff!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;background:transparent!important;border:0!important;border-bottom:1px solid #2e3748!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:3px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achTabs button.achTab{min-height:44px!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;background:transparent!important;color:#aab8d2!important;border-radius:0!important;font-size:0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achTabs button.achTab span{font:750 12px/1.1 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achTabs button.achTab.on{color:#a7f5e3!important;border-bottom-color:#87eddb!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achRewardFilters button{min-height:44px!important;border:0!important;background:#1a2131!important;color:#bfcbe3!important;border-radius:10px!important;box-shadow:none!important;font:750 11px/1 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achRewardFilters button[aria-pressed=true]{background:#29364d!important;color:#eff6ff!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achCatIcon466,#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achCategorySummary{display:none!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achCatTitle{margin:8px 0 0!important;padding:0!important;border-bottom:0!important;font:850 10px/1.2 system-ui!important;letter-spacing:1.4px!important;color:#aebbd8!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308{margin:12px 0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 h3{margin:0 0 6px!important;color:#e5ecfb!important;font:850 12px/1.2 system-ui!important;letter-spacing:0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achPassRow{padding:10px!important;background:#192030!important;border:1px solid #29334b!important;border-radius:12px!important;box-shadow:none!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimable466{background:radial-gradient(ellipse at 86% 0%,#263d5e,transparent 68%),#192235!important;border-color:#5a9a9d!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achPassRow.achRowClaimed466{opacity:1!important;background:#192030!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjective{border:0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveMark466{background:#2c3a54!important;color:#c1d9fa!important;border:0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achRowClaimable466 .achObjectiveMark466{background:#214743!important;color:#b7fae6!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 b{color:#f4f6ff!important;font:800 16px/1.18 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 small{color:#bac7df!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveCopy466 small:empty{display:none!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466{height:5px!important;background:#29334a!important;border:0!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achObjectiveProgress466 i{background:linear-gradient(90deg,#789edb,#8ce6d3)!important;box-shadow:none!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achReward{background:transparent!important;border:0!important;box-shadow:none!important;padding:3px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achRewardText{color:#d4e4ff!important;font:650 13px/1.35 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achReward .btn[data-primary=true]{background:#9df0dc!important;border:0!important;color:#123238!important;box-shadow:none!important;border-radius:8px!important;min-height:46px!important;font:850 14px/1 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achGroup308 .achReward .achState.done{color:#b6eddd!important;font:700 12px/1.3 system-ui!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achFold308{background:transparent!important;border:0!important;border-bottom:1px solid #293247!important;border-radius:0!important;color:#cad6ed!important;padding:0 5px!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 .achFold308>summary{min-height:44px!important;color:#bccbe6!important}
+#overlay:is(#overlay,#shadow316) .srAch139.passSimple289 [data-ach-state=progress] .achReward:not(.premium)>.achState:not(.done){display:none!important}
