@@ -33,9 +33,11 @@ var DIFFICULTIES=[
 ];
 /* Test-only proposal. Keep absolute stage IDs, total length and encounter cadence. */
 if(window.__srPracticeRequested317){
-  DIFFICULTIES[1].end=300;
+  DIFFICULTIES[0].label='Amateur';
+  DIFFICULTIES[1].start=201;DIFFICULTIES[1].end=300;
   DIFFICULTIES[2].start=301;DIFFICULTIES[2].end=360;
   DIFFICULTIES[3].start=361;
+  DIFFICULTIES.splice(1,0,{id:'facile',label:'Facile',start:101,end:200});
 }
 
 function clampFloor(f){f=Math.floor(Number(f)||1);return Math.max(1,Math.min(CAMPAIGN_MAX,f));}

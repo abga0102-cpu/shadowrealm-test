@@ -541,11 +541,15 @@ try{
   }
 }catch(_){}
 
+function earlyStageLabel324(f){
+ if(window.__srPracticeRequested317&&typeof window.__srCampaignLabel==='function')return window.__srCampaignLabel(f).replace(' · ',' ');
+ return 'Facile '+(typeof window.__srCampaignStageLabel==='function'?window.__srCampaignStageLabel(f):'1-'+f);
+}
 function v461NextStep(s){
   if(!v461Active(s))return null;
   var o=s.onboardingV461||{},highest=v461Highest(s),lvl=heroCampaignFloorGO120(s);
   if(Math.max(0,Number(s.forge&&s.forge.summonCount)||0)<1)
-    return {id:'forge',title:'Forge',note:'Atteins Facile 1-2 puis forge ta première pièce.',now:Math.min(highest,2),max:2,go:'accueil',ready:highest>=2};
+    return {id:'forge',title:'Forge',note:'Atteins '+earlyStageLabel324(2)+' puis forge ta première pièce.',now:Math.min(highest,2),max:2,go:'accueil',ready:highest>=2};
   if(!heroFeatureUnlockedGO120(s,"skills"))
     return {id:'skillsUnlock',title:'Compétences',note:'Atteins l’étage '+SKILL_UNLOCK_LEVEL+'.',now:lvl,max:SKILL_UNLOCK_LEVEL,go:'accueil',ready:false};
   if(Number(o.freeSkillSummons)>0)
@@ -557,13 +561,13 @@ function v461NextStep(s){
   if(!boss5){
     var buildReady=highest>=V462_BUILD_INTRO_FLOOR;
     return {id:'build',title:'Prépare ton build',
-      note:buildReady?'Équipe tes meilleures pièces avant le Boss de Facile 1-5.':'Atteins Facile 1-5.',
+      note:buildReady?'Équipe tes meilleures pièces avant le Boss de '+earlyStageLabel324(5)+'.':'Atteins '+earlyStageLabel324(5)+'.',
       now:Math.min(highest,V462_BUILD_INTRO_FLOOR),max:V462_BUILD_INTRO_FLOOR,
       go:buildReady?'equipement':'accueil',ready:buildReady};
   }
 
   if(!o.starterEggGranted)
-    return {id:'familiarIntro',title:'Familiers',note:'Atteins Facile 1-8 pour recevoir ton premier œuf.',
+    return {id:'familiarIntro',title:'Familiers',note:'Atteins '+earlyStageLabel324(8)+' pour recevoir ton premier œuf.',
       now:Math.min(highest,V462_FAMILIAR_INTRO_FLOOR),max:V462_FAMILIAR_INTRO_FLOOR,go:'accueil',ready:false};
 
   var starter=(s.eggs||[]).find(function(e){return e&&e.id===o.starterEggId;});
