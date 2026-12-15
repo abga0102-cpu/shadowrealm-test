@@ -968,7 +968,12 @@ const encreDuel350=(()=>{
  f0:[265,478,.563],f1:[231,478,.563],f2:[264,478,.563],h1:[257,430,.455],
  i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49],
  m0:[256,450,.49],m1:[256,450,.49],m2:[256,450,.49],m3:[256,450,.49],m4:[256,450,.49],m5:[256,450,.49]};
- const groups={base:Object.keys(art).filter(k=>k[0]!=='m'),hammer:['m0','m1','m2','m3','m4','m5'],pet:['p0','p1','p2']};
+ const rangerFrames={enemy_skeleton:['a0','a1','a2'],enemy_mage:['w0','w1','w2']};
+ for(const [keys,scale] of [[rangerFrames.enemy_skeleton,.47],[rangerFrames.enemy_mage,.48]])
+  for(const key of keys)art[key]=[256,450,scale];
+ const groups={base:Object.keys(art).filter(k=>k[0]==='f'||k[0]==='i'||k==='h1'),
+  hammer:['m0','m1','m2','m3','m4','m5'],pet:['p0','p1','p2'],
+  enemy_skeleton:rangerFrames.enemy_skeleton,enemy_mage:rangerFrames.enemy_mage};
  const ready=new Set(),pending=new Set();
  function load(){
   for(const [group,keys] of Object.entries(groups)){
@@ -1022,9 +1027,15 @@ const encreDuel350=(()=>{
   if(!scene(c))return;
   const units=new Map(Array.from(layer.querySelectorAll('[data-fighter-go141]'),unit=>[unit.dataset.fighterGo141,unit]));
   for(const enemy of c.enemies){
-   if(!ready.has("base")||!supported(enemy))continue;
-   const hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
-   paint(units.get('enemy-'+enemy.id),hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
+   const unit=units.get('enemy-'+enemy.id);
+   const id=enemy.type?.img, hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
+   const ranged=enemy.alive&&!enemy.boss&&!enemy.small&&enemy.ranged&&rangerFrames[id];
+   if(ranged&&ready.has(id)){
+    // The existing tick starts the pose and spawns the projectile together.
+    paint(unit,ranged[hit>.12?2:att>.055?1:0],hit>0?-.04*hit:0,true);
+   }else if(ready.has("base")&&supported(enemy)){
+    paint(unit,hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
+   }
   }
   const hammer=weapon==='masse'&&ready.has('hammer');
   if(!hammer&&(!ready.has('base')||!sword(weapon)||!supported(target)))return;
