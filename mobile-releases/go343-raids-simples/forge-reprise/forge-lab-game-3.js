@@ -1001,20 +1001,20 @@ const encreDuel350=(()=>{
  }
  function draw(layer,c,weapon,target){
   if(!ready||!scene(c))return;
-  const active=sword(weapon)&&supported(target);
-  if(!active)return;
-  const hero=layer.querySelector('[data-fighter-go141="hero"]');
-  const foe=[...layer.querySelectorAll('[data-fighter-go141]')].find(x=>x.dataset.fighterGo141==='enemy-'+target.id);
-  if(!hero||!foe)return;
+  const units=new Map(Array.from(layer.querySelectorAll('[data-fighter-go141]'),unit=>[unit.dataset.fighterGo141,unit]));
+  for(const enemy of c.enemies){
+   if(!supported(enemy))continue;
+   const hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
+   paint(units.get('enemy-'+enemy.id),hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
+  }
+  if(!sword(weapon)||!supported(target))return;
   const dis=target.x-c.heroX;
-  const h=pose(c.heroAttacking||0),foeHit=Math.min(1,(target.hitFlash||0)/.18);
+  const h=pose(c.heroAttacking||0);
   const approach=c.heroAttacking<=0&&dis>48;
-  const foeAttack=target.attacking||0;
   let heroLean=approach?-.07:0;
   if(h==='i4')heroLean=-.045;
   if(c.heroHit>0)heroLean+=.06;
-  paint(hero,h,heroLean,false);
-  paint(foe,foeHit>.12?'f1':foeAttack>.06?'f2':'f0',foeHit>0?-.065*foeHit:foeAttack>.06?.07:0,true);
+  paint(units.get('hero'),h,heroLean,false);
  }
  return {scene,draw,toggle,enabled:()=>enabled};
 })();
