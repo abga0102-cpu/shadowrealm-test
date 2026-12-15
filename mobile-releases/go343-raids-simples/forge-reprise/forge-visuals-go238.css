@@ -576,3 +576,19 @@ body.srFantasyArt273 #app.srHomeFullArena:has(.dock239){
 
 /* Let the real raid exit button receive taps during combat. */
 body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{display:none!important}
+
+/* Only the local, opted-in study scene. */
+#arena[data-encre-study] #arenaBg{background-image:url(encre/plate.webp)!important;background-position:center 73%!important;background-size:cover!important;filter:none!important;opacity:1!important}
+#arena[data-encre-study] #arenaBg:after{display:none!important}
+#arena[data-encre-study] .unit[data-encre-actor]{overflow:visible!important;transform:none!important;scale:1!important}
+#arena[data-encre-study] .unit[data-encre-actor] > .heroSkin238,
+#arena[data-encre-study] .unit[data-encre-actor] > .srWeapon,
+#arena[data-encre-study] .unit[data-encre-actor] > img{display:none!important}
+#arena[data-encre-study] .unit[data-encre-actor] > .encre-actor{pointer-events:none;position:absolute;display:block;bottom:0;left:-47%;width:194%;height:153%;max-width:none;z-index:1}
+#arena .unit .encre-actor{display:none}
+#arena[data-encre-study] .unit[data-encre-actor] .hpMini{z-index:3}
+#arena[data-encre-study] .unit[data-encre-actor] > .encre-actor{left:-72%;width:244%;height:192%}
+#arena[data-encre-study] .unit[data-encre-actor="heros"] > .encre-actor{margin-left:-7%}
+#arena[data-encre-study] .unit[data-encre-actor="gardien"] > .encre-actor{margin-left:7%}
+#arena[data-encre-study] .unit[data-encre-actor="gardien"] > .hpMini{top:-31px!important}
+#arena[data-encre-study] .unit[data-encre-actor="heros"] > .hpMini{top:-25px!important}

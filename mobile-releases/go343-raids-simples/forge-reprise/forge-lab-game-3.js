@@ -775,7 +775,7 @@ function reconcileArenaGO141(layer,html){
     const children=Array.from(fresh.children).map(n=>n===(nextSkin||target)?(skin||image):keepWeapon&&n===freshWeapon?existingWeapon:stableDecorationGO145(live,n));
     if(keepWeapon){patchArenaNodeGO141(existingWeapon,freshWeapon);patchArenaNodeGO141(weaponImg,nextWeaponImg);}
     const keep=new Set(children);
-    for(const n of Array.from(live.children))if(!keep.has(n)&&!n.classList.contains("feet282"))n.remove();
+    for(const n of Array.from(live.children))if(!keep.has(n)&&!n.classList.contains("feet282")&&!n.classList.contains("encre-actor"))n.remove();
     let cursor=live.firstElementChild;
     for(const n of children){if(n===cursor)cursor=cursor.nextElementSibling;else live.insertBefore(n,cursor);}
     return live;
@@ -943,6 +943,65 @@ let lastPaint281=null,visualStep281=0;
 function visualTime281(left){
   return left>0?Math.max(0,left-visualStep281):0;
 }
+/* Shadowreach: experimental rendering only. No input, save or combat mutations. */
+const encreDuel350=(()=>{
+ const enabled=new URL(location.href).searchParams.get('encre')!=='0'&&window.__srPracticeRequested317===true;
+ if(!enabled)return null;
+ const images={}, rigs=new WeakMap(), art={
+ f0:[265,478,.563],f1:[231,478,.563],f2:[264,478,.563],h1:[257,430,.455],
+ i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49]};
+ let ready=false;
+ Promise.all(Object.keys(art).map(async key=>{const img=new Image();img.src='encre/'+key+'.webp';await img.decode();images[key]=img;})).then(()=>{ready=true;}).catch(()=>{});
+ const supported=e=>e&&e.alive&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
+ const scene=c=>ready&&c?.ctx==='campaign'&&c.floor<=3;
+ const sword=(weapon)=>weapon==='epee';
+ function pose(left){
+  if(left<=0)return 'i0';
+  if(left>.17)return 'i1';
+  if(left>.143)return 'i2';
+  if(left>.112)return 'h1';
+  if(left>.0805)return 'i3';
+  if(left>.045)return 'i4';
+  if(left>.012)return 'i5';
+  return 'i0';
+ }
+ function paint(unit,key,lean,isFoe){
+  if(!unit)return;
+  let rig=rigs.get(unit);
+  if(!rig){
+   const el=document.createElement('canvas');el.className='encre-actor';el.width=420;el.height=332;el.setAttribute('aria-hidden','true');
+   rig={el,ctx:el.getContext('2d'),key:'',lean:NaN};
+   rigs.set(unit,rig);
+  }
+  if(rig.el.parentNode!==unit)unit.appendChild(rig.el);
+  unit.dataset.encreActor=isFoe?'gardien':'heros';
+  unit.dataset.encrePose=key;
+  if(rig.key===key&&rig.lean===lean)return;
+  rig.key=key;rig.lean=lean;
+  const g=rig.ctx,[x,y,s]=art[key],im=images[key];
+  g.clearRect(0,0,420,332);g.save();g.translate(210,330);g.transform(1,0,lean,1,0,0);
+  g.drawImage(im,-x*s,-y*s,im.width*s,im.height*s);g.restore();
+ }
+ function draw(layer,c,weapon,target){
+  if(!scene(c))return;
+  const active=sword(weapon)&&supported(target);
+  if(!active)return;
+  const hero=layer.querySelector('[data-fighter-go141="hero"]');
+  const foe=[...layer.querySelectorAll('[data-fighter-go141]')].find(x=>x.dataset.fighterGo141==='enemy-'+target.id);
+  if(!hero||!foe)return;
+  const dis=target.x-c.heroX;
+  const h=pose(c.heroAttacking||0),foeHit=Math.min(1,(target.hitFlash||0)/.18);
+  const approach=c.heroAttacking<=0&&dis>48;
+  const foeAttack=target.attacking||0;
+  let heroLean=approach?-.07:0;
+  if(h==='i4')heroLean=-.045;
+  if(c.heroHit>0)heroLean+=.06;
+  paint(hero,h,heroLean,false);
+  paint(foe,foeHit>.12?'f1':foeAttack>.06?'f2':'f0',foeHit>0?-.065*foeHit:foeAttack>.06?.07:0,true);
+ }
+ return {scene,draw};
+})();
+
 function drawArena() {
   if (!arenaEl || !arenaNodes || !document.body.contains(arenaEl)) return;
   const c = combat;
@@ -1042,13 +1101,15 @@ function drawArena() {
     sub = '<span class="fPill elite">' + ic("star", 10) + "Gardien · Épreuve" + "</span>";
   }
   if (lastSub !== sub) { arenaNodes.sub.innerHTML = sub; lastSub = sub; }
+  const encreScene=Boolean(encreDuel350?.scene(c));
+  arenaEl.toggleAttribute("data-encre-study",encreScene);
   const bgUrl = 'url("' + bgFor(c.bg) + '")';
   if (arenaNodes.bg.style.backgroundImage !== bgUrl) arenaNodes.bg.style.backgroundImage = bgUrl;
   // The Home arena backdrop already includes foreground and terrain. Keep
   // the fight on that painted ground, without a second layer of loose props.
-  const dKey = forgeHomeScene ? 'forge-home:painted-scene' : c.bg + "|" + (c.ctx === "campaign" ? c.floor : c.raidId || c.ctx);
+  const dKey = encreScene ? "encre:painted-scene" : forgeHomeScene ? 'forge-home:painted-scene' : c.bg + "|" + (c.ctx === "campaign" ? c.floor : c.raidId || c.ctx);
   if (lastDecor !== dKey) {
-    arenaNodes.decor.innerHTML = forgeHomeScene ? '' : decorHTML(c.bg, c.floor || 1);
+    arenaNodes.decor.innerHTML = (encreScene||forgeHomeScene) ? '' : decorHTML(c.bg, c.floor || 1);
     lastDecor = dKey;
   }
 
@@ -1197,6 +1258,7 @@ function drawArena() {
   });
 
   reconcileArenaGO141(arenaNodes.layer,html);
+  if(encreScene)encreDuel350.draw(arenaNodes.layer,c,D.weapon,tgt);
 
   // victory / defeat banner
   const flashing = floorFlash && Date.now() < floorFlash.until;
