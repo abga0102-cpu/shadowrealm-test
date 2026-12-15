@@ -863,9 +863,11 @@ const arenaFamiliarArt297 = {
   "art/pet_oiseau_feu.png":"art/familiers/pet_oiseau_feu-go297.webp"
 };
 // A separate plane never inherits aLayer hit shake, lunge or recoil.
-function paintTeam283(layer,team,x,ground,unit){
+const encrePetGait354=new WeakMap();
+function paintTeam283(layer,team,x,ground,unit,c){
   if(!layer)return;
-  const images=team.map(p=>{const original=petArt(p);return arenaFamiliarArt297[original]||original;});
+  const newCat=Boolean(encreDuel350?.cat(c));
+  const images=team.map(p=>{const original=petArt(p);return newCat&&original==="art/pet_felin_electrique.png"?"encre/p0.webp":arenaFamiliarArt297[original]||original;});
   const key=images.join("|");
   if(layer.dataset.team!==key){
     layer.dataset.team=key;
@@ -876,6 +878,7 @@ function paintTeam283(layer,team,x,ground,unit){
       img.dataset.companionSpecies=species;
       slot.dataset.companionSpecies=species;
       slot.dataset.gait=species==="oiseau"?"winged":"ground";
+      if(images[i]==="encre/p0.webp")slot.dataset.encreCat="1";
       slot.appendChild(img);
       return slot;
     }));
@@ -885,6 +888,18 @@ function paintTeam283(layer,team,x,ground,unit){
   const rear=Math.max(4,x-5);
   const desired=Math.max(19,Math.min(50,unit*(team.length===1?.64:.52)));
   const slotsInTeam=[...layer.children];
+  if(newCat){
+    const g=encrePetGait354.get(layer)||{x,distance:0};
+    const dx=Math.abs(x-g.x);g.x=x;
+    const walking=dx>.08&&dx<30&&!forgeCompanionReducedMotion261?.matches;
+    if(walking)g.distance+=dx;else g.distance=0;
+    encrePetGait354.set(layer,g);
+    const frame=walking?[0,1,0,2][Math.floor(g.distance/6)%4]:0;
+    for(const slot of slotsInTeam)if(slot.dataset.encreCat){
+      const img=slot.firstElementChild,next="encre/p"+frame+".webp";
+      if(img.getAttribute("src")!==next)img.src=next;
+    }
+  }else encrePetGait354.delete(layer);
   const walkers=slotsInTeam.filter(slot=>slot.dataset.gait==="ground").length;
   // Fade into a more open floor formation near the left edge, not a pile.
   // Never borrow space from the attack side or lift a terrestrial companion.
@@ -951,13 +966,17 @@ const encreDuel350=(()=>{
  try{enabled=enabled&&localStorage.getItem(preferenceKey)!=='0';}catch(_){}
  const images={}, rigs=new WeakMap(), art={
  f0:[265,478,.563],f1:[231,478,.563],f2:[264,478,.563],h1:[257,430,.455],
- i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49]};
- let ready=false,loading=false;
+ i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49],
+ m0:[256,450,.49],m1:[256,450,.49],m2:[256,450,.49],m3:[256,450,.49],m4:[256,450,.49],m5:[256,450,.49]};
+ const groups={base:Object.keys(art).filter(k=>k[0]!=='m'),hammer:['m0','m1','m2','m3','m4','m5'],pet:['p0','p1','p2']};
+ const ready=new Set(),pending=new Set();
  function load(){
-  if(ready||loading)return;
-  loading=true;
-  Promise.all(Object.keys(art).map(async key=>{const img=new Image();img.src='encre/'+key+'.webp';await img.decode();images[key]=img;}))
-   .then(()=>{ready=true;},()=>{}).finally(()=>{loading=false;});
+  for(const [group,keys] of Object.entries(groups)){
+   if(ready.has(group)||pending.has(group))continue;
+   pending.add(group);
+   Promise.all(keys.map(async key=>{const img=new Image();img.src='encre/'+key+'.webp';await img.decode();images[key]=img;}))
+    .then(()=>ready.add(group),()=>{}).finally(()=>pending.delete(group));
+  }
  }
  if(enabled)load();
  function toggle(){
@@ -1000,23 +1019,25 @@ const encreDuel350=(()=>{
   g.drawImage(im,-x*s,-y*s,im.width*s,im.height*s);g.restore();
  }
  function draw(layer,c,weapon,target){
-  if(!ready||!scene(c))return;
+  if(!scene(c))return;
   const units=new Map(Array.from(layer.querySelectorAll('[data-fighter-go141]'),unit=>[unit.dataset.fighterGo141,unit]));
   for(const enemy of c.enemies){
-   if(!supported(enemy))continue;
+   if(!ready.has("base")||!supported(enemy))continue;
    const hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
    paint(units.get('enemy-'+enemy.id),hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
   }
-  if(!sword(weapon)||!supported(target))return;
-  const dis=target.x-c.heroX;
-  const h=pose(c.heroAttacking||0);
+  const hammer=weapon==='masse'&&ready.has('hammer');
+  if(!hammer&&(!ready.has('base')||!sword(weapon)||!supported(target)))return;
+  const dis=target?target.x-c.heroX:0;
+  const left=c.heroAttacking||0;
+  const h=hammer?(left>.173?'m1':left>.130?'m2':left>.080?'m3':left>.045?'m4':left>0?'m5':'m0'):pose(left);
   const approach=c.heroAttacking<=0&&dis>48;
   let heroLean=approach?-.07:0;
-  if(h==='i4')heroLean=-.045;
+  if(h==='i4'||h==='m4')heroLean=-.045;
   if(c.heroHit>0)heroLean+=.06;
   paint(units.get('hero'),h,heroLean,false);
  }
- return {scene,draw,toggle,enabled:()=>enabled};
+ return {scene,draw,toggle,cat:c=>scene(c)&&ready.has("pet"),enabled:()=>enabled};
 })();
 
 function drawArena() {
@@ -1190,7 +1211,7 @@ function drawArena() {
     const visualWeapon = (S.equipped && S.equipped.arme) ? D.weapon : null;
     const team=forgeHomeScene&&c.ctx==="campaign"
       ?petTeamIdsGO123(S).map(id=>S.pets.find(p=>p?.id===id)):[];
-    paintTeam283(arenaNodes.pets,team,P.hero*scale,groundY,size);
+    paintTeam283(arenaNodes.pets,team,P.hero*scale,groundY,size,c);
 
     const stance=heroTime281>0?'strike':heroMoving?'stride':'idle';
     const heroSrc=RANGED_IDS.includes(D.weapon)?ASSETS.hero:spriteFrame("hero",heroTime281,t);
