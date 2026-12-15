@@ -983,9 +983,34 @@ const encreDuel350=(()=>{
   for(const key of keys)art[key]=[256,450,scale];
  const axeFrames=['x0','x1','x2','x3','x4','x5'];
  for(const key of axeFrames)art[key]=[256,450,.49];
+ const walkSets359={x0:['walk-axe1','walk-axe2'],m0:['walk-mallet1','walk-mallet2'],i0:['walk-sword1','walk-sword2'],
+  f0:['walk-guard1','walk-guard2'],a0:['walk-archer1','walk-archer2'],w0:['walk-mage1','walk-mage2']};
+ for(const [idle,keys] of Object.entries(walkSets359)){
+  art[keys[0]]=[256,art[idle][1],art[idle][2]];art[keys[1]]=[256,art[idle][1],art[idle][2]];
+ }
  const groups={base:Object.keys(art).filter(k=>k[0]==='f'||k[0]==='i'||k==='h1'),
   hammer:['m0','m1','m2','m3','m4','m5'],axe:axeFrames,pet:['p0','p1','p2'],
   enemy_skeleton:rangerFrames.enemy_skeleton,enemy_mage:rangerFrames.enemy_mage};
+ for(const [idle,keys] of Object.entries(walkSets359))groups['walk:'+idle]=keys;
+ const steps359=new WeakMap();
+ function walkingFrame359(unit,idle,x,active,stride){
+  const pair=walkSets359[idle];
+  if(!unit)return idle;
+  const now=performance.now();
+  let state=steps359.get(unit);
+  if(!state||!Number.isFinite(x)){steps359.set(unit,{x,phase:0,moved:-Infinity});return idle;}
+  const dx=Math.abs(x-state.x);state.x=x;
+  if(!active||dx>35||reduceImpact334.matches||!pair||!ready.has('walk:'+idle)){
+   state.phase=0;state.moved=-Infinity;return idle;
+  }
+  if(dx>=.02){
+   if(now-state.moved>60)state.phase=.07;
+   state.moved=now;
+   state.phase=(state.phase+dx/stride)%1;
+  }
+  if(now-state.moved>60)return idle;
+  return state.phase<.36?pair[0]:state.phase<.49?idle:state.phase<.86?pair[1]:idle;
+ }
  const ready=new Set(),pending=new Set();
  function load(){
   for(const [group,keys] of Object.entries(groups)){
@@ -1031,7 +1056,7 @@ const encreDuel350=(()=>{
   unit.dataset.encrePose=key;
   if(rig.key===key&&rig.lean===lean)return;
   rig.key=key;rig.lean=lean;
-  const g=rig.ctx,[x,y,s]=art[key],im=images[key];
+  const g=rig.ctx,[x,y,baseScale]=art[key],im=images[key],s=baseScale*(isFoe?1:1.07);
   g.clearRect(0,0,420,332);g.save();g.translate(210,330);g.transform(1,0,lean,1,0,0);
   g.drawImage(im,-x*s,-y*s,im.width*s,im.height*s);g.restore();
  }
@@ -1053,21 +1078,24 @@ const encreDuel350=(()=>{
      // exists when attacking becomes positive, so use the empty bow afterward.
      frame=att>.055?3:drawing?1:0;
     }
-    paint(unit,ranged[frame],hit>0?-.04*hit:0,true);
+    const still=ranged[frame],canStep=c.status==='fight'&&enemy.alive&&att<=0&&!hit&&!enemy.flying&&!enemy.vanish&&!enemy.stagger;
+    const step=walkingFrame359(unit,still,enemy.x,canStep,id==='enemy_mage'?29:31);
+    paint(unit,step,hit>0?-.04*hit:0,true);
    }else if(ready.has("base")&&supported(enemy)){
-    paint(unit,hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
+    const still=hit>.12?'f1':att>.06?'f2':'f0',canStep=c.status==='fight'&&enemy.alive&&!hit&&att<=0&&!enemy.flying&&!enemy.vanish&&!enemy.stagger;
+    paint(unit,walkingFrame359(unit,still,enemy.x,canStep,37),hit>0?-.065*hit:att>.06?.07:0,true);
    }
   }
   const heavy=weapon==='masse'&&ready.has('hammer')?'m':weapon==='hache'&&ready.has('axe')?'x':null;
   if(!heavy&&(!ready.has('base')||!sword(weapon)))return;
-  const dis=target?target.x-c.heroX:0;
   const left=c.heroAttacking||0;
-  const h=heavy?heavy+(left>.173?1:left>.130?2:left>.080?3:left>.045?4:left>0?5:0):pose(left);
-  const approach=c.heroAttacking<=0&&dis>48;
-  let heroLean=approach?-.07:0;
+  const still=heavy?heavy+(left>.173?1:left>.130?2:left>.080?3:left>.045?4:left>0?5:0):pose(left);
+  const hero=units.get('hero'),canStep=c.status==='fight'&&left<=0&&!(c.heroHit>0)&&!(c.heroStun>0);
+  const h=walkingFrame359(hero,still,c.heroX,canStep,33);
+  let heroLean=0;
   if(h==='i4'||h==='m4'||h==='x4')heroLean=-.045;
   if(c.heroHit>0)heroLean+=.06;
-  paint(units.get('hero'),h,heroLean,false);
+  paint(hero,h,heroLean,false);
  }
  return {scene,draw,toggle,cat:c=>scene(c)&&ready.has("pet"),enabled:()=>enabled};
 })();

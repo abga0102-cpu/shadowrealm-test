@@ -593,4 +593,4 @@ body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{displ
 #arena[data-encre-study] .unit[data-encre-actor="heros"] > .encre-actor{margin-left:-7%}
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .encre-actor{margin-left:7%}
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .hpMini{top:-31px!important}
-#arena[data-encre-study] .unit[data-encre-actor="heros"] > .hpMini{top:-25px!important}
+#arena[data-encre-study] .unit[data-encre-actor="heros"] > .hpMini{top:-29px!important}
