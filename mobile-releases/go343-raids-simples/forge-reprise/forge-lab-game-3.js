@@ -968,7 +968,7 @@ const encreDuel350=(()=>{
  f0:[265,478,.563],f1:[231,478,.563],f2:[264,478,.563],h1:[257,430,.455],
  i0:[264,450,.49],i1:[248,450,.49],i2:[237,450,.49],i3:[260,417,.49],i4:[245,417,.49],i5:[241,417,.49],
  m0:[256,450,.49],m1:[256,450,.49],m2:[256,450,.49],m3:[256,450,.49],m4:[256,450,.49],m5:[256,450,.49]};
- const rangerFrames={enemy_skeleton:['a0','a1','a2'],enemy_mage:['w0','w1','w2']};
+ const rangerFrames={enemy_skeleton:['a0','a1','a2','a3'],enemy_mage:['w0','w1','w2']};
  for(const [keys,scale] of [[rangerFrames.enemy_skeleton,.47],[rangerFrames.enemy_mage,.48]])
   for(const key of keys)art[key]=[256,450,scale];
  const groups={base:Object.keys(art).filter(k=>k[0]==='f'||k[0]==='i'||k==='h1'),
@@ -1031,8 +1031,16 @@ const encreDuel350=(()=>{
    const id=enemy.type?.img, hit=Math.min(1,(enemy.hitFlash||0)/.18),att=enemy.attacking||0;
    const ranged=enemy.alive&&!enemy.boss&&!enemy.small&&enemy.ranged&&rangerFrames[id];
    if(ranged&&ready.has(id)){
-    // The existing tick starts the pose and spawns the projectile together.
-    paint(unit,ranged[hit>.12?2:att>.055?1:0],hit>0?-.04*hit:0,true);
+    let frame=hit>.12?2:att>.055?1:0;
+    if(id==='enemy_skeleton'&&frame!==2){
+     const distance=enemy.x-c.heroX;
+     const drawing=c.status==='fight'&&att<=0&&enemy.atkCd>0&&enemy.atkCd<=.14
+      &&distance<=ENEMY_FIRE_RANGE+.01&&!enemy.vanish&&!enemy.flying&&!enemy.stagger;
+     // Only show a nocked arrow during the wind-up. The native shot already
+     // exists when attacking becomes positive, so use the empty bow afterward.
+     frame=att>.055?3:drawing?1:0;
+    }
+    paint(unit,ranged[frame],hit>0?-.04*hit:0,true);
    }else if(ready.has("base")&&supported(enemy)){
     paint(unit,hit>.12?'f1':att>.06?'f2':'f0',hit>0?-.065*hit:att>.06?.07:0,true);
    }
