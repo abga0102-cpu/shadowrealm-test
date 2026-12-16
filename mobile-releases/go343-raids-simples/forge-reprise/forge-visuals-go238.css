@@ -628,3 +628,17 @@ body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{displ
 .forgeTrayRoll362{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;font-size:11px}
 .forgeTrayRoll362 span{border-radius:5px;background:#f7ecd0;padding:3px}
 @media(prefers-reduced-motion:reduce){.forgeQuartz362,.forgeLight362,.forgeFly362{animation:none!important}.forgeFly362{display:none}}
+/* The old three-column dock placed the entire new bench in just one cell. */
+body.srFantasyArt273 #app #screen #homeForge.dock239:has(.forgeDeck362){
+ grid-template-columns:minmax(0,1fr)!important;align-content:start!important;justify-content:flex-start!important;
+}
+#app #screen #homeForge.dock239:has(.forgeDeck362) .dockHead239{grid-template-columns:minmax(0,1fr) auto}
+#app #screen #homeForge.dock239:has(.forgeDeck362) .srForgeMineral266{display:flex!important}
+#app #screen #homeForge.dock239 .forgeDeck362{
+ grid-column:1/-1;grid-template-columns:minmax(0,1fr) clamp(75px,24vw,105px);align-items:end;gap:6px;padding:5px
+}
+#homeForge .forgeDeckActions362{grid-template-columns:1fr}
+#homeForge .forgeDeckActions362 .btn{min-height:44px}
+#homeForge .forgeTrayBody362,#homeForge .forgeDeck362>.forgeBenchNote362{grid-column:1/-1}
+#homeForge .forgeStrike362{min-height:79px;height:85px}
+#homeForge .forgeTrayToggle362{min-height:58px;align-content:center}
