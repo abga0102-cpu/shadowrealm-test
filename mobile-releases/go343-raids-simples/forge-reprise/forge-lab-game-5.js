@@ -2403,7 +2403,7 @@ const ACT = {
     else { nav("raid"); }
   },
   bossRetry: () => { if (retryPendingBoss()) { nav("accueil"); toast("Boss relancé", true); } else toast("Boss non disponible"); },
-  abortRaid: () => { combat = null; startCampaign(); nav("accueil"); toast("Raid abandonné"); },
+  abortRaid: () => { combat = null; startCampaign(); nav(window.__srPracticeRequested317?"raid":"accueil"); toast("Raid abandonné"); },
   closeRaid: () => { closeModal(); raidResult = null; startCampaign(); nav("raid"); },
   adKey: () => { if (watchAdForKey()) toast("+1 clé universelle", true); else toast("Plafond atteint"); },
 

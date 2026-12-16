@@ -190,7 +190,10 @@ function scrAccueil() {
   // ARENA_EQUIPMENT_REMOVED_V45: l'accès Équipement reste disponible hors du décor de l'arène.
   // Les systèmes secondaires restent accessibles sans ajouter de système retiré
   // dans la navigation principale de campagne.
+  const raidDirect363=window.__srPracticeRequested317&&(
+    typeof window.__srV317RaidUnlocked==="function"?window.__srV317RaidUnlocked(S):heroFeatureUnlockedGO120(S,"raid"));
   const sysBtns = [
+    ...(raidDirect363?[navBtns[2]]:[]),
     { label: LAB_CUTOVER_GO222 ? "Guerre de clan" : "Clan", icon: "banner", color: "#B0862C", go: "clan", lock: !heroFeatureUnlockedGO120(S,"clan") ? 10 : 0 },
     { label: "Boutique", icon: "shop", color: "#3B7FC4", go: "boutique" },
     { label: "Ascension", icon: "star", color: "#6B3AC4", go: "ascension", badge: heroAscensionReadyGO121(S) },
@@ -222,7 +225,10 @@ function scrAccueil() {
       '<span>' + (b.lock ? 'Étage ' + b.lock : esc(b.label)) + '</span>' +
       (b.badge && !b.lock ? '<i class="worldDot"></i>' : '') + '</button>';
   };
-  const worldPrimary = [navBtns[1], navBtns[2]];
+  const worldPrimary = [navBtns[1],raidDirect363?{
+    label:"Raids",icon:"key",color:"#476b48",go:"raid",
+    badge:RAID_IDS.some(id=>S.raids[id].keys>0&&raidCampaignReady(S,S.raids[id].level))
+  }:navBtns[2]];
 
   const wtHome = WEAPON_TYPES[D.weapon] || WEAPON_TYPES.epee;
   const wArt = equippedWeaponIconGO143(S,D.weapon);
@@ -255,7 +261,7 @@ function scrAccueil() {
       starterCard +
       '<div class="worldNavLayer">' +
         worldAction(worldPrimary[0], "worldDev") +
-        worldAction(worldPrimary[1], "worldDefis") +
+        worldAction(worldPrimary[1], raidDirect363?"worldDefis worldRaid363":"worldDefis") +
         '<details class="worldMenu"><summary>' + ic("menu", 14) + '<span>Menu</span>' +
           (sysBtns.some((b)=>b.badge && !b.lock) ? '<i class="worldDot"></i>' : '') +
         '</summary><div class="worldMenuPanel">' + sysBtns.map(tile).join("") + '</div></details>' +
@@ -1121,24 +1127,28 @@ document.addEventListener("toggle",e=>{
 },true);
 function raidMenuCompact343(){
  const universal=Number(S.universalKeys)||0;
- const cards=RAID_IDS.map(id=>{
+ const order=["minerai",...RAID_IDS.filter(id=>id!=="minerai")];
+ const cards=order.map(id=>{
   const r=S.raids[id],meta=RAIDS[id],ready=raidCampaignReady(S,r.level),ref=raidReferenceCampaignLabel(r.level);
-  const cap=RULES.RAID_KEY_CAP+((S.raidKeyAlloc||{})[id]||0);
+  const keys=Number(r.keys)||0;
   const launch=(label,key,dis,cls)=>btn(label,{small:true,cls,act:"startRaid",arg:id,arg2:key,dis});
-  return '<section class="raidCard raidCompactCard343" style="border-left-color:'+meta.color+'">'+
-   '<div class="raidCompactMain343"><div><strong>'+esc(meta.name)+'</strong><span style="color:'+meta.color+'">+'+
-   fmt(raidReward(id,r.level))+' '+esc(meta.reward)+'</span><small>'+r.keys+' / '+cap+' clés de raid</small></div>'+
-   (ready?launch("Lancer","0",r.keys<=0,"green"):'<small class="raidCompactLock343">Campagne requise : '+esc(ref)+'</small>')+'</div>'+
-   '<details data-raid-detail343=+id+'+(raidDetailOpen343.has(id)?' open':'')+'><summary>Détails et clé universelle</summary>'+
-   '<p>Niv. '+raidLevelLabel(r.level)+' · Record '+(r.record>0?raidLevelLabel(r.record):'—')+' · Réf. '+esc(ref)+'<br>'+
+  const main=!ready?'<small class="raidCompactLock343">Campagne '+esc(ref)+' requise</small>':
+   keys>0?launch("Entrer","0",false,"green"):
+   universal>0?launch("Clé universelle","1",false,"blue"):'<small class="raidCompactLock343">Plus de clé</small>';
+  return '<section class="raidCard raidCompactCard343" data-raid-card363="'+id+'" style="--raidAccent363:'+meta.color+'">'+
+   '<div class="raidCompactMain343"><div><strong>'+esc(meta.name)+'</strong><span>+'+
+   fmt(raidReward(id,r.level))+' '+esc(meta.reward)+'</span><small>'+keys+(keys===1?' clé de raid':' clés de raid')+'</small></div>'+main+'</div>'+
+   '<details data-raid-detail343="'+id+'"'+(raidDetailOpen343.has(id)?' open':'')+'><summary>Détails</summary>'+
+   '<p>Niv. '+raidLevelLabel(r.level)+' · Record '+(r.record>0?raidLevelLabel(r.record):'—')+' · Campagne '+esc(ref)+'<br>'+
    raidEnemyCount(id,r.level)+' ennemis · '+fmt(raidEnemyHP(id,r.level))+' PV · '+fmt(raidEnemyDamage(id,r.level))+' dégâts</p>'+
-   launch("Lancer avec une clé universelle","1",universal<=0||!ready,"ghost")+'</details></section>';
+   (ready&&keys>0&&universal>0?launch("Utiliser une clé universelle","1",false,"ghost"):'')+'</details></section>';
  }).join("");
  return topbar("Raids",'<button type="button" class="pill" data-act="resInfo" data-arg="key" aria-label="Infos sur les clés universelles">'+ic("key",11)+universal+'</button>')+
- '<div class="pad raidCompact343"><div class="raidCompactKeys343"><strong>Clés universelles : '+universal+' / '+RULES.UNIVERSAL_KEY_CAP+'</strong>'+
+ '<div class="pad raidCompact343 raidAccess363"><div class="raidCompactKeys343"><strong>Clés universelles : '+universal+'</strong>'+
  btn(ic("tv",12)+"+1 clé",{small:true,cls:"blue",act:"adKey",dis:universal>=RULES.UNIVERSAL_KEY_CAP||S.adKeysToday>=RULES.UNIVERSAL_KEY_DAILY})+
- '</div>'+cards+'<details class="raidCompactRules343"><summary>Comment fonctionnent les clés ?</summary><p>'+
- RULES.RAID_FREE_KEYS+' clés gratuites par raid et par jour. Une victoire consomme une clé et donne la récompense. Défaite ou abandon : la clé est conservée.</p></details></div>';
+ '</div><p class="raidKeyHint363">Une clé est utilisée seulement si tu gagnes.</p>'+cards+
+ '<details class="raidCompactRules343"><summary>Comment fonctionnent les clés ?</summary><p>'+
+ RULES.RAID_FREE_KEYS+' clés gratuites par raid et par jour. Défaite ou abandon : la clé est conservée.</p></details></div>';
 }
 
 function scrRaid() {

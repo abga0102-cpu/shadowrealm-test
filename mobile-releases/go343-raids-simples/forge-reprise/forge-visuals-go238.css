@@ -642,3 +642,16 @@ body.srFantasyArt273 #app #screen #homeForge.dock239:has(.forgeDeck362){
 #homeForge .forgeTrayBody362,#homeForge .forgeDeck362>.forgeBenchNote362{grid-column:1/-1}
 #homeForge .forgeStrike362{min-height:79px;height:85px}
 #homeForge .forgeTrayToggle362{min-height:58px;align-content:center}
+
+/* Raid list: keep the actual entry and its key on the same row. */
+.worldRaid363{background:#e8e8bf!important;color:#285843!important;border-color:#587a56!important;text-shadow:none!important}
+.raidAccess363 .raidCompactCard343{border:1px solid #688460;border-left:4px solid var(--raidAccent363,#688460);
+ border-radius:11px;background:linear-gradient(105deg,#fff1ce,#e3ebc9);color:#224b41;padding:8px!important}
+.raidAccess363 .raidCompactCard343 strong{color:#284b39}
+.raidAccess363 .raidCompactMain343 span{color:#305c43}
+.raidAccess363 .raidCompactMain343 small,.raidAccess363 details p,.raidAccess363 details summary,
+.raidAccess363 .raidCompactLock343{color:#415e43}
+.raidAccess363 .raidCompactLock343{text-align:right}
+.raidAccess363 .raidCompactMain343{gap:7px;min-width:0}
+.raidAccess363 .raidCompactMain343 .btn{min-width:74px;padding:4px 8px!important}
+.raidAccess363 .raidKeyHint363{margin:0 2px 3px;color:#cbe1c8;font-size:12px}
