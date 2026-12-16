@@ -2395,12 +2395,18 @@ const ACT = {
       return;
     }
     const ok = startRaid(a, b === "1", (won, reward) => {
-      raidResult = { raidId: a, won, reward, level: S.raids[a].record || S.raids[a].level };
-      showRaidResult(raidResult);
+      raidResult = { raidId: a, won, reward, level: window.__srPracticeRequested317?level:S.raids[a].record || S.raids[a].level, usedUniversal:b==="1" };
+      if(!window.__srPracticeRequested317)showRaidResult(raidResult);
       scheduleRender();
     });
     if (!ok) toast("Aucune clé disponible");
-    else { nav("raid"); }
+    else { raidResult=null;nav("raid"); }
+  },
+  retryRaid364: () => {
+    if(!window.__srPracticeRequested317||route!=="raid"||!raidResult||combat?.ctx==="raid")return;
+    const id=raidResult.raidId,r=S.raids[id];
+    if(!r||Number(r.keys)<=0||!raidCampaignReady(S,r.level))return;
+    ACT.startRaid(id,"0");
   },
   bossRetry: () => { if (retryPendingBoss()) { nav("accueil"); toast("Boss relancé", true); } else toast("Boss non disponible"); },
   abortRaid: () => { combat = null; startCampaign(); nav(window.__srPracticeRequested317?"raid":"accueil"); toast("Raid abandonné"); },

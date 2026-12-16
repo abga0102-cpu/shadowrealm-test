@@ -1125,6 +1125,22 @@ document.addEventListener("toggle",e=>{
  const id=e.target.dataset?.raidDetail343;
  if(id)e.target.open?raidDetailOpen343.add(id):raidDetailOpen343.delete(id);
 },true);
+function raidRecap364(r){
+ const meta=r&&RAIDS[r.raidId],again=meta&&S.raids[r.raidId];
+ if(!meta||!again)return '';
+ const pay=r.reward&&typeof r.reward==='object'?r.reward:{credited:Number(r.reward)||0,repaid:0};
+ const ready=raidCampaignReady(S,again.level),keys=Number(again.keys)||0;
+ const line=r.won?('+'+fmt(Math.max(0,Number(pay.credited)||0))+' '+esc(meta.reward)):'Aucune clé utilisée';
+ const cost=r.won?'1 clé '+(r.usedUniversal?'universelle':'de raid')+' utilisée':'Ta clé est conservée';
+ const extra=r.won&&pay.repaid>0?'<small>Ajustement : −'+fmt(pay.repaid)+' '+esc(meta.reward)+'</small>':'';
+ const next=!ready?'Niveau suivant verrouillé par la campagne':keys<=0?'Aucune clé de ce raid restante':keys+(keys===1?' clé restante':' clés restantes');
+ return '<section class="raidRecap364" aria-label="Résultat du raid"><div class="raidRecapTop364">'+
+  '<div><small>'+esc(meta.name)+' · '+raidLevelLabel(r.level)+'</small><strong>'+(r.won?'Victoire':'Défaite')+'</strong></div>'+
+  '<b>'+line+'</b></div><div class="raidRecapNote364">'+cost+extra+'</div>'+
+  '<div class="raidRecapBtns364">'+
+  (ready&&keys>0?btn(r.won&&again.level>r.level?'Niveau suivant':'Réessayer',{cls:'green',act:'retryRaid364'}):'')+
+  btn('Retour aux raids',{cls:'ghost',act:'closeRaid'})+'</div><small>'+esc(next)+'</small></section>';
+}
 function raidMenuCompact343(){
  const universal=Number(S.universalKeys)||0;
  const order=["minerai",...RAID_IDS.filter(id=>id!=="minerai")];
@@ -1146,7 +1162,7 @@ function raidMenuCompact343(){
  return topbar("Raids",'<button type="button" class="pill" data-act="resInfo" data-arg="key" aria-label="Infos sur les clés universelles">'+ic("key",11)+universal+'</button>')+
  '<div class="pad raidCompact343 raidAccess363"><div class="raidCompactKeys343"><strong>Clés universelles : '+universal+'</strong>'+
  btn(ic("tv",12)+"+1 clé",{small:true,cls:"blue",act:"adKey",dis:universal>=RULES.UNIVERSAL_KEY_CAP||S.adKeysToday>=RULES.UNIVERSAL_KEY_DAILY})+
- '</div><p class="raidKeyHint363">Une clé est utilisée seulement si tu gagnes.</p>'+cards+
+ '</div>'+(raidResult?raidRecap364(raidResult):'<p class="raidKeyHint363">Une clé est utilisée seulement si tu gagnes.</p>')+cards+
  '<details class="raidCompactRules343"><summary>Comment fonctionnent les clés ?</summary><p>'+
  RULES.RAID_FREE_KEYS+' clés gratuites par raid et par jour. Défaite ou abandon : la clé est conservée.</p></details></div>';
 }
