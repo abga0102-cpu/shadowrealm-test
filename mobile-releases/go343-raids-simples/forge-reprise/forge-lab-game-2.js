@@ -2626,8 +2626,9 @@ function finishForge300(results, manualOrigin322=null){
   // Direct review for a manual Forge still on its original screen.
   // Auto, an open dialog, or leaving the screen keep the pending review button.
   const hasPending=forgePendingGO209().length>0;
-  const directReview=manualOrigin322!==null&&manualOrigin322===route&&
-    !document.hidden&&!document.getElementById("overlay");
+  const manualHere=manualOrigin322!==null&&manualOrigin322===route;
+  const autoHere=window.__srPracticeRequested317&&S.forge.autoForge&&route==="accueil";
+  const directReview=(manualHere||autoHere)&&!document.hidden&&!document.getElementById("overlay");
   if(!hasPending||directReview)showForgeResult(results);
   scheduleRender();
 }

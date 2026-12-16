@@ -594,3 +594,24 @@ body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{displ
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .encre-actor{margin-left:7%}
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .hpMini{top:-31px!important}
 #arena[data-encre-study] .unit[data-encre-actor="heros"] > .hpMini{top:-29px!important}
+
+/* Test-only Encre vive reward: compact gold-paper card, no extra detail button. */
+#overlay:has(.forgeReward361)>.card{background:#fff2ce!important;color:#163f41!important;
+ border:2px solid #ad7942!important;border-radius:16px!important;box-shadow:0 6px 24px #17342555!important}
+#overlay:has(.forgeReward361)>.card>.mhead{min-height:33px}
+#overlay:has(.forgeReward361)>.card>.mhead>.mx{color:#224c48!important}
+#overlay .forgeReward361{box-sizing:border-box;gap:6px;padding:0 10px 9px;width:100%;min-width:0;
+ background:radial-gradient(ellipse at 10% 12%,#fff8e4,transparent 58%);font-family:system-ui}
+.forgeRewardTop361{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:9px}
+.forgeRewardIcon361{display:grid;place-items:center;min-height:49px;max-height:58px;
+ border:1px solid #af95684d;border-radius:10px;background:radial-gradient(circle,#fff 8%,#ecdeac 85%)}
+.forgeRewardName361{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+.forgeRewardName361 small{font-size:11px;color:#614b31;font-weight:800}
+.forgeRewardName361 b{font-size:16px;line-height:1.04;color:#174b48}
+.forgeRewardStats361{display:flex;align-items:center;gap:7px;min-height:29px;font-size:13px;
+ background:#e2edca;padding:3px 7px;border-radius:7px;color:#345a40;font-variant-numeric:tabular-nums}
+.forgeRewardStats361 .forgeWas361{color:#526348}
+.forgeRewardStats361 strong{font-size:15px;color:#23483d}
+.forgeRewardStats361 .plus{color:#1a693f}.forgeRewardStats361 .minus{color:#a24533}
+.forgeRewardBonus361{display:flex;flex-wrap:wrap;gap:4px 8px;color:#284b46;font-size:11px}
+#overlay .forgeReward361 .decisions241>.btn{min-height:44px;font:800 12px/1.1 system-ui;letter-spacing:0;border-radius:8px}

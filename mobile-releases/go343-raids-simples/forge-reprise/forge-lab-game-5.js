@@ -1627,15 +1627,36 @@ function dropRow304(it,model,fresh){
   '<span class="info304"><span class="line304"><small>'+(fresh?'Nouveau':'Équipé')+' · '+esc(rare.label)+lootLevel+'</small><strong>'+fmtEquipStat(it[field])+' '+model.primaryLabel+arrow+'</strong></span>'+
   '<b>'+esc(title)+'</b>'+(extra?'<span class="extra305">'+extra+'</span>':'')+bonuses+'</span></span>';
 }
+function forgeReward361(item,comparison,seq,count){
+ const rarity=RARITY[item.rarity]||{c:'#547889',label:'Commun'};
+ const field=comparison.primaryLabel==='ATQ'?'damage':'hp';
+ const raw=Number(item[field]||0),prev=Number(comparison.current?.[field]||0),diff=raw-prev;
+ const bonuses=(item.affixes||[]).map(dropBonus304).filter(Boolean);
+ const stat=(comparison.current?'<span class="forgeWas361">'+fmtEquipStat(prev)+'</span><span aria-hidden="true">→</span>':'')+
+  '<strong>'+fmtEquipStat(raw)+' '+comparison.primaryLabel+'</strong>'+
+  (comparison.current&&diff?'<b class="'+(diff>0?'plus':'minus')+'">'+(diff>0?'+':'')+fmtEquipStat(diff)+'</b>':'');
+ const title=equipmentDisplayName(item);
+ return '<div class="srForgeChoiceGO209 compareSimple290 dropOnly307 forgeReward361" style="--metal:'+rarity.c+'">'+
+  '<div class="forgeRewardTop361"><div class="forgeRewardIcon361" aria-hidden="true">'+slotIcon(item.slot,58,item,true)+'</div>'+
+  '<div class="forgeRewardName361"><small>'+esc(rarity.label)+(count>1?' · '+count+' pièces':'')+'</small><b>'+esc(title)+'</b></div></div>'+
+  '<div class="forgeRewardStats361" aria-label="'+(comparison.current?'Équipé puis nouvelle pièce':'Nouvelle pièce')+'">'+stat+'</div>'+
+  (bonuses.length?'<div class="forgeRewardBonus361">'+bonuses.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
+  '<div class="srForgeChoiceGridGO209 decisions241">'+
+  btn('Équiper',{cls:'green',primary:true,act:'forgeEquipGO209',arg:item.id,arg2:seq})+
+  btn('Vendre · '+fmt(ShadowreachForgeFlow.salePrice(item))+' Or',{cls:'dark',act:'forgeSellGO209',arg:item.id,arg2:seq})+'</div></div>';
+}
 function showForgeResult(res){
  const sold=(Array.isArray(res)?res:[]).filter(r=>r.recycled).reduce((sum,r)=>sum+(Number(r.gold)||0),0);
  if(sold>0)toast("Vente automatique · +"+fmt(sold)+" Or",true);
  const pending=forgePendingGO209(),it=pending[0];if(!it)return;
  const comparison=forgeComparisonGO232(S,it),cur=comparison.current,seq=S.forgeFlowGO208.sequence;
  const buttons=btn(cur?"ÉCHANGER":"ÉQUIPER",{cls:"green",primary:true,act:"forgeEquipGO209",arg:it.id,arg2:seq})+btn("VENDRE · "+fmt(ShadowreachForgeFlow.salePrice(it))+" Or",{cls:"red",act:"forgeSellGO209",arg:it.id,arg2:seq});
- openModal('<div class="srForgeChoiceGO209 compareSimple290 dropOnly307"><div class="compareBody242">'+
-  '<div class="drop303">'+dropRow304(cur,comparison,false)+dropRow304(it,comparison,true)+'</div></div>'+
-  '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>','<span class="dropTitle307">Butin de forge</span>');
+ const body=window.__srPracticeRequested317
+  ? forgeReward361(it,comparison,seq,pending.length)
+  : '<div class="srForgeChoiceGO209 compareSimple290 dropOnly307"><div class="compareBody242">'+
+    '<div class="drop303">'+dropRow304(cur,comparison,false)+dropRow304(it,comparison,true)+'</div></div>'+
+    '<div class="srForgeChoiceGridGO209 decisions241">'+buttons+'</div></div>';
+ openModal(body,'<span class="dropTitle307">Butin de forge</span>');
  const close=document.querySelector('#overlay:has(.dropOnly307) .mhead>.mx');
  if(close){
   const button=document.createElement('button');
