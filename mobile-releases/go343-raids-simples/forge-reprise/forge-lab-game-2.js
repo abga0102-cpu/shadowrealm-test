@@ -2414,7 +2414,15 @@ if (typeof window !== "undefined") {
 /* GO209: laboratory-only candidate. */
 function forgePendingGO209(){return S.forgeFlowGO208&&S.forgeFlowGO208.pending||[];}
 function forgeBatchAllowedGO209(n){const max=Math.max(1,Math.floor(forgeBatch(S)||1)),wanted=Math.max(1,Math.floor(Number(n)||1));return [1,3,5,10].filter(x=>x<=max&&x<=wanted).pop()||1;}
-function forgeResumeGO209(){if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
+const FORGE_TRAY_MAX362=24;
+function forgeTrayMode362(){return window.__srPracticeRequested317===true;}
+function forgeHasSpace362(){
+ if(!forgeTrayMode362())return !forgePendingGO209().length;
+ const allowance=treeSum(S,"forgeFree")>0?2:1;
+ return forgePendingGO209().length+allowance<=FORGE_TRAY_MAX362;
+}
+let forgeTrayBeat362=null;
+function forgeResumeGO209(){if(S.forge.autoForge&&forgeHasSpace362())scheduleAutoForge(1500);}
 function forgeResolveGO209(id,action,sequence){
  if(saveLoadGuardV430.blocked)return {ok:false,reason:"save-blocked"};
  const r=ShadowreachForgeFlow.resolveDrop(S,id,action,Number(sequence));if(!r.ok)return r;
@@ -2427,8 +2435,12 @@ function forgeResolveGO209(id,action,sequence){
  scheduleRender();return r;
 }
 function forgeSummon(n) {
-  if(saveLoadGuardV430.blocked||forgePendingGO209().length||ShadowreachForgeFlow.inspect(S,true))return [];
+  if(saveLoadGuardV430.blocked||!forgeHasSpace362()||ShadowreachForgeFlow.inspect(S,true))return [];
   n=forgeBatchAllowedGO209(n);
+  if(forgeTrayMode362()){
+   const each=treeSum(S,"forgeFree")>0?2:1;
+   n=Math.min(n,Math.floor((FORGE_TRAY_MAX362-forgePendingGO209().length)/each));
+  }
   const snapshot=JSON.parse(JSON.stringify(S)),drops=[],results=[];
   let lifetimeUnlock = null;
   let failed=false;
@@ -2476,7 +2488,7 @@ function forgeSummon(n) {
     const campaignTier = window.__srPracticeRequested317 ? ShadowreachForgePrimaryGO230.campaignLootTier(st.recordFloor) : null;
     ShadowreachForgePrimaryGO230.apply(drops,st.equipped,(slot,rar,q)=>masteryApi.statsFor(slot,rar,q,star,pct),campaignTier);
     results.forEach((result,i)=>{result.power=drops[i].power;});
-    const staged=ShadowreachForgeFlow.stageDrops(st,drops,it=>forgeKeeps(st,it.rarity));
+    const staged=ShadowreachForgeFlow.stageDrops(st,drops,it=>forgeKeeps(st,it.rarity),forgeTrayMode362()?{append:true,cap:FORGE_TRAY_MAX362}:undefined);
     if(!staged.ok){Object.assign(st,snapshot);results.length=0;failed=true;return;}
     Object.assign(st,staged.state);
     st.eventProgress.forge = (st.eventProgress.forge || 0) + results.length;
@@ -2613,7 +2625,7 @@ const crystal300=(()=>{
     setTimeout(()=>{fx.remove();if(burst===fx)burst=null},510);
   }
   window.addEventListener('pointerdown',e=>{
-    if(e.button===0&&e.isPrimary)hit(e.target.closest?.('#homeForge .strike279'),e.clientX,e.clientY);
+    if(!forgeTrayMode362()&&e.button===0&&e.isPrimary)hit(e.target.closest?.('#homeForge .strike279'),e.clientX,e.clientY);
   },{capture:true,passive:true});
   return auto=>{
     // A visual failure must never interrupt an accepted transaction.
@@ -2623,6 +2635,12 @@ const crystal300=(()=>{
   };
 })();
 function finishForge300(results, manualOrigin322=null){
+  if(forgeTrayMode362()){
+   const keep=results.find(item=>!item.recycled);
+   forgeTrayBeat362={at:Date.now(),manual:manualOrigin322!==null,item:keep?.id||null};
+   scheduleRender();
+   return;
+  }
   // Direct review for a manual Forge still on its original screen.
   // Auto, an open dialog, or leaving the screen keep the pending review button.
   const hasPending=forgePendingGO209().length>0;
@@ -2648,10 +2666,10 @@ function forgeAutoUnlockHint335(){
 }
 let autoForgeTimer = null;
 function scheduleAutoForge(delay){
- if(autoForgeTimer!==null||forgePendingGO209().length||saveLoadGuardV430.blocked||!forgeAutoUnlocked335(S))return;
- autoForgeTimer=setTimeout(()=>{autoForgeTimer=null;if(!S.forge.autoForge||forgePendingGO209().length||saveLoadGuardV430.blocked||!forgeAutoUnlocked335(S))return;
- try{if(!forgeAnim&&S.minerai>=forgeCost(S.forge.level)){const r=forgeSummon(forgeBatchAllowedGO209(S.forge.autoBatch));if(r.length){crystal300(true);finishForge300(r);}}}
- finally{if(S.forge.autoForge&&!forgePendingGO209().length)scheduleAutoForge(1500);}
+ if(autoForgeTimer!==null||!forgeHasSpace362()||saveLoadGuardV430.blocked||!forgeAutoUnlocked335(S))return;
+ autoForgeTimer=setTimeout(()=>{autoForgeTimer=null;if(!S.forge.autoForge||!forgeHasSpace362()||saveLoadGuardV430.blocked||!forgeAutoUnlocked335(S))return;
+ try{if(!forgeAnim&&S.minerai>=forgeCost(S.forge.level)){const r=forgeSummon(forgeBatchAllowedGO209(S.forge.autoBatch));if(r.length){if(!forgeTrayMode362())crystal300(true);finishForge300(r);}}}
+ finally{if(S.forge.autoForge&&forgeHasSpace362())scheduleAutoForge(1500);}
  },Math.max(0,delay==null?1500:delay));
 }
 function toggleAutoForge() {
@@ -2699,13 +2717,14 @@ let forgeAnim = null;
 function forgeAnimActive() { return !!forgeAnim; }
 function startForgeBatch(n) {
   if(saveLoadGuardV430.blocked)return false;
-  if(forgePendingGO209().length){showForgeResult([]);return false;}
+  if(!forgeHasSpace362()){if(forgeTrayMode362())toast("Plateau plein : examine une pièce.");else showForgeResult([]);return false;}
   if(forgeAnim)return false;
   const count=forgeBatchAllowedGO209(n);
   if (S.minerai < forgeCost(S.forge.level)) { toast("Minerai insuffisant"); return false; }
-  const mine = { n: count, until: Date.now() + FORGE_ANIM_MS, manualOrigin322: route };
+  const duration=forgeTrayMode362()?620:FORGE_ANIM_MS;
+  const mine = { n: count, until: Date.now() + duration, duration, manualOrigin322: route };
   forgeAnim = mine;
-  crystal300(false);
+  if(!forgeTrayMode362())crystal300(false);
   scheduleRender();
   setTimeout(() => {
     // if this batch was cleared or replaced meanwhile, it produces nothing
@@ -2714,7 +2733,7 @@ function startForgeBatch(n) {
     const r = forgeSummon(mine.n);
     if (r.length) finishForge300(r,mine.manualOrigin322); else if(S.minerai<forgeCost(S.forge.level))toast("Minerai insuffisant");
     scheduleRender();
-  }, FORGE_ANIM_MS);
+  }, duration);
   return true;
 }
 

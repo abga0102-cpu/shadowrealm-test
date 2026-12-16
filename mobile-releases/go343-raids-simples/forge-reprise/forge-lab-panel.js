@@ -20,7 +20,54 @@ function forgeAccelHTML(){return runeFinishButtonGO130("forge");}
 function speedPopover(){var open=speedOpen();return '<div class="srForgeSpeedPop266 '+(open?'open':'')+'" aria-hidden="'+(open?'false':'true')+'"><div class="srForgeSpeedPopHead266"><b>Runes</b><button type="button" class="srForgeSpeedClose266" aria-label="Fermer">×</button></div><div class="srForgeSpeedList266">'+forgeAccelHTML()+'</div></div>';}
 function speedBtn(){return '<button type="button" class="srForgeSpeedBtn266 '+(speedOpen()?'open':'')+'" aria-expanded="'+(speedOpen()?'true':'false')+'">⚡<span>Runes</span></button>';}
 function upgradeHTML(){var atMax=safe(function(){return S.forge.level>=RULES.FORGE_MAX;},false);if(atMax)return '<div class="srForgeUpgrade266 max"><b>Forge au niveau maximum</b></div>';var now=Date.now(),end=Number(S.forge.upgradeEnd||0),upgrading=end>now,done=end>0&&!upgrading;if(done)return '<div class="srForgeUpgrade266"><div class="srForgeUpText266"><b>Amélioration terminée</b><span class="mute tiny">Niv.'+(S.forge.level+1)+' prêt</span></div>'+safe(function(){return btn('Récupérer',{cls:'green',small:true,act:'forgeCollect',style:'width:auto;flex:0 0 auto'});},'<button data-act="forgeCollect">Récupérer</button>')+'</div>';if(upgrading){var total=Math.max(1,safe(function(){return forgeUpgTimeFor(S);},1)),remain=Math.max(0,(end-now)/1000),pct=Math.max(0,Math.min(100,100-remain/total*100));var progress=safe(function(){return bar(pct,C.gold,3);},'<div class="srForgeProgressFallback266"><i style="width:'+pct+'%"></i></div>');return '<div class="srForgeUpgrade266 running"><div class="srForgeUpText266 flex1"><div class="srForgeUpLine266"><b>Niv.'+(S.forge.level+1)+'</b><span>'+safe(function(){return fmtTime(remain);},Math.ceil(remain)+'s')+'</span></div>'+progress+'</div>'+speedBtn()+speedPopover()+'</div>';}var cost=safe(function(){return forgeUpgCostFor(S);},0),ok=Number(S.gold||0)>=cost,time=safe(function(){return forgeUpgTimeFor(S);},0);return '<div class="srForgeUpgrade266"><div class="srForgeUpText266"><span class="mute tiny">Prochaine amélioration</span><b>Niv.'+(S.forge.level+1)+' · '+safe(function(){return fmt(cost);},cost)+' or · '+(time<=0?'Instantané':safe(function(){return fmtTime(time);},time+'s'))+'</b></div>'+safe(function(){return btn('Améliorer',{small:true,cls:ok?'green':'',act:'forgeUpgradeAsk',dis:!ok,style:'width:auto;flex:0 0 auto'});},'<button data-act="forgeUpgradeAsk" '+(!ok?'disabled':'')+'>Améliorer</button>')+'</div>';}
+let trayOpen362=false;
+document.addEventListener('toggle',event=>{
+ if(event.target.matches?.('#homeForge .forgeTray362'))trayOpen362=event.target.open;
+},true);
+function forgeDeck362(){
+ const pending=forgePendingGO209(),n=pending.length,top=pending[0],active=S.forge.autoForge,busy=forgeAnimActive();
+ const space=forgeHasSpace362(),enough=S.minerai>=forgeCost(S.forge.level);
+ const beat=forgeTrayBeat362,elapsed=beat?Date.now()-beat.at:999;
+ const fresh=elapsed>=0&&elapsed<540?pending.find(it=>it.id===beat.item):null;
+ const hot=elapsed>=0&&elapsed<540;
+ const delay=busy?Math.max(0,forgeAnim.duration-(forgeAnim.until-Date.now())):hot?elapsed:0;
+ const talisman='<svg class="forgeGem362" viewBox="0 0 128 88" aria-hidden="true" focusable="false">'+
+  '<ellipse cx="64" cy="79" rx="49" ry="5" fill="#624a36" opacity=".22"/>'+
+  '<path d="M22 58l16-9h52l16 9 10 12-15 9H27L12 70Z" fill="#54645f" stroke="#283b35" stroke-width="2"/>'+
+  '<path d="m22 58 16-9h52l16 9-17 10H38Z" fill="#a5a18b" stroke="#465b4f" stroke-width="1.7"/>'+
+  '<path d="m28 69 14 2h45l13-3M30 74h13m43 0h14" fill="none" stroke="#ced1a9" stroke-width="1.6" stroke-linecap="round"/>'+
+  '<g class="forgeQuartz362" stroke="#284b50" stroke-width="1.6" stroke-linejoin="round">'+
+  '<path d="m34 58-12-19 4-13 18 12 9 23Z" fill="#649d9d"/><path d="m76 61 11-27 17-11 3 14-13 21Z" fill="#78af9c"/>'+
+  '<path d="M43 32 64 6l20 19 5 13-13 25H51Z" fill="#75cec4"/>'+
+  '<path d="M43 32 59 38 51 63Z" fill="#357e8d"/><path d="m59 38 5-32 20 19Z" fill="#c6f2df"/>'+
+  '<path d="m59 38 25-13 5 13-13 25Z" fill="#49a89c"/><path d="m59 38 17 25H51Z" fill="#79d6c5"/>'+
+  '<path d="m53 28 11-15-3 15-6 7Zm28 3-9 5 7-1Z" fill="#f3ffdb" stroke="none"/></g>'+
+  '<path class="forgeLight362" d="M64 12 68 31 86 37 68 41 63 58 58 42 39 36 58 31Z" fill="#fff5a9"/></svg>';
+ const buttons=btn(active?'Arrêter l’auto':'Lancer l’auto',{cls:active?'dark':'green',act:'forgeTrayAuto362'})+
+  btn('Réglages',{cls:'ghost',act:'forgeFilter'});
+ let review='';
+ if(n){
+  const m=forgeComparisonGO232(S,top),cur=m.current,it=top,field=m.primaryLabel==='ATQ'?'damage':'hp';
+  const stats=(cur?fmtEquipStat(Number(cur[field]||0))+' → ':'')+fmtEquipStat(Number(it[field]||0))+' '+m.primaryLabel;
+  const bonus=(it.affixes||[]).map(dropBonus304).filter(Boolean);
+  review='<div class="forgeTrayReview362"><b>'+esc2(equipmentDisplayName(it))+'</b><strong>'+esc2(stats)+'</strong>'+
+   (bonus.length?'<p>'+bonus.map(esc2).join(' · ')+'</p>':'')+'<div>'+
+   btn('Équiper',{cls:'green',act:'forgeEquipGO209',arg:it.id,arg2:S.forgeFlowGO208.sequence})+
+   btn('Vendre · '+fmt(ShadowreachForgeFlow.salePrice(it))+' Or',{cls:'dark',act:'forgeSellGO209',arg:it.id,arg2:S.forgeFlowGO208.sequence})+
+   '</div></div><div class="forgeTrayRoll362" aria-label="Pièces accumulées">'+pending.map((j,i)=>'<span title="'+esc2(equipmentDisplayName(j))+'">'+(i+1)+' · '+esc2(equipmentDisplayName(j))+'</span>').join('')+'</div>';
+ }
+ return '<div class="forgeDeck362" data-forge-motion362="'+(busy?'charge':hot?'impact':'still')+'" style="--forge-delay362:-'+delay+'ms">'+
+  '<div class="forgeBench362"><button type="button" class="strike279 forgeStrike362" data-act="forgeFromAuto254" data-arg="1" '+
+  (!enough||!space||busy?'disabled':'')+' aria-label="Forger une pièce">'+talisman+'<b>Forger</b></button>'+
+  '<details class="forgeTray362"'+(trayOpen362?' open':'')+'><summary class="forgeTrayToggle362"><i aria-hidden="true">'+ic('bag',19)+'</i>'+
+  '<b>Butin</b><span>'+n+(n===1?' pièce':' pièces')+'</span></summary></details>'+
+  (fresh?'<div class="forgeFly362" aria-hidden="true">'+slotIcon(fresh.slot,29,fresh,true)+'</div>':'')+'</div>'+
+  '<div class="forgeDeckActions362">'+buttons+'</div>'+
+  (!space?'<p class="forgeBenchNote362">Plateau plein : examine une pièce.</p>':active&&!enough?'<p class="forgeBenchNote362">Auto en attente de minerai.</p>':'')+
+  '<div class="forgeTrayBody362">'+(review||'<p class="forgeBenchNote362">Les pièces gardées arrivent ici.</p>')+'</div></div>';
+}
 function actionsHTML(){
+ if(forgeTrayMode362())return forgeDeck362();
  const striking=forgeAnimActive();
  if(forgePendingGO209().length)return '<div class="srForgeActions266">'+btn("Décider · "+forgePendingGO209().length+" pièce(s)",{cls:"green",act:"forgeReviewGO209",style:"min-height:44px"})+'</div>';
  const active=S.forge.autoForge, batch=Math.max(1,Number(S.forge.autoBatch||1));

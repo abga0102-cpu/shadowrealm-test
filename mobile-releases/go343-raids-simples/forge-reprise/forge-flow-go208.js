@@ -65,11 +65,14 @@
   if(!Number.isFinite(sum)||sum>Number.MAX_SAFE_INTEGER||sum-state.gold!==amount)return false;
   state.gold=sum;return true;
  }
- function stageDrops(state,drops,keep=()=>true){
+ function stageDrops(state,drops,keep=()=>true,options={}){
   const issue=inspect(state,true);if(issue)return reject(issue);
-  if(state.forgeFlowGO208.pending.length)return reject("decision-pending");
+  const append=options?.append===true;
+  const hadPending=state.forgeFlowGO208.pending.length>0;
+  if(hadPending&&!append)return reject("decision-pending");
   if(!Array.isArray(drops)||!drops.length||typeof keep!=="function")return reject("invalid-drops");
   const next=clone(state),ids=new Set(Object.values(next.equipped).filter(Boolean).map(it=>it.id));
+  for(const item of next.forgeFlowGO208.pending)ids.add(item.id);
   let sold=0,credited=0;
   try{
    for(const drop of drops){
@@ -80,9 +83,13 @@
     else{sold++;credited+=salePrice(drop);if(!nonnegative(credited))return reject("gold-overflow");}
    }
   }catch(_){return reject("invalid-filter");}
+  if(append&&Number.isInteger(options.cap)&&next.forgeFlowGO208.pending.length>options.cap)return reject("tray-full");
   if(!addGold(next,credited))return reject("gold-overflow");
-  if(!nonnegative(next.forgeFlowGO208.sequence+1))return reject("sequence-overflow");
-  next.forgeFlowGO208.sequence++;
+  // Appending behind the head never invalidates an already rendered decision.
+  if(!append||!hadPending){
+   if(!nonnegative(next.forgeFlowGO208.sequence+1))return reject("sequence-overflow");
+   next.forgeFlowGO208.sequence++;
+  }
   return accept(next,{sold,credited,pending:next.forgeFlowGO208.pending.length});
  }
  function resolveDrop(state,id,action,sequence){

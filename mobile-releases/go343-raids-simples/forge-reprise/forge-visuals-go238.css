@@ -594,3 +594,37 @@ body.starterUi325:has(#screen [data-act="abortRaid"]) #srPracticeSwitch317{displ
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .encre-actor{margin-left:7%}
 #arena[data-encre-study] .unit[data-encre-actor="gardien"] > .hpMini{top:-31px!important}
 #arena[data-encre-study] .unit[data-encre-actor="heros"] > .hpMini{top:-29px!important}
+
+/* The forge is a two-part workbench, not an overlay. */
+#homeForge .forgeDeck362{width:100%;min-width:0;display:grid;gap:6px;flex-shrink:0;
+ padding:8px;box-sizing:border-box;border:1px solid #6f936c;border-radius:12px;
+ background:linear-gradient(160deg,#fff1cc,#e1e9be);color:#244b42;font-family:system-ui}
+.forgeBench362{position:relative;display:grid;grid-template-columns:1.55fr 1fr;align-items:end;gap:7px;min-width:0}
+#homeForge .forgeStrike362{display:grid;place-items:center;min-height:84px;min-width:0;width:100%;padding:0 2px 3px;color:#214e49;
+ border:0;background:#f5edcd;box-shadow:none;border-radius:10px;font:800 13px system-ui}
+#homeForge .forgeStrike362 svg{width:min(120px,100%);height:64px;overflow:visible}
+#homeForge .forgeStrike362:disabled{opacity:.68}
+#homeForge [data-forge-motion362=charge] .forgeStrike362:disabled{opacity:1}
+.forgeLight362{opacity:0;transform-origin:64px 36px}
+.forgeQuartz362{transform-origin:64px 62px}
+[data-forge-motion362=charge] .forgeQuartz362{animation:forgeFocus362 620ms ease-in-out both;animation-delay:var(--forge-delay362)}
+[data-forge-motion362=charge] .forgeLight362{animation:forgeCharge362 620ms ease-out both;animation-delay:var(--forge-delay362)}
+[data-forge-motion362=impact] .forgeLight362{animation:forgeAfter362 360ms ease-out both;animation-delay:var(--forge-delay362)}
+@keyframes forgeFocus362{0%,100%{filter:none;transform:translateY(0)}70%{filter:brightness(1.38);transform:translateY(-1px)}87%{filter:brightness(1.78);transform:translateY(1px)}}
+@keyframes forgeCharge362{0%{opacity:0;transform:scale(1.7)}78%{opacity:.65;transform:scale(.4)}91%{opacity:.95;transform:scale(1.18)}100%{opacity:.3;transform:scale(.9)}}
+@keyframes forgeAfter362{0%{opacity:.96;transform:scale(1.1)}100%{opacity:0;transform:scale(.79)}}
+.forgeFly362{position:absolute;z-index:2;pointer-events:none;transform-origin:center;left:34%;top:20%;width:29px;height:29px;
+ animation:forgeFly362 440ms cubic-bezier(.27,.62,.47,1) both;animation-delay:var(--forge-delay362)}
+@keyframes forgeFly362{0%{left:34%;top:20%;opacity:.5;transform:scale(.55) rotate(-12deg)}48%{left:62%;top:3%;opacity:1;transform:scale(1) rotate(4deg)}83%{left:78%;top:39%;opacity:1;transform:scale(.82) rotate(2deg)}100%{left:78%;top:44%;opacity:0;transform:scale(.7)}}
+.forgeTrayToggle362{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;padding:5px 3px;
+ cursor:pointer;border:1px solid #8a7a4f;border-radius:9px;background:#dce7b4;color:#244b3e;font:750 11px system-ui}
+.forgeTrayToggle362::-webkit-details-marker{display:none}.forgeTrayToggle362 span{font-size:11px}
+.forgeDeckActions362,.forgeTrayReview362>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#homeForge .forgeDeck362 .btn{width:100%;min-height:44px;font:750 11px/1.1 system-ui;white-space:normal;letter-spacing:0;padding:4px 3px}
+#homeForge .forgeDeckActions362 .ghost{color:#295245;background:#f8edca;border:1px solid #6d8d69}
+#homeForge .forgeTrayBody362{display:none;border-top:1px solid #66855855;padding-top:5px}
+#homeForge .forgeDeck362:has(.forgeTray362[open]) .forgeTrayBody362{display:block}
+.forgeTrayReview362{display:grid;gap:4px;font-size:12px}.forgeTrayReview362 p,.forgeBenchNote362{margin:0;color:#435e48;font-size:11px}
+.forgeTrayRoll362{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;font-size:11px}
+.forgeTrayRoll362 span{border-radius:5px;background:#f7ecd0;padding:3px}
+@media(prefers-reduced-motion:reduce){.forgeQuartz362,.forgeLight362,.forgeFly362{animation:none!important}.forgeFly362{display:none}}

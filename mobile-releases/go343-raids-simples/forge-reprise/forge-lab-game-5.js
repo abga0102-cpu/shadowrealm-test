@@ -1517,7 +1517,7 @@ function render() {
   const srForgeLive546 = route==='accueil' ? sc.querySelector('#homeForge') : null;
   // Retain touch targets on passive ticks, but never retain a stale batch or decision.
   const panelState238=srForgeLive546 ? [
-    forgeAnim?.until||0, forgePendingGO209()[0]?.id||"", S.forge.level,
+    forgeAnim?.until||0, forgePendingGO209()[0]?.id||"", forgePendingGO209().length, S.forge.level,
     S.forge.autoForge, S.forge.filter, S.forge.upgradeEnd, S.forge.upgradeEnd>Date.now(),
     fmt(S.minerai), Number(S.minerai)>=forgeCost(S.forge.level),
     ...SLOTS.map(slot=>S.equipped[slot]?.id)
@@ -1644,7 +1644,14 @@ function showForgeResult(res){
  }
  if(typeof window.__srPositionForgeChoiceGO242==="function")window.__srPositionForgeChoiceGO242();
 }
-function forgeDecisionGO209(id,action,seq){const r=forgeResolveGO209(id,action,seq);if(!r.ok){toast(saveLoadGuardV430.blocked?"Sauvegarde non vérifiée : forge bloquée.":"Décision déjà traitée ou invalide.",false);return;}closeModal();toast((action==="equip"?(r.swappedId?"Échange effectué":"Équipé"):"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);render();if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();}
+function forgeDecisionGO209(id,action,seq){
+ const r=forgeResolveGO209(id,action,seq);
+ if(!r.ok){toast(saveLoadGuardV430.blocked?"Sauvegarde non vérifiée : forge bloquée.":"Décision déjà traitée ou invalide.",false);return;}
+ if(!forgeTrayMode362())closeModal();
+ toast((action==="equip"?(r.swappedId?"Échange effectué":"Équipé"):"Vendu")+(r.credited?" · +"+fmt(r.credited)+" Or":""),true);
+ render.__srForgeAction546=true;render();
+ if(forgeTrayMode362()||!forgePendingGO209().length)forgeResumeGO209();else showForgeResult([]);
+}
 function showItemDetail(id,slot){const it=S.equipped[slot]||Object.values(S.equipped).find(x=>x&&x.id===id);openModal(it?forgeCompareCardGO209(it,"PORTÉ"):'<p class="center mute">Emplacement vide. Forge une pièce pour l’équiper.</p>',esc(SLOT_LABEL[slot]||"Équipement"));}
 
 /* plain-language description of what each tree effect actually does */
@@ -2084,7 +2091,7 @@ function sanctMergeDrop(from,to){
 const ACT = {
   forgeEquipGO209: (id,seq)=>forgeDecisionGO209(id,"equip",seq),
   forgeSellGO209: (id,seq)=>forgeDecisionGO209(id,"sell",seq),
-  forgeReviewGO209: ()=>showForgeResult([]),
+  forgeReviewGO209: ()=>{if(!forgeTrayMode362())showForgeResult([]);else document.querySelector("#homeForge .forgeTrayToggle362")?.click();},
   tutorialOk: () => dismissTutorial(),
   tutorialNext: () => tutorialNext(),
   researchFinished: (a) => showResearchFinished(a),
@@ -2167,6 +2174,7 @@ const ACT = {
   },
   forgeCollect: () => { collectForgeUpgrade(); toast("Forge améliorée !", true); },
   autoForge: () => { if(toggleAutoForge()===false)return; toast("Auto-forge " + (S.forge.autoForge ? "activée" : "désactivée"), S.forge.autoForge); },
+  forgeTrayAuto362: () => {if(forgeTrayMode362()&&toggleAutoForge()!==false){render.__srForgeAction546=true;render();}},
   forgeFilter: section => showForgeFilterPicker(section),
   forgeEnemies255: () => {
     const current = combat;
@@ -2564,7 +2572,7 @@ const ACT = {
           startCampaign();
           nav("accueil");
           toast("Copie importée dans le laboratoire uniquement", true);
-          if(forgePendingGO209().length)showForgeResult([]);else forgeResumeGO209();
+          if(forgeTrayMode362()||!forgePendingGO209().length)forgeResumeGO209();else showForgeResult([]);
         } catch (e) { toast("Import de test refusé : "+String(e&&e.message||e),false); }
       };
       fr.readAsText(f);
@@ -2768,7 +2776,7 @@ render = function(){
 /* ---------------- go ---------------- */
 function launchForgeLabGO215(){
  boot();if(!PRACTICE_GO317&&forgeLabOwnerGO215)installPracticeSwitch317();preloadFrames("hero");render();rafLoop();
- if(forgePendingGO209().length)showForgeResult([]);
+ if(forgePendingGO209().length&&!forgeTrayMode362())showForgeResult([]);
 }
 function forgeLabStartupErrorGO215(reason){
  saveLoadGuardV430.blocked=true;saveLoadGuardV430.reason=reason;publishSaveLoadGuardV430();

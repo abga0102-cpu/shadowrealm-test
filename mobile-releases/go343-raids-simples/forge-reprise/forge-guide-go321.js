@@ -62,6 +62,15 @@ function sync(){
   return;
  }
  if(review){
+  const tray=document.querySelector('#homeForge .forgeTray362');
+  if(tray){
+   if(!tray.open)pulse(tray.querySelector('summary'),'Touche « Butin » pour voir ta pièce');
+   else{
+    const cmp=forgeComparisonGO232(state,forgePendingGO209()[0]),equip=!cmp.current||cmp.delta>0;
+    pulse(document.querySelector('#homeForge .forgeTrayReview362 [data-act="'+(equip?'forgeEquipGO209':'forgeSellGO209')+'"]'),equip?'Équipe ta pièce':'Vends la pièce moins forte');
+   }
+   return;
+  }
   pulse(document.querySelector('#homeForge [data-act="forgeReviewGO209"]'),'Touche « Décider » pour voir ta pièce');
   return;
  }
@@ -75,6 +84,7 @@ function request(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync();});
 const root=document.getElementById('app');
 if(root)new MutationObserver(events=>{if(events.some(e=>!(e.target.nodeType===1&&e.target.closest?.('#arenaSlot'))))request();}).observe(root,{childList:true,subtree:true});
 window.addEventListener('sr:modal-state',request);
+document.addEventListener('toggle',event=>{if(event.target.matches?.('.forgeTray362'))request();},true);
 window.addEventListener('resize',request,{passive:true});window.addEventListener('scroll',request,{passive:true,capture:true});
 window.visualViewport?.addEventListener('resize',request,{passive:true});
 request();
