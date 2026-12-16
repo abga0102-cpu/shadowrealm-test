@@ -1547,6 +1547,7 @@ function forgeGoldEconomyMul(level) {
 }
 function forgeUpgradeCost(level) {
   if (window.__srPracticeRequested317 && Number(level) === 1) return 500;
+  if (window.__srPracticeRequested317 && Number(level) === 2) return 1500;
   const i = Math.max(0, Math.min(FORGE_UPGRADE_GOLD_COSTS.length - 1, level - 1));
   return Math.round(FORGE_UPGRADE_GOLD_COSTS[i] * forgeGoldEconomyMul(level));
 }

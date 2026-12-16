@@ -666,3 +666,7 @@ body.srFantasyArt273 #app #screen #homeForge.dock239:has(.forgeDeck362){
 .raidRecapBtns364{display:flex;gap:6px}
 .raidRecapBtns364>.btn{flex:1;min-width:0;min-height:44px;font:750 11px/1.1 system-ui;white-space:normal;padding:3px 4px}
 .raidRecapBtns364>.ghost{color:#284b39;background:#fff0cd;border:1px solid #78936d}
+
+/* GO367: first playable raid, on the existing button instead of a modal. */
+.worldRaid363:has(.firstRaid367){outline:2px solid #ffec9b;outline-offset:2px}
+.worldRaid363 .firstRaid367{position:absolute;display:block;right:calc(100% + 4px);top:50%;transform:translateY(-50%);pointer-events:none;white-space:nowrap;border-radius:8px;padding:5px 7px;background:#fff2c0;color:#25452f;font:800 11px/1.15 system-ui,sans-serif;text-shadow:none}

@@ -223,10 +223,12 @@ function scrAccueil() {
     return '<button class="worldAction ' + pos + (b.lock ? ' locked' : '') + '"' + lock +
       ' aria-label="' + esc(b.label) + '">' + icoHtml +
       '<span>' + (b.lock ? 'Étage ' + b.lock : esc(b.label)) + '</span>' +
-      (b.badge && !b.lock ? '<i class="worldDot"></i>' : '') + '</button>';
+      (b.firstRaid367 ? '<span class="firstRaid367" aria-hidden="true">Premier raid ›</span>' : b.badge && !b.lock ? '<i class="worldDot"></i>' : '') + '</button>';
   };
+  const firstRaid367=raidDirect363&&S.raids.minerai.level===1&&raidCampaignReady(S,1)&&
+    ((S.raids.minerai.keys||0)>0||(S.universalKeys||0)>0);
   const worldPrimary = [navBtns[1],raidDirect363?{
-    label:"Raids",icon:"key",color:"#476b48",go:"raid",
+    label:"Raids",icon:"key",color:"#476b48",go:"raid",firstRaid367,
     badge:RAID_IDS.some(id=>S.raids[id].keys>0&&raidCampaignReady(S,S.raids[id].level))
   }:navBtns[2]];
 
