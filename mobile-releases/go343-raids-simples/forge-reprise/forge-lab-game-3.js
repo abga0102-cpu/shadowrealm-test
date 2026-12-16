@@ -1060,7 +1060,8 @@ const encreDuel350=(()=>{
   }catch(_){}
   if(enabled)load();
  }
- const supported=e=>e&&!e.boss&&!e.small&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
+ const paintedVariant366=e=>window.__srPracticeRequested317||(!e.boss&&!e.small);
+ const supported=e=>e&&paintedVariant366(e)&&!e.ranged&&['enemy_goblin','enemy_orc'].includes(e.type?.img);
  const scene=c=>enabled&&c?.ctx==='campaign';
  const sword=(weapon)=>weapon==='epee';
  function pose(left){
@@ -1101,7 +1102,7 @@ const encreDuel350=(()=>{
    const unit=units.get('enemy-'+enemy.id);
    if(!unit)continue;
    const id=enemy.type?.img, hit=enemy.alive?Math.min(1,(enemy.hitFlash||0)/.18):1,att=enemy.attacking||0;
-   const ranged=!enemy.boss&&!enemy.small&&enemy.ranged&&rangerFrames[id];
+   const ranged=paintedVariant366(enemy)&&enemy.ranged&&rangerFrames[id];
    if(ranged&&ready.has(id)){
     let frame=hit>.12?2:att>.055?1:0;
     if(id==='enemy_skeleton'&&frame!==2){
