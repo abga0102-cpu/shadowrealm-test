@@ -319,7 +319,7 @@
       if(!units.length){pruneEnemyGaitGO198(enemyState,[]);return;}
       const fighters=fighterNodesGO164(units);
       const hero=fighters.get("hero");
-      if(isHeroUnit(hero)){
+      if(isHeroUnit(hero)&&!hero.hasAttribute("data-encre-actor")){
         const skin=hero.querySelector(":scope > .heroSkin238");
         const img=skin||hero.querySelector(":scope > img"),size=parseFloat(hero.style.width)||64;
         const logical=walkX281(heroState,Number(c.heroX||0)),strideWorld=Math.max(5.8,size*0.32)/Math.max(0.01,scale);
@@ -394,7 +394,7 @@
 
       const rendered=c.enemies.filter(e=>e.alive||e.hitFlash>0);
       rendered.forEach(e=>{
-        const unit=fighters.get("enemy-"+String(e.id));if(!unit)return;
+        const unit=fighters.get("enemy-"+String(e.id));if(!unit||unit.hasAttribute("data-encre-actor"))return;
         const img=unit.querySelector(":scope > img");if(!img)return;
         const size=parseFloat(unit.style.width)||64,profile=e.boss?"boss":(e.small?"small":"normal");
         let st=enemyState.get(e.id);if(!st){st={init:false,lastLogical:0,travel:0,visual:0,dir:0,phase:0,moving:false};enemyState.set(e.id,st);}

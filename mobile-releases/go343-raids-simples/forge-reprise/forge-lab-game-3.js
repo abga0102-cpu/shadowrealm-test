@@ -983,33 +983,63 @@ const encreDuel350=(()=>{
   for(const key of keys)art[key]=[256,450,scale];
  const axeFrames=['x0','x1','x2','x3','x4','x5'];
  for(const key of axeFrames)art[key]=[256,450,.49];
- const walkSets359={x0:['walk-axe1','walk-axe2'],m0:['walk-mallet1','walk-mallet2'],i0:['walk-sword1','walk-sword2'],
-  f0:['walk-guard1','walk-guard2'],a0:['walk-archer1','walk-archer2'],w0:['walk-mage1','walk-mage2']};
- for(const [idle,keys] of Object.entries(walkSets359)){
-  art[keys[0]]=[256,art[idle][1],art[idle][2]];art[keys[1]]=[256,art[idle][1],art[idle][2]];
- }
  const groups={base:Object.keys(art).filter(k=>k[0]==='f'||k[0]==='i'||k==='h1'),
   hammer:['m0','m1','m2','m3','m4','m5'],axe:axeFrames,pet:['p0','p1','p2'],
   enemy_skeleton:rangerFrames.enemy_skeleton,enemy_mage:rangerFrames.enemy_mage};
- for(const [idle,keys] of Object.entries(walkSets359))groups['walk:'+idle]=keys;
- const steps359=new WeakMap();
- function walkingFrame359(unit,idle,x,active,stride){
-  const pair=walkSets359[idle];
-  if(!unit)return idle;
-  const now=performance.now();
-  let state=steps359.get(unit);
-  if(!state||!Number.isFinite(x)){steps359.set(unit,{x,phase:0,moved:-Infinity});return idle;}
-  const dx=Math.abs(x-state.x);state.x=x;
-  if(!active||dx>35||reduceImpact334.matches||!pair||!ready.has('walk:'+idle)){
-   state.phase=0;state.moved=-Infinity;return idle;
+ // Below the knee/hem the two leg bands are warped separately; the torso,
+ // cloak and equipped weapon always come from the same original painting.
+ const profiles360={
+  x0:[370,110,254,403],m0:[370,114,252,401],i0:[369,107,261,424],
+  f0:[397,59,205,311,491],a0:[390,143,254,396],
+  w0:[413,130,228,286,385]
+ };
+ const steps360=new WeakMap();
+ function foot360(phase,cycle,dir,weight){
+  const u=(phase+1)%1,stance=.61,travel=cycle*stance;
+  if(u<stance)return [dir*(travel/2-u*cycle)*weight,0];
+  const v=(u-stance)/(1-stance),smooth=v*v*(3-2*v);
+  return [dir*travel*(smooth-.5)*weight,-(Math.sin(Math.PI*v)**2)*2.7*weight];
+ }
+ function gait360(unit,key,active,now){
+  if(!unit)return null;
+  const x=parseFloat(unit.style.left),width=parseFloat(unit.style.width),config=profiles360[key];
+  if(!Number.isFinite(x)||!(width>0))return null;
+  let st=steps360.get(unit);
+  if(!st){steps360.set(unit,{x,phase:0,stamp:now,weight:0,moved:-Infinity,dir:1});return null;}
+  const dx=x-st.x,dt=Math.min(65,Math.max(0,now-st.stamp));
+  st.x=x;st.stamp=now;
+  if(!active||!config||Math.abs(dx)>width*.72||reduceImpact334.matches){
+   st.phase=0;st.weight=0;st.moved=-Infinity;return null;
   }
-  if(dx>=.02){
-   if(now-state.moved>60)state.phase=.07;
-   state.moved=now;
-   state.phase=(state.phase+dx/stride)%1;
+  const stride=width*(key==='w0'?.36:key==='f0'?.46:.45);
+  if(Math.abs(dx)>=.055){
+   const dir=Math.sign(dx);
+   if(dir!==st.dir||now-st.moved>125)st.phase=0;
+   st.dir=dir;st.moved=now;st.phase=(st.phase+Math.abs(dx)/stride)%1;
   }
-  if(now-state.moved>60)return idle;
-  return state.phase<.36?pair[0]:state.phase<.49?idle:state.phase<.86?pair[1]:idle;
+  const aim=now-st.moved<=58?1:0;
+  st.weight+=Math.max(-dt/75,Math.min(dt/75,aim-st.weight));
+  if(st.weight<.03)return null;
+  const ratio=420/(2.44*width);
+  const a=foot360(st.phase,stride,st.dir,st.weight),b=foot360(st.phase+.5,stride,st.dir,st.weight);
+  const close=(key==='f0'?3.2:key==='w0'?1.5:key==='a0'?2.4:2.1)*st.weight;
+  a[0]+=close;b[0]-=close;
+  return {a,b,ratio,dir:st.dir,weight:st.weight,profile:config};
+ }
+ function legs360(g,im,gait,s,bottom){
+  const [cut,l,mid,edge,outer]=gait.profile,r0=outer?edge:mid,r=outer||edge,depth=bottom-cut;
+  const ankle=bottom-Math.max(13,Math.round(depth*.29));
+  const piece=(a,b)=>{if(b>a)g.drawImage(im,a,cut,b-a,im.height-cut,a,cut,b-a,im.height-cut);};
+  g.drawImage(im,0,0,im.width,cut,0,0,im.width,cut);
+  piece(0,l);piece(mid,r0);piece(r,im.width);
+  for(const [a,b,v] of [[l,mid,gait.a],[r0,r,gait.b]]){
+   const x=v[0]*gait.ratio/s,y=v[1]*gait.ratio/s;
+   // Knee fixed, ankle translates, shoe retains its original shape.
+   const shin=ankle-cut;
+   g.save();g.translate(0,cut);g.transform(1,0,x/shin,1+y/shin,0,0);
+   g.drawImage(im,a,cut,b-a,shin,a,0,b-a,shin);g.restore();
+   g.drawImage(im,a,ankle,b-a,im.height-ankle,a+x,ankle+y,b-a,im.height-ankle);
+  }
  }
  const ready=new Set(),pending=new Set();
  function load(){
@@ -1043,7 +1073,7 @@ const encreDuel350=(()=>{
   if(left>.012)return 'i5';
   return 'i0';
  }
- function paint(unit,key,lean,isFoe){
+ function paint(unit,key,lean,isFoe,gait=null){
   if(!unit)return;
   let rig=rigs.get(unit);
   if(!rig){
@@ -1054,14 +1084,18 @@ const encreDuel350=(()=>{
   if(rig.el.parentNode!==unit)unit.appendChild(rig.el);
   unit.dataset.encreActor=isFoe?'gardien':'heros';
   unit.dataset.encrePose=key;
-  if(rig.key===key&&rig.lean===lean)return;
-  rig.key=key;rig.lean=lean;
+  const motion=gait?[...gait.a,...gait.b].map(n=>n.toFixed(2)).join(','):'';
+  if(rig.key===key&&rig.lean===lean&&rig.motion===motion)return;
+  rig.key=key;rig.lean=lean;rig.motion=motion;
   const g=rig.ctx,[x,y,baseScale]=art[key],im=images[key],s=baseScale*(isFoe?1:1.07);
   g.clearRect(0,0,420,332);g.save();g.translate(210,330);g.transform(1,0,lean,1,0,0);
-  g.drawImage(im,-x*s,-y*s,im.width*s,im.height*s);g.restore();
+  g.translate(-x*s,-y*s);g.scale(s,s);
+  if(gait)legs360(g,im,gait,s,y);else g.drawImage(im,0,0);
+  g.restore();
  }
  function draw(layer,c,weapon,target){
   if(!scene(c))return;
+  const clock=performance.now();
   const units=new Map(Array.from(layer.querySelectorAll('[data-fighter-go141]'),unit=>[unit.dataset.fighterGo141,unit]));
   for(const enemy of c.enemies){
    const unit=units.get('enemy-'+enemy.id);
@@ -1079,11 +1113,12 @@ const encreDuel350=(()=>{
      frame=att>.055?3:drawing?1:0;
     }
     const still=ranged[frame],canStep=c.status==='fight'&&enemy.alive&&att<=0&&!hit&&!enemy.flying&&!enemy.vanish&&!enemy.stagger;
-    const step=walkingFrame359(unit,still,enemy.x,canStep,id==='enemy_mage'?29:31);
-    paint(unit,step,hit>0?-.04*hit:0,true);
+    const gait=gait360(unit,still,canStep,clock);
+    paint(unit,still,hit>0?-.04*hit:gait?-gait.dir*.012*gait.weight:0,true,gait);
    }else if(ready.has("base")&&supported(enemy)){
     const still=hit>.12?'f1':att>.06?'f2':'f0',canStep=c.status==='fight'&&enemy.alive&&!hit&&att<=0&&!enemy.flying&&!enemy.vanish&&!enemy.stagger;
-    paint(unit,walkingFrame359(unit,still,enemy.x,canStep,37),hit>0?-.065*hit:att>.06?.07:0,true);
+    const gait=gait360(unit,still,canStep,clock);
+    paint(unit,still,hit>0?-.065*hit:att>.06?.07:gait?-gait.dir*.013*gait.weight:0,true,gait);
    }
   }
   const heavy=weapon==='masse'&&ready.has('hammer')?'m':weapon==='hache'&&ready.has('axe')?'x':null;
@@ -1091,11 +1126,11 @@ const encreDuel350=(()=>{
   const left=c.heroAttacking||0;
   const still=heavy?heavy+(left>.173?1:left>.130?2:left>.080?3:left>.045?4:left>0?5:0):pose(left);
   const hero=units.get('hero'),canStep=c.status==='fight'&&left<=0&&!(c.heroHit>0)&&!(c.heroStun>0);
-  const h=walkingFrame359(hero,still,c.heroX,canStep,33);
-  let heroLean=0;
+  const h=still,gait=gait360(hero,still,canStep,clock);
+  let heroLean=gait?-gait.dir*.016*gait.weight:0;
   if(h==='i4'||h==='m4'||h==='x4')heroLean=-.045;
   if(c.heroHit>0)heroLean+=.06;
-  paint(hero,h,heroLean,false);
+  paint(hero,h,heroLean,false,gait);
  }
  return {scene,draw,toggle,cat:c=>scene(c)&&ready.has("pet"),enabled:()=>enabled};
 })();
