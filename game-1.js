@@ -20,6 +20,10 @@ const ASSETS = {
   elite_gardien_attack2:     "art/frames/elite_gardien_attack2.png",
   elite_assassin_attack1:    "art/frames/elite_assassin_attack1.png",
   elite_assassin_attack2:    "art/frames/elite_assassin_attack2.png",
+  elite_hurleur_attack1:     "art/frames/elite_hurleur_attack1.png",
+  elite_hurleur_attack2:     "art/frames/elite_hurleur_attack2.png",
+  elite_veuve_attack1:       "art/frames/elite_veuve_attack1.png",
+  elite_veuve_attack2:       "art/frames/elite_veuve_attack2.png",
   elite_abyssal_attack1:     "art/frames/elite_abyssal_attack1.png",
   elite_abyssal_attack2:     "art/frames/elite_abyssal_attack2.png",
   boss_dragon_attack1:       "art/frames/boss_dragon_attack1.png",
@@ -120,6 +124,8 @@ const ASSETS = {
   tree_banner:                 "art/ui/tree_banner.png",
   boss_golem_attack1:            "art/frames/boss_golem_attack1.png",
   boss_golem_attack2:            "art/frames/boss_golem_attack2.png",
+  boss_sonneur_attack1:          "art/frames/boss_sonneur_attack1.png",
+  boss_sonneur_attack2:          "art/frames/boss_sonneur_attack2.png",
   raidboss_or_attack1:           "art/frames/raidboss_or_attack1.png",
   raidboss_or_attack2:           "art/frames/raidboss_or_attack2.png",
   raidboss_minerai_attack1:      "art/frames/raidboss_minerai_attack1.png",
@@ -132,6 +138,8 @@ const ASSETS = {
   elite_chaman:     "art/elite_chaman.png",
   elite_gardien:    "art/elite_gardien.png",
   elite_assassin:   "art/elite_assassin.png",
+  elite_hurleur:    "art/elite_hurleur.png",
+  elite_veuve:      "art/elite_veuve.png",
   elite_corrompue:  "art/elite_corrompue.png",
   elite_abyssal:    "art/elite_abyssal.png",
   elite_guerre:     "art/elite_guerre.png",
@@ -140,6 +148,7 @@ const ASSETS = {
   boss_ogre:        "art/boss_ogre.png",
   boss_squelette:   "art/boss_squelette.png",
   boss_golem:       "art/boss_golem.png",
+  boss_sonneur:     "art/boss_sonneur.png",
   boss_dragon:      "art/boss_dragon.png",
   raidboss_or:         "art/raidboss_or.png",
   raidboss_minerai:    "art/raidboss_minerai.png",
@@ -866,12 +875,26 @@ const RAID_BOSSES = {
   evolution:  { name: "Souverain du Vide",  tier: "MYTHIQUE",   img: "raidboss_evolution",
     abils: ["mutation", "regard", "etreinte"] },
 };
+/* Alternate identities on successive passes through each roster. Keep the
+   original slot's tier, stat profile and abilities, including in Mega fights. */
+const ECLIPSE_VARIANTS = {
+  assassin: { id: "hurleur", name: "Hurleur des Marais",  img: "elite_hurleur" },
+  abyssal:  { id: "veuve",   name: "Veuve de Dentelle",   img: "elite_veuve" },
+  golem:    { id: "sonneur", name: "Sonneur des Abysses", img: "boss_sonneur" },
+};
+function campaignEncounter(roster, index) {
+  const base = roster[index % roster.length];
+  if (!base || Math.floor(index / roster.length) % 2 !== 0) return base;
+  const variant = ECLIPSE_VARIANTS[base.id];
+  return variant ? Object.assign({}, base, variant) : base;
+}
+
 /* Elite floors are always ODD multiples of 5 (the even ones are Boss floors),
    so indexing on floor/5 only ever reached half the roster. Count elite
    encounters instead: floors 5, 15, 25 ... map to 0, 1, 2 ... */
 function eliteIndex(floor) { return Math.floor((floor - RULES.ELITE_EVERY) / RULES.BOSS_EVERY); }
-function eliteFor(floor) { return ELITE_DEFS[Math.max(0, eliteIndex(floor)) % ELITE_DEFS.length]; }
-function bossFor(floor) { return BOSS_DEFS[Math.floor(floor / RULES.BOSS_EVERY - 1) % BOSS_DEFS.length]; }
+function eliteFor(floor) { return campaignEncounter(ELITE_DEFS, Math.max(0, eliteIndex(floor))); }
+function bossFor(floor) { return campaignEncounter(BOSS_DEFS, Math.floor(floor / RULES.BOSS_EVERY - 1)); }
 function typeById(id) { return ENEMY_TYPES.find((t) => t.id === id) || ENEMY_TYPES[0]; }
 
 
