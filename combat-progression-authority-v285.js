@@ -90,8 +90,8 @@ try{if(typeof isBoss==='function')isBoss=function(f){return campaignIsBoss(f);};
 try{if(typeof isElite==='function')isElite=function(f){return campaignIsElite(f);};}catch(_){ }
 try{
   if(typeof eliteIndex==='function')eliteIndex=function(f){return encounterIndex(f,'elite');};
-  if(typeof eliteFor==='function'&&typeof ELITE_DEFS!=='undefined')eliteFor=function(f){return ELITE_DEFS[encounterIndex(f,'elite')%ELITE_DEFS.length];};
-  if(typeof bossFor==='function'&&typeof BOSS_DEFS!=='undefined')bossFor=function(f){return BOSS_DEFS[encounterIndex(f,'boss')%BOSS_DEFS.length];};
+  if(typeof eliteFor==='function'&&typeof ELITE_DEFS!=='undefined')eliteFor=function(f){return campaignEncounter(ELITE_DEFS,encounterIndex(f,'elite'));};
+  if(typeof bossFor==='function'&&typeof BOSS_DEFS!=='undefined')bossFor=function(f){return campaignEncounter(BOSS_DEFS,encounterIndex(f,'boss'));};
 }catch(_){ }
 try{
   if(typeof campaignWaveCount==='function'){
